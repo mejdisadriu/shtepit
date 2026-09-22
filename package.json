@@ -13,12 +13,15 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:live": "NEXA_LIVE_DB_TESTS=1 node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-auth-flow.test.ts",
     "test:watch": "vitest",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.ts",
     "doctor": "bash scripts/doctor.sh"
   },
   "packageManager": "pnpm@12.5.1",
   "dependencies": {
+    "@neon/config": "^1.7.2",
+    "@neon/env": "^1.4.3",
     "@radix-ui/react-avatar": "^1.2.6",
     "@radix-ui/react-dialog": "^1.1.23",
     "@radix-ui/react-dropdown-menu": "^2.1.24",

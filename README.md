@@ -32,6 +32,18 @@ Then fill in `.env.local` — see the next section — and apply the schema:
 pnpm db:migrate
 ```
 
+### Getting a database
+
+Any PostgreSQL 16+ instance works. This project is linked to a
+[Neon](https://neon.tech) project, so `neon checkout <branch>` writes
+`DATABASE_URL` into `.env.local` for you and each branch is an isolated copy:
+
+```bash
+neon checkout development   # never develop against the production branch
+```
+
+`AUTH_SECRET` is not supplied by Neon. Generate one with `openssl rand -hex 32`.
+
 ## Environment variables
 
 Every variable the application reads is listed in `.env.example`. Nothing is
@@ -116,6 +128,22 @@ Coverage:
 - `permissions.test.ts` — the role and permission matrix and its invariants.
 - `schema-drift.test.ts` — migrations and the typed schema agree, every tenant
   table has row-level security, and the tenant role cannot bypass it.
+
+### Against a real database server
+
+```bash
+pnpm db:migrate   # once, if the schema is not applied
+pnpm test:live
+```
+
+`live-auth-flow.test.ts` drives sign-up, the refusal to sign in before
+verification, verification through the emailed link, sign-in, session
+persistence, organization creation, and tenant isolation — through
+`auth.handler()`, the same entry point the route handler uses.
+
+It creates real accounts and deletes them afterwards, so it is gated behind
+`NEXA_LIVE_DB_TESTS=1`, which only `pnpm test:live` sets. `pnpm test` skips it.
+Point it at a development branch or a throwaway database, never production.
 
 ## Checks
 
