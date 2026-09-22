@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Alert } from "@/components/ui/feedback";
+import { PageHeader } from "@/components/ui/misc";
+import { requireOrg } from "@/lib/authz/guards";
+import { can } from "@/lib/authz/permissions";
+import { ROLE_LABELS } from "@/lib/authz/roles";
+import { RenameOrganizationForm } from "./rename-form";
+
+export const metadata: Metadata = { title: "Settings" };
+
+export default async function SettingsPage({
+  params,
+}: {
+  params: Promise<{ orgSlug: string }>;
+}) {
+  const { orgSlug } = await params;
+  const context = await requireOrg(orgSlug, "organization:read");
+  const mayUpdate = can(context.role, "organization:update");
+
+  return (
+    <div className="space-y-8">
+      <PageHeader
+        title="Settings"
+        description="Details about this organization and how it is identified."
+      />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>General</CardTitle>
+          <CardDescription>
+            {mayUpdate
+              ? "Changes are recorded in the audit log."
+              : `Your role (${ROLE_LABELS[context.role]}) can view these settings but not change them.`}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {mayUpdate ? (
+            <RenameOrganizationForm
+              orgSlug={orgSlug}
+              currentName={context.organization.name}
+            />
+          ) : (
+            <dl className="space-y-3 text-[13px]">
+              <div>
+                <dt className="text-muted-foreground">Name</dt>
+                <dd className="text-foreground">{context.organization.name}</dd>
+              </div>
+            </dl>
+          )}
+
+          <dl className="grid gap-3 border-t border-border pt-5 text-[13px] sm:grid-cols-2">
+            <div>
+              <dt className="text-muted-foreground">URL identifier</dt>
+              <dd className="font-mono text-foreground">
+                /{context.organization.slug}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Your role</dt>
+              <dd className="text-foreground">{ROLE_LABELS[context.role]}</dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Not available yet</CardTitle>
+          <CardDescription>
+            These settings arrive with the features they configure.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Alert tone="info">
+            Branding, billing, integrations, notification preferences, and
+            custom domains are not implemented in the foundation release. They
+            are absent rather than disabled, so nothing here implies a setting
+            that does not exist.
+          </Alert>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+

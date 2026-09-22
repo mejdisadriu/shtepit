@@ -1,0 +1,269 @@
+/**
+ * Application navigation.
+ *
+ * The full product shape is declared here from the start, but every item
+ * carries a status. Only `available` items are links; `planned` items render
+ * as visibly inert, labelled rows.
+ *
+ * This is deliberate. Hiding unbuilt modules would make the product look
+ * smaller than it is; linking them to empty pages would make it look more
+ * finished than it is. Neither is honest. See docs/adr/0005.
+ *
+ * Client-safe: no environment access, no secrets.
+ */
+import {
+  BarChart3,
+  Bell,
+  Brain,
+  Building2,
+  CalendarDays,
+  CreditCard,
+  FileText,
+  Gauge,
+  Globe,
+  Handshake,
+  type LucideIcon,
+  MessagesSquare,
+  Plug,
+  Receipt,
+  ScrollText,
+  Settings,
+  Sparkles,
+  Target,
+  TrendingUp,
+  UserRound,
+  Users,
+  Workflow,
+} from "lucide-react";
+
+export type NavStatus = "available" | "planned";
+
+export type NavItem = {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+  status: NavStatus;
+  /** Path relative to the organization root, e.g. "settings/members". */
+  path?: string;
+  /** Shown in the command palette and as a tooltip. */
+  description: string;
+};
+
+export type NavGroup = {
+  key: string;
+  label: string;
+  items: NavItem[];
+};
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    key: "workspace",
+    label: "Workspace",
+    items: [
+      {
+        key: "overview",
+        label: "Overview",
+        icon: Gauge,
+        status: "available",
+        path: "",
+        description: "Your organization at a glance",
+      },
+      {
+        key: "command",
+        label: "AI command center",
+        icon: Sparkles,
+        status: "planned",
+        description: "Ask for work to be done across the whole workspace",
+      },
+    ],
+  },
+  {
+    key: "pipeline",
+    label: "Pipeline",
+    items: [
+      {
+        key: "leads",
+        label: "Leads",
+        icon: Target,
+        status: "planned",
+        description: "Inbound enquiries and their qualification",
+      },
+      {
+        key: "clients",
+        label: "Clients",
+        icon: UserRound,
+        status: "planned",
+        description: "Buyers, sellers, landlords, and tenants",
+      },
+      {
+        key: "properties",
+        label: "Properties",
+        icon: Building2,
+        status: "planned",
+        description: "Listings and their full history",
+      },
+      {
+        key: "matching",
+        label: "Matching",
+        icon: Handshake,
+        status: "planned",
+        description: "Pair clients with the properties that fit them",
+      },
+      {
+        key: "deals",
+        label: "Deals",
+        icon: Receipt,
+        status: "planned",
+        description: "Offers and transactions through to completion",
+      },
+    ],
+  },
+  {
+    key: "engagement",
+    label: "Engagement",
+    items: [
+      {
+        key: "conversations",
+        label: "Conversations",
+        icon: MessagesSquare,
+        status: "planned",
+        description: "Every message with a client, in one thread",
+      },
+      {
+        key: "calendar",
+        label: "Calendar & viewings",
+        icon: CalendarDays,
+        status: "planned",
+        description: "Appointments, viewings, and follow-ups",
+      },
+      {
+        key: "automations",
+        label: "Automations",
+        icon: Workflow,
+        status: "planned",
+        description: "Rules that do the repetitive work for you",
+      },
+    ],
+  },
+  {
+    key: "intelligence",
+    label: "Intelligence",
+    items: [
+      {
+        key: "market",
+        label: "Market intelligence",
+        icon: TrendingUp,
+        status: "planned",
+        description: "Pricing and demand signals for your area",
+      },
+      {
+        key: "analytics",
+        label: "Analytics",
+        icon: BarChart3,
+        status: "planned",
+        description: "How the agency and each agent are performing",
+      },
+      {
+        key: "memory",
+        label: "AI memory",
+        icon: Brain,
+        status: "planned",
+        description: "What the assistant has learned about your business",
+      },
+    ],
+  },
+  {
+    key: "presence",
+    label: "Presence",
+    items: [
+      {
+        key: "documents",
+        label: "Documents",
+        icon: FileText,
+        status: "planned",
+        description: "Contracts, brochures, and signed paperwork",
+      },
+      {
+        key: "websites",
+        label: "Agency website",
+        icon: Globe,
+        status: "planned",
+        description: "Your public site and its AI assistant",
+      },
+    ],
+  },
+  {
+    key: "organization",
+    label: "Organization",
+    items: [
+      {
+        key: "members",
+        label: "Members",
+        icon: Users,
+        status: "available",
+        path: "settings/members",
+        description: "People in this organization and what they may do",
+      },
+      {
+        key: "audit",
+        label: "Audit log",
+        icon: ScrollText,
+        status: "available",
+        path: "settings/audit",
+        description: "A record of who changed what",
+      },
+      {
+        key: "settings",
+        label: "Settings",
+        icon: Settings,
+        status: "available",
+        path: "settings",
+        description: "Organization name, address, and configuration",
+      },
+      {
+        key: "notifications",
+        label: "Notifications",
+        icon: Bell,
+        status: "planned",
+        description: "What the system tells you about, and how",
+      },
+      {
+        key: "billing",
+        label: "Billing",
+        icon: CreditCard,
+        status: "planned",
+        description: "Subscription, invoices, and payment method",
+      },
+      {
+        key: "integrations",
+        label: "Integrations",
+        icon: Plug,
+        status: "planned",
+        description: "Portals, calendars, and other connected systems",
+      },
+    ],
+  },
+];
+
+export const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
+
+export function hrefFor(orgSlug: string, item: NavItem): string | null {
+  if (item.status !== "available" || item.path === undefined) return null;
+  return item.path ? `/${orgSlug}/${item.path}` : `/${orgSlug}`;
+}
+
+/** Longest-prefix match, so /settings/members does not also light up /settings. */
+export function activeItemKey(orgSlug: string, pathname: string): string | null {
+  let best: { key: string; length: number } | null = null;
+
+  for (const item of ALL_NAV_ITEMS) {
+    const href = hrefFor(orgSlug, item);
+    if (!href) continue;
+    const matches = pathname === href || pathname.startsWith(`${href}/`);
+    if (matches && (!best || href.length > best.length)) {
+      best = { key: item.key, length: href.length };
+    }
+  }
+
+  return best?.key ?? null;
+}

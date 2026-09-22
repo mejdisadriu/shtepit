@@ -1,0 +1,77 @@
+import "server-only";
+
+/**
+ * Transactional email.
+ *
+ * When SMTP is unconfigured this does not silently succeed. In production it
+ * refuses outright; in development it writes the message — including any
+ * action link — to the server log, marked clearly as undelivered, and reports
+ * `delivered: false` so callers can tell the user the truth.
+ */
+import nodemailer, { type Transporter } from "nodemailer";
+
+import { env } from "@/lib/config/env";
+import { integrationStatus } from "@/lib/config/integrations";
+import { NotConfiguredError } from "@/lib/errors";
+
+export type Mail = {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+};
+
+export type DeliveryResult =
+  | { delivered: true }
+  | { delivered: false; reason: "not_configured" };
+
+const globalForMail = globalThis as unknown as { nexaMailer?: Transporter };
+
+function transporter(): Transporter {
+  const config = env();
+  globalForMail.nexaMailer ??= nodemailer.createTransport({
+    host: config.SMTP_HOST,
+    port: config.SMTP_PORT,
+    secure: config.SMTP_SECURE,
+    auth: { user: config.SMTP_USER, pass: config.SMTP_PASS },
+  });
+  return globalForMail.nexaMailer;
+}
+
+export async function sendMail(mail: Mail): Promise<DeliveryResult> {
+  const status = integrationStatus("email");
+
+  if (!status.configured) {
+    if (env().NODE_ENV === "production") {
+      throw new NotConfiguredError(status.name, status.missing);
+    }
+
+    console.warn(
+      [
+        "",
+        "─".repeat(72),
+        "EMAIL NOT SENT — SMTP is not configured.",
+        `Missing: ${status.missing.join(", ")}`,
+        "",
+        `To:      ${mail.to}`,
+        `Subject: ${mail.subject}`,
+        "",
+        mail.text,
+        "─".repeat(72),
+        "",
+      ].join("\n"),
+    );
+
+    return { delivered: false, reason: "not_configured" };
+  }
+
+  await transporter().sendMail({
+    from: env().MAIL_FROM,
+    to: mail.to,
+    subject: mail.subject,
+    text: mail.text,
+    html: mail.html,
+  });
+
+  return { delivered: true };
+}

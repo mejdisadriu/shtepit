@@ -1,0 +1,91 @@
+import "server-only";
+
+/**
+ * Server-side environment configuration.
+ *
+ * Never import this from a client component — it reads secrets.
+ *
+ * Phase 1 deliberately tolerates missing configuration in development so the
+ * application still boots and can *show* what is unconfigured, rather than
+ * crashing or silently pretending a feature works. In production the same
+ * variables are mandatory and a missing one is a hard startup failure.
+ * See docs/adr/0005-no-fake-functionality.md.
+ */
+import { z } from "zod";
+
+const isProduction = process.env.NODE_ENV === "production";
+
+const schema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
+
+  APP_URL: z.url().default("http://localhost:3000"),
+
+  /** PostgreSQL connection string. Required in production. */
+  DATABASE_URL: z.string().min(1).optional(),
+
+  /** Signing secret for sessions. Required in production. */
+  AUTH_SECRET: z.string().min(32).optional(),
+  AUTH_URL: z.url().optional(),
+
+  SMTP_HOST: z.string().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_SECURE: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  SMTP_USER: z.string().min(1).optional(),
+  SMTP_PASS: z.string().min(1).optional(),
+  MAIL_FROM: z.string().min(1).optional(),
+});
+
+export type ServerEnv = z.infer<typeof schema>;
+
+function load(): ServerEnv {
+  const parsed = schema.safeParse(process.env);
+
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((i) => `  ${i.path.join(".") || "(root)"}: ${i.message}`)
+      .join("\n");
+    throw new Error(`Invalid environment configuration:\n${issues}`);
+  }
+
+  // `next build` runs with NODE_ENV=production but has no business needing
+  // production secrets. Validation still happens on the first request the
+  // built server handles.
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+
+  if (isProduction && !isBuildPhase) {
+    const required: (keyof ServerEnv)[] = [
+      "DATABASE_URL",
+      "AUTH_SECRET",
+      "SMTP_HOST",
+      "SMTP_USER",
+      "SMTP_PASS",
+      "MAIL_FROM",
+    ];
+    const missing = required.filter((key) => !parsed.data[key]);
+    if (missing.length > 0) {
+      throw new Error(
+        `Missing required production environment variables: ${missing.join(", ")}. ` +
+          `See .env.example.`,
+      );
+    }
+  }
+
+  return parsed.data;
+}
+
+let cached: ServerEnv | undefined;
+
+export function env(): ServerEnv {
+  cached ??= load();
+  return cached;
+}
+
+/** Test-only: clears the memoised environment so a test can vary it. */
+export function resetEnvCache() {
+  cached = undefined;
+}

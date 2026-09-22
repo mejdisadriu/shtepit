@@ -1,0 +1,152 @@
+"use client";
+
+import { MailCheck } from "lucide-react";
+import { useState, type FormEvent } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { authClient } from "@/lib/auth/client";
+import { signUpSchema, toFieldErrors } from "@/lib/validation/auth";
+
+export function SignUpForm({
+  emailDeliveryConfigured,
+}: {
+  emailDeliveryConfigured: boolean;
+}) {
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFormError(null);
+    setFieldErrors({});
+
+    const form = new FormData(event.currentTarget);
+    const parsed = signUpSchema.safeParse({
+      name: form.get("name"),
+      email: form.get("email"),
+      password: form.get("password"),
+    });
+
+    if (!parsed.success) {
+      setFieldErrors(toFieldErrors(parsed.error));
+      return;
+    }
+
+    setSubmitting(true);
+    const { error } = await authClient.signUp.email({
+      name: parsed.data.name,
+      email: parsed.data.email,
+      password: parsed.data.password,
+    });
+    setSubmitting(false);
+
+    if (error) {
+      setFormError(
+        error.status === 422
+          ? "An account already exists for that email address."
+          : "The account could not be created. Please try again.",
+      );
+      return;
+    }
+
+    setSentTo(parsed.data.email);
+  }
+
+  if (sentTo) {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
+          <MailCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+          <div className="space-y-1">
+            <p className="text-[13px] font-semibold text-foreground">
+              Confirm your email address
+            </p>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
+              We sent a verification link to{" "}
+              <span className="text-foreground">{sentTo}</span>. The link expires
+              in one hour.
+            </p>
+          </div>
+        </div>
+
+        {!emailDeliveryConfigured ? (
+          <Alert tone="warning" title="Email delivery is not configured">
+            No message was actually sent. The verification link was written to
+            the server console instead — open the terminal running the
+            development server to find it.
+          </Alert>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      {formError ? <Alert tone="danger">{formError}</Alert> : null}
+
+      {!emailDeliveryConfigured ? (
+        <Alert tone="warning" title="Email delivery is not configured">
+          Accounts can be created, but the verification link will be written to
+          the server console rather than sent.
+        </Alert>
+      ) : null}
+
+      <Field label="Full name" error={fieldErrors.name} required>
+        {({ id, describedBy }) => (
+          <Input
+            id={id}
+            name="name"
+            autoComplete="name"
+            aria-describedby={describedBy}
+            aria-invalid={Boolean(fieldErrors.name)}
+            placeholder="Alex Moreau"
+            required
+          />
+        )}
+      </Field>
+
+      <Field label="Email" error={fieldErrors.email} required>
+        {({ id, describedBy }) => (
+          <Input
+            id={id}
+            name="email"
+            type="email"
+            autoComplete="email"
+            aria-describedby={describedBy}
+            aria-invalid={Boolean(fieldErrors.email)}
+            placeholder="you@agency.com"
+            required
+          />
+        )}
+      </Field>
+
+      <Field
+        label="Password"
+        hint="At least 12 characters. Length matters more than symbols."
+        error={fieldErrors.password}
+        required
+      >
+        {({ id, describedBy }) => (
+          <Input
+            id={id}
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            aria-describedby={describedBy}
+            aria-invalid={Boolean(fieldErrors.password)}
+            required
+          />
+        )}
+      </Field>
+
+      <Button type="submit" loading={submitting} className="w-full">
+        Create account
+      </Button>
+    </form>
+  );
+}
