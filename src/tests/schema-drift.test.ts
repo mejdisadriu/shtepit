@@ -52,10 +52,27 @@ describe("schema and migrations agree", () => {
     }>(
       `SELECT relname, relrowsecurity FROM pg_class
        WHERE relname = ANY($1) AND relkind = 'r'`,
-      [["organizations", "memberships", "invitations", "audit_logs", "users"]],
+      [
+        [
+          "organizations",
+          "memberships",
+          "invitations",
+          "audit_logs",
+          "users",
+          "clients",
+          "activities",
+          "notes",
+          "tasks",
+          "storage_objects",
+          "properties",
+          "property_media",
+          "property_documents",
+          "property_activities",
+        ],
+      ],
     );
 
-    expect(result.rows).toHaveLength(5);
+    expect(result.rows).toHaveLength(14);
     for (const row of result.rows) {
       expect(
         row.relrowsecurity,

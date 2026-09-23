@@ -5,16 +5,16 @@ CRM, properties, and AI tooling on one platform.
 
 This repository is the single source of truth for NEXA.
 
-## Status — Phase 1, Foundation
+## Status — Phase 3, Property management
 
-Built: authentication, organizations, roles and permissions, database-enforced
-tenant isolation, the application shell, and the design system.
+Built: Phase 2 CRM foundation plus property listings (CRUD, statuses, sale/rent,
+pricing, location, attributes, amenities, descriptions), object storage
+abstraction with local driver, property media and documents, activity timeline,
+list/search/filter/sort/pagination, and detail pages with gallery.
 
-Not built: CRM, leads, clients, properties, matching, AI, conversations,
-calendar, documents, automations, analytics, public websites, billing, and
-integrations. The navigation lists them as explicitly unavailable rather than
-hiding them or linking to empty pages. See
-[docs/adr/0005](docs/adr/0005-no-fake-functionality.md).
+Not built: AI matching, market intelligence, external listing portals,
+properties-to-clients linking, and deals. Placeholders on the detail page state
+this plainly. See docs/adr/0005-no-fake-functionality.md.
 
 ## Install
 
@@ -61,6 +61,9 @@ read that is not declared there.
 | `SMTP_USER` | production | SMTP username |
 | `SMTP_PASS` | production | SMTP password |
 | `MAIL_FROM` | production | From address, e.g. `NEXA <noreply@example.com>` |
+| `NEXA_DEMO_MODE` | no | Set to `true` locally to enable explicit CRM demo seeding on Leads |
+| `STORAGE_DRIVER` | no | `local` (default) for property uploads; S3/R2/Supabase planned |
+| `LOCAL_STORAGE_PATH` | no | Directory for local object storage (default: `.data/storage`) |
 
 In production, a missing required variable stops the server at startup. In
 development the application still boots and shows exactly what is missing, so

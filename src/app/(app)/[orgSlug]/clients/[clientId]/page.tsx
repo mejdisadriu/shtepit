@@ -1,0 +1,60 @@
+import { notFound } from "next/navigation";
+
+import { ClientProfile } from "./client-profile";
+import {
+  canAssignClients,
+  canDeleteClient,
+  canUpdateClient,
+} from "@/lib/crm/authorization";
+import { getClientById } from "@/lib/crm/queries/clients";
+import {
+  listActivitiesForClient,
+  listNotesForClient,
+  listTasksForClient,
+} from "@/lib/crm/queries/timeline";
+import { requireOrg } from "@/lib/authz/guards";
+import { listMembers } from "@/lib/organizations/queries";
+
+export default async function ClientDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ orgSlug: string; clientId: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { orgSlug, clientId } = await params;
+  const { tab = "overview" } = await searchParams;
+  const context = await requireOrg(orgSlug, "client:read");
+
+  const client = await getClientById(context.organization.id, clientId);
+  if (!client) notFound();
+
+  const [activities, notes, tasks, members] = await Promise.all([
+    listActivitiesForClient(context.organization.id, clientId),
+    listNotesForClient(context.organization.id, clientId),
+    listTasksForClient(context.organization.id, clientId),
+    listMembers(context.organization.id),
+  ]);
+
+  const access = { assignedAgentId: client.assignedAgentId };
+
+  return (
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
+      <ClientProfile
+        orgSlug={orgSlug}
+        client={{
+          ...client,
+          assignedAgentName: client.assignedAgentName,
+        }}
+        activities={activities}
+        notes={notes}
+        tasks={tasks}
+        canEdit={canUpdateClient(context.role, context.user.id, access)}
+        canDelete={canDeleteClient(context.role)}
+        canAssign={canAssignClients(context.role)}
+        members={members.map((m) => ({ userId: m.userId, name: m.name }))}
+        tab={tab}
+      />
+    </div>
+  );
+}

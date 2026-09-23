@@ -1,0 +1,272 @@
+import "server-only";
+
+import { eq } from "drizzle-orm";
+import type { z } from "zod";
+
+import { recordAuditEvent } from "@/lib/audit/log";
+import type { OrgContext } from "@/lib/authz/guards";
+import {
+  canAssignListing,
+  canCreateProperty,
+  canDeleteProperty,
+  canUpdateProperty,
+} from "@/lib/properties/authorization";
+import { logPropertyActivity } from "@/lib/properties/activity-log";
+import {
+  PROPERTY_STATUS_LABELS,
+  type PropertyStatus,
+} from "@/lib/properties/domain";
+import { properties } from "@/lib/db/schema";
+import { withOrgContext } from "@/lib/db/tenant";
+import { ForbiddenError, NotFoundError } from "@/lib/errors";
+import type { propertyFormSchema } from "@/lib/validation/properties";
+
+type PropertyForm = z.infer<typeof propertyFormSchema>;
+
+async function getAccess(organizationId: string, propertyId: string) {
+  return withOrgContext(organizationId, async (tx) => {
+    const [row] = await tx
+      .select({
+        id: properties.id,
+        title: properties.title,
+        status: properties.status,
+        price: properties.price,
+        listingAgentId: properties.listingAgentId,
+      })
+      .from(properties)
+      .where(eq(properties.id, propertyId))
+      .limit(1);
+    return row ?? null;
+  });
+}
+
+function rowToValues(data: PropertyForm, organizationId: string, context: OrgContext) {
+  return {
+    organizationId,
+    title: data.title,
+    status: data.status,
+    transactionType: data.transactionType,
+    price: data.price,
+    currency: data.currency,
+    addressLine1: data.addressLine1,
+    addressLine2: data.addressLine2,
+    city: data.city,
+    neighborhood: data.neighborhood,
+    country: data.country ?? "",
+    latitude: data.latitude,
+    longitude: data.longitude,
+    propertyType: data.propertyType,
+    bedrooms: data.bedrooms,
+    bathrooms: data.bathrooms,
+    sizeSqm: data.sizeSqm,
+    floor: data.floor,
+    yearBuilt: data.yearBuilt,
+    parking: data.parking,
+    furnished: data.furnished ?? false,
+    amenities: data.amenities,
+    description: data.description,
+    listingAgentId: data.listingAgentId,
+    internalRef: data.internalRef,
+    createdById: context.user.id,
+  };
+}
+
+export async function createProperty(
+  context: OrgContext,
+  data: PropertyForm,
+): Promise<{ id: string }> {
+  if (!canCreateProperty(context.role)) {
+    throw new ForbiddenError("Your role cannot create properties.");
+  }
+  if (data.listingAgentId && !canAssignListing(context.role)) {
+    throw new ForbiddenError("Your role cannot assign listing agents on create.");
+  }
+
+  const id = await withOrgContext(context.organization.id, async (tx) => {
+    const [row] = await tx
+      .insert(properties)
+      .values(rowToValues(data, context.organization.id, context))
+      .returning({ id: properties.id });
+
+    await logPropertyActivity(tx, {
+      organizationId: context.organization.id,
+      propertyId: row!.id,
+      type: "property_created",
+      summary: `${data.title} was created`,
+      actorUserId: context.user.id,
+    });
+
+    return row!.id;
+  });
+
+  return { id };
+}
+
+export async function updateProperty(
+  context: OrgContext,
+  propertyId: string,
+  data: PropertyForm,
+): Promise<void> {
+  const existing = await getAccess(context.organization.id, propertyId);
+  if (!existing) throw new NotFoundError("Property not found.");
+  if (!canUpdateProperty(context.role, context.user.id, existing)) {
+    throw new ForbiddenError("You cannot edit this property.");
+  }
+  if (
+    data.listingAgentId !== existing.listingAgentId &&
+    !canAssignListing(context.role)
+  ) {
+    throw new ForbiddenError("Your role cannot reassign listing agents.");
+  }
+
+  const statusChanging = data.status !== existing.status;
+  const priceChanging = data.price !== existing.price;
+
+  await withOrgContext(context.organization.id, async (tx) => {
+    await tx
+      .update(properties)
+      .set({
+        title: data.title,
+        status: data.status,
+        transactionType: data.transactionType,
+        price: data.price,
+        currency: data.currency,
+        addressLine1: data.addressLine1,
+        addressLine2: data.addressLine2,
+        city: data.city,
+        neighborhood: data.neighborhood,
+        country: data.country ?? "",
+        latitude: data.latitude,
+        longitude: data.longitude,
+        propertyType: data.propertyType,
+        bedrooms: data.bedrooms,
+        bathrooms: data.bathrooms,
+        sizeSqm: data.sizeSqm,
+        floor: data.floor,
+        yearBuilt: data.yearBuilt,
+        parking: data.parking,
+        furnished: data.furnished ?? false,
+        amenities: data.amenities,
+        description: data.description,
+        listingAgentId: data.listingAgentId,
+        internalRef: data.internalRef,
+        ...(data.status === "archived"
+          ? { archivedAt: new Date() }
+          : existing.status === "archived"
+            ? { archivedAt: null }
+            : {}),
+        ...(data.status === "active" && existing.status !== "active"
+          ? { publishedAt: new Date() }
+          : {}),
+      })
+      .where(eq(properties.id, propertyId));
+
+    await logPropertyActivity(tx, {
+      organizationId: context.organization.id,
+      propertyId,
+      type: "details_updated",
+      summary: "Details updated",
+      actorUserId: context.user.id,
+    });
+
+    if (statusChanging) {
+      await logPropertyActivity(tx, {
+        organizationId: context.organization.id,
+        propertyId,
+        type: "status_changed",
+        summary: `Status → ${PROPERTY_STATUS_LABELS[data.status]}`,
+        actorUserId: context.user.id,
+        metadata: { from: existing.status, to: data.status },
+      });
+    }
+
+    if (priceChanging) {
+      await logPropertyActivity(tx, {
+        organizationId: context.organization.id,
+        propertyId,
+        type: "price_changed",
+        summary: "Price updated",
+        actorUserId: context.user.id,
+        metadata: { from: existing.price, to: data.price },
+      });
+    }
+  });
+}
+
+export async function archiveProperty(context: OrgContext, propertyId: string): Promise<void> {
+  const existing = await getAccess(context.organization.id, propertyId);
+  if (!existing) throw new NotFoundError("Property not found.");
+  if (!canUpdateProperty(context.role, context.user.id, existing)) {
+    throw new ForbiddenError("You cannot archive this property.");
+  }
+
+  await withOrgContext(context.organization.id, async (tx) => {
+    await tx
+      .update(properties)
+      .set({ status: "archived", archivedAt: new Date() })
+      .where(eq(properties.id, propertyId));
+
+    await logPropertyActivity(tx, {
+      organizationId: context.organization.id,
+      propertyId,
+      type: "archived",
+      summary: "Archived",
+      actorUserId: context.user.id,
+    });
+  });
+}
+
+export async function deleteProperty(context: OrgContext, propertyId: string): Promise<void> {
+  if (!canDeleteProperty(context.role)) {
+    throw new ForbiddenError("Your role cannot delete properties.");
+  }
+
+  const existing = await getAccess(context.organization.id, propertyId);
+  if (!existing) throw new NotFoundError("Property not found.");
+
+  await withOrgContext(context.organization.id, async (tx) => {
+    await tx.delete(properties).where(eq(properties.id, propertyId));
+  });
+
+  await recordAuditEvent({
+    organizationId: context.organization.id,
+    actorUserId: context.user.id,
+    action: "property.deleted",
+    resourceType: "property",
+    resourceId: propertyId,
+    metadata: { title: existing.title },
+  });
+}
+
+export async function setPropertyStatus(
+  context: OrgContext,
+  propertyId: string,
+  status: PropertyStatus,
+): Promise<void> {
+  const existing = await getAccess(context.organization.id, propertyId);
+  if (!existing) throw new NotFoundError("Property not found.");
+  if (!canUpdateProperty(context.role, context.user.id, existing)) {
+    throw new ForbiddenError("You cannot change this property's status.");
+  }
+  if (existing.status === status) return;
+
+  await withOrgContext(context.organization.id, async (tx) => {
+    await tx
+      .update(properties)
+      .set({
+        status,
+        archivedAt: status === "archived" ? new Date() : null,
+        publishedAt: status === "active" ? new Date() : undefined,
+      })
+      .where(eq(properties.id, propertyId));
+
+    await logPropertyActivity(tx, {
+      organizationId: context.organization.id,
+      propertyId,
+      type: status === "archived" ? "archived" : "status_changed",
+      summary: `Status → ${PROPERTY_STATUS_LABELS[status]}`,
+      actorUserId: context.user.id,
+      metadata: { from: existing.status, to: status },
+    });
+  });
+}

@@ -95,19 +95,31 @@ describe("permissions", () => {
     }
   });
 
-  it("gives the lower roles read access and nothing more", () => {
-    for (const role of ["agent", "assistant", "viewer"] as const) {
-      expect(permissionsFor(role)).toEqual(["organization:read", "member:read"]);
-      expect(
-        canAny(role, [
-          "organization:update",
-          "organization:delete",
-          "member:invite",
-          "member:remove",
-          "member:update_role",
-          "audit_log:read",
-        ]),
-      ).toBe(false);
+  it("gives agents CRM create and own-client edit, not org admin actions", () => {
+    expect(permissionsFor("agent")).toEqual([
+      "organization:read",
+      "member:read",
+      "client:read",
+      "client:create",
+      "client:update_own",
+      "property:read",
+      "property:create",
+      "property:update_own",
+    ]);
+    expect(permissionsFor("viewer")).toEqual([
+      "organization:read",
+      "member:read",
+      "client:read",
+      "property:read",
+    ]);
+    expect(canAny("agent", ["organization:update", "client:delete"])).toBe(false);
+  });
+
+  it("gives the lower read-only roles read access and nothing more", () => {
+    for (const role of ["assistant", "viewer"] as const) {
+      expect(canAny(role, ["client:create", "client:update", "client:delete"])).toBe(
+        false,
+      );
     }
   });
 

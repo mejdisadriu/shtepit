@@ -23,7 +23,10 @@ export type AuditAction =
   | "member.invitation_revoked"
   | "member.role_changed"
   | "member.removed"
-  | "member.joined";
+  | "member.joined"
+  | "client.deleted"
+  | "client.bulk_deleted"
+  | "property.deleted";
 
 export type AuditEvent = {
   organizationId: string;

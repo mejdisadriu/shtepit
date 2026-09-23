@@ -1,0 +1,357 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+
+import {
+  archivePropertyAction,
+  deletePropertyAction,
+  removePropertyMediaAction,
+  setPropertyStatusAction,
+  uploadPropertyDocumentAction,
+  uploadPropertyImageAction,
+} from "@/app/(app)/[orgSlug]/properties/actions";
+import { PropertyStatusBadge } from "@/components/properties/status-badge";
+import { NotConfiguredPanel } from "@/components/properties/storage-not-configured";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/feedback";
+import { Label } from "@/components/ui/field";
+import {
+  formatAddress,
+  formatPropertyPrice,
+  PROPERTY_ACTIVITY_LABELS,
+  PROPERTY_STATUSES,
+  PROPERTY_STATUS_LABELS,
+  TRANSACTION_LABELS,
+  type PropertyStatus,
+} from "@/lib/properties/domain";
+import { formatDateTime } from "@/lib/utils";
+import { Handshake, Users } from "lucide-react";
+
+type MediaItem = {
+  id: string;
+  url: string;
+  caption: string | null;
+  isCover: boolean;
+};
+
+type DocItem = {
+  id: string;
+  label: string;
+  url: string;
+  filename: string | null;
+};
+
+type ActivityItem = {
+  id: string;
+  type: string;
+  summary: string;
+  detail: string | null;
+  occurredAt: Date;
+};
+
+export function PropertyDetailView({
+  orgSlug,
+  property,
+  media,
+  documents,
+  activities,
+  storageReady,
+  canEdit,
+  canDelete,
+}: {
+  orgSlug: string;
+  property: {
+    id: string;
+    title: string;
+    status: string;
+    transactionType: string;
+    price: string | null;
+    currency: string;
+    addressLine1: string | null;
+    city: string | null;
+    neighborhood: string | null;
+    description: string | null;
+    bedrooms: number | null;
+    bathrooms: string | null;
+    sizeSqm: string | null;
+  };
+  media: MediaItem[];
+  documents: DocItem[];
+  activities: ActivityItem[];
+  storageReady: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+}) {
+  const router = useRouter();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const status = property.status as PropertyStatus;
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-[-0.02em]">{property.title}</h1>
+            <PropertyStatusBadge status={status} />
+          </div>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            {TRANSACTION_LABELS[property.transactionType as keyof typeof TRANSACTION_LABELS]} ·{" "}
+            {formatPropertyPrice(property.price, property.currency) ?? "Price on request"} ·{" "}
+            {formatAddress(property) || "Address not set"}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {canEdit ? (
+            <>
+              <select
+                className="h-9 rounded-md border border-border bg-background px-2 text-[13px]"
+                defaultValue={status}
+                onChange={(e) => {
+                  const fd = new FormData();
+                  fd.set("orgSlug", orgSlug);
+                  fd.set("propertyId", property.id);
+                  fd.set("status", e.target.value);
+                  startTransition(async () => {
+                    const r = await setPropertyStatusAction(fd);
+                    if (r.status === "success") toast.success(r.message);
+                    else toast.error(r.message);
+                  });
+                }}
+              >
+                {PROPERTY_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {PROPERTY_STATUS_LABELS[s]}
+                  </option>
+                ))}
+              </select>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={pending}
+                onClick={() => {
+                  const fd = new FormData();
+                  fd.set("orgSlug", orgSlug);
+                  fd.set("propertyId", property.id);
+                  startTransition(async () => {
+                    const r = await archivePropertyAction(fd);
+                    if (r.status === "success") toast.success(r.message);
+                    else toast.error(r.message);
+                  });
+                }}
+              >
+                Archive
+              </Button>
+            </>
+          ) : null}
+          {canDelete ? (
+            <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)}>
+              Delete
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold">Gallery</h2>
+        {media.length === 0 ? (
+          <EmptyState title="No photos yet" description="Upload images once object storage is ready." />
+        ) : (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {media.map((m) => (
+              <div key={m.id} className="group relative overflow-hidden rounded-lg border border-border">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={m.url} alt={m.caption ?? ""} className="aspect-[4/3] w-full object-cover" />
+                {canEdit ? (
+                  <form
+                    className="absolute top-2 right-2 opacity-0 transition group-hover:opacity-100"
+                    action={async (fd) => {
+                      fd.set("orgSlug", orgSlug);
+                      fd.set("propertyId", property.id);
+                      fd.set("mediaId", m.id);
+                      const r = await removePropertyMediaAction(fd);
+                      if (r.status === "success") toast.success(r.message);
+                      else toast.error(r.message);
+                    }}
+                  >
+                    <Button type="submit" size="sm" variant="danger">
+                      Remove
+                    </Button>
+                  </form>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        )}
+        {canEdit && storageReady ? (
+          <form
+            className="flex flex-wrap items-end gap-3"
+            action={async (fd) => {
+              fd.set("orgSlug", orgSlug);
+              fd.set("propertyId", property.id);
+              const r = await uploadPropertyImageAction(fd);
+              if (r.status === "success") toast.success(r.message);
+              else toast.error(r.message);
+            }}
+          >
+            <div>
+              <Label htmlFor="file">Upload photo</Label>
+              <input id="file" name="file" type="file" accept="image/*" required className="text-[13px]" />
+            </div>
+            <Button type="submit" size="sm">
+              Upload
+            </Button>
+          </form>
+        ) : canEdit ? (
+          <NotConfiguredPanel />
+        ) : null}
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Details</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-[13px] text-muted-foreground">
+            <p>
+              {property.bedrooms ?? "—"} bed · {property.bathrooms ?? "—"} bath ·{" "}
+              {property.sizeSqm ? `${property.sizeSqm} m²` : "—"}
+            </p>
+            <p className="whitespace-pre-wrap text-foreground">
+              {property.description?.trim() || "No description yet."}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Documents</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {documents.length === 0 ? (
+              <p className="text-[13px] text-muted-foreground">No documents uploaded.</p>
+            ) : (
+              <ul className="space-y-2 text-[13px]">
+                {documents.map((d) => (
+                  <li key={d.id}>
+                    <Link href={d.url} className="text-brand hover:underline" target="_blank">
+                      {d.label}
+                    </Link>
+                    {d.filename ? (
+                      <span className="text-muted-foreground"> · {d.filename}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {canEdit && storageReady ? (
+              <form
+                className="space-y-2 border-t border-border pt-3"
+                action={async (fd) => {
+                  fd.set("orgSlug", orgSlug);
+                  fd.set("propertyId", property.id);
+                  const r = await uploadPropertyDocumentAction(fd);
+                  if (r.status === "success") toast.success(r.message);
+                  else toast.error(r.message);
+                }}
+              >
+                <InputLabel name="label" />
+                <input name="file" type="file" required className="text-[13px]" />
+                <Button type="submit" size="sm">
+                  Upload document
+                </Button>
+              </form>
+            ) : null}
+          </CardContent>
+        </Card>
+      </div>
+
+      <section>
+        <h2 className="mb-3 text-sm font-semibold">Activity</h2>
+        <ul className="space-y-2">
+          {activities.map((a) => (
+            <li key={a.id} className="rounded-md border border-border px-3 py-2 text-[13px]">
+              <p className="font-medium">{a.summary}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {PROPERTY_ACTIVITY_LABELS[a.type as keyof typeof PROPERTY_ACTIVITY_LABELS] ?? a.type} ·{" "}
+                {formatDateTime(a.occurredAt)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <EmptyState
+          icon={Users}
+          title="Related clients — not built yet"
+          description="AI matching will connect buyers to this listing. No suggestions are shown until matching exists."
+        />
+        <EmptyState
+          icon={Handshake}
+          title="Related deals — not built yet"
+          description="Offers and transactions will appear here when the deals module ships."
+        />
+      </div>
+
+      <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete {property.title}?</DialogTitle>
+            <DialogDescription>
+              This permanently removes the listing, its media, and its timeline. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                const fd = new FormData();
+                fd.set("orgSlug", orgSlug);
+                fd.set("propertyId", property.id);
+                startTransition(async () => {
+                  const r = await deletePropertyAction(fd);
+                  if (r.status === "success") {
+                    toast.success(r.message);
+                    router.push(`/${orgSlug}/properties`);
+                  } else toast.error(r.message);
+                });
+              }}
+            >
+              Delete permanently
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function InputLabel({ name }: { name: string }) {
+  return (
+    <div className="space-y-1">
+      <Label htmlFor={name}>Label</Label>
+      <input
+        id={name}
+        name={name}
+        required
+        className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm"
+      />
+    </div>
+  );
+}

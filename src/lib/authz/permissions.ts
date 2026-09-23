@@ -2,8 +2,7 @@
  * Permission matrix.
  *
  * Permissions are `resource:action` strings granted explicitly per role.
- * Only resources that exist in Phase 1 appear here; CRM, property, and AI
- * permissions are added by the phase that builds those features.
+ * CRM permissions follow docs/adr/0006-crm-data-model.md.
  *
  * To extend: add the permission to PERMISSIONS, then grant it in ROLE_GRANTS.
  * The exhaustiveness of ROLE_GRANTS is enforced by the type system, so a new
@@ -21,6 +20,18 @@ export const PERMISSIONS = [
   "member:remove",
   "invitation:revoke",
   "audit_log:read",
+  "client:read",
+  "client:create",
+  "client:update",
+  "client:update_own",
+  "client:assign",
+  "client:delete",
+  "property:read",
+  "property:create",
+  "property:update",
+  "property:update_own",
+  "property:assign",
+  "property:delete",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -36,6 +47,18 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "member:remove",
     "invitation:revoke",
     "audit_log:read",
+    "client:read",
+    "client:create",
+    "client:update",
+    "client:update_own",
+    "client:assign",
+    "client:delete",
+    "property:read",
+    "property:create",
+    "property:update",
+    "property:update_own",
+    "property:assign",
+    "property:delete",
   ],
   admin: [
     "organization:read",
@@ -46,16 +69,47 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "member:remove",
     "invitation:revoke",
     "audit_log:read",
+    "client:read",
+    "client:create",
+    "client:update",
+    "client:update_own",
+    "client:assign",
+    "client:delete",
+    "property:read",
+    "property:create",
+    "property:update",
+    "property:update_own",
+    "property:assign",
+    "property:delete",
   ],
   manager: [
     "organization:read",
     "member:read",
     "member:invite",
     "invitation:revoke",
+    "client:read",
+    "client:create",
+    "client:update",
+    "client:update_own",
+    "client:assign",
+    "property:read",
+    "property:create",
+    "property:update",
+    "property:update_own",
+    "property:assign",
   ],
-  agent: ["organization:read", "member:read"],
-  assistant: ["organization:read", "member:read"],
-  viewer: ["organization:read", "member:read"],
+  agent: [
+    "organization:read",
+    "member:read",
+    "client:read",
+    "client:create",
+    "client:update_own",
+    "property:read",
+    "property:create",
+    "property:update_own",
+  ],
+  assistant: ["organization:read", "member:read", "client:read", "property:read"],
+  viewer: ["organization:read", "member:read", "client:read", "property:read"],
 };
 
 const GRANT_SETS = ROLES.reduce(

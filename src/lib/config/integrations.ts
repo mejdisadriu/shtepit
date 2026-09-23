@@ -12,7 +12,7 @@
  */
 import { env } from "./env";
 
-export type IntegrationId = "database" | "auth" | "email";
+export type IntegrationId = "database" | "auth" | "email" | "object_storage";
 
 export type IntegrationStatus = {
   id: IntegrationId;
@@ -59,6 +59,15 @@ const DEFINITIONS: IntegrationDefinition[] = [
     docsHint:
       "Any SMTP provider works. Transactional services such as Resend, Postmark, or SES deliver far more reliably than a personal mailbox.",
   },
+  {
+    id: "object_storage",
+    name: "Object storage",
+    purpose:
+      "Stores property photos and documents. Listings work without uploads; media requires storage.",
+    variables: ["STORAGE_DRIVER"],
+    docsHint:
+      "Use STORAGE_DRIVER=local for development (writes to LOCAL_STORAGE_PATH). S3, R2, and Supabase drivers are planned; the abstraction is in lib/storage/.",
+  },
 ];
 
 function missingVariables(definition: IntegrationDefinition): string[] {
@@ -93,6 +102,16 @@ export function isDatabaseConfigured(): boolean {
 
 export function isEmailConfigured(): boolean {
   return integrationStatus("email").configured;
+}
+
+export function isObjectStorageConfigured(): boolean {
+  const status = integrationStatus("object_storage");
+  const driver = env().STORAGE_DRIVER;
+  if (driver === "local") {
+    return status.configured;
+  }
+  // Cloud drivers need provider-specific variables in a later phase.
+  return false;
 }
 
 /** Authentication needs both a database to persist sessions and a signing secret. */

@@ -11,6 +11,7 @@
  * first act is SET LOCAL ROLE to the unprivileged `nexa_app`.
  */
 import { PGlite } from "@electric-sql/pglite";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { drizzle } from "drizzle-orm/pglite";
 
 import { runMigrations } from "@/lib/db/migrations";
@@ -23,7 +24,9 @@ export type TestDatabase = {
 };
 
 export async function createTestDatabase(): Promise<TestDatabase> {
-  const client = new PGlite();
+  // pg_trgm backs the client search indexes, so the test database must offer
+  // it for the migrations to apply as they do in production.
+  const client = new PGlite({ extensions: { pg_trgm } });
   await client.waitReady;
 
   await runMigrations({

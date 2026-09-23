@@ -38,6 +38,18 @@ const schema = z.object({
   SMTP_USER: z.string().min(1).optional(),
   SMTP_PASS: z.string().min(1).optional(),
   MAIL_FROM: z.string().min(1).optional(),
+
+  /** When true, explicit demo-data actions are enabled. Never enable in production. */
+  NEXA_DEMO_MODE: z
+    .enum(["true", "false", "1", "0"])
+    .optional()
+    .default("false")
+    .transform((v) => v === "true" || v === "1"),
+
+  /** Object storage driver: local (default), s3, r2, supabase — only local is implemented in Phase 3. */
+  STORAGE_DRIVER: z.enum(["local", "s3", "r2", "supabase"]).default("local"),
+  /** Directory for the local storage driver. Defaults to .data/storage under the project root. */
+  LOCAL_STORAGE_PATH: z.string().min(1).optional(),
 });
 
 export type ServerEnv = z.infer<typeof schema>;

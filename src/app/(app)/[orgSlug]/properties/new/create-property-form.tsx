@@ -1,0 +1,189 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect } from "react";
+import { toast } from "sonner";
+
+import {
+  createPropertyAction,
+  initialPropertyActionState,
+} from "@/app/(app)/[orgSlug]/properties/actions";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, Label } from "@/components/ui/field";
+import { Input, Textarea } from "@/components/ui/input";
+import {
+  AMENITIES,
+  AMENITY_LABELS,
+  PROPERTY_STATUSES,
+  PROPERTY_STATUS_LABELS,
+  PROPERTY_TYPES,
+  PROPERTY_TYPE_LABELS,
+  TRANSACTION_TYPES,
+  TRANSACTION_LABELS,
+} from "@/lib/properties/domain";
+
+const selectClass =
+  "h-10 w-full rounded-[var(--radius-md)] border border-border bg-background px-3 text-sm";
+
+export function CreatePropertyForm({ orgSlug }: { orgSlug: string }) {
+  const router = useRouter();
+  const [state, action, pending] = useActionState(createPropertyAction, initialPropertyActionState);
+
+  useEffect(() => {
+    if (state.status === "success" && state.propertyId) {
+      toast.success(state.message);
+      router.push(`/${orgSlug}/properties/${state.propertyId}`);
+    } else if (state.status === "error" && state.message) {
+      toast.error(state.message);
+    }
+  }, [orgSlug, router, state]);
+
+  return (
+    <Card className="max-w-3xl border-border/80">
+      <CardHeader>
+        <CardTitle>New listing</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form action={action} className="space-y-6">
+          <input type="hidden" name="orgSlug" value={orgSlug} />
+
+          <Field label="Title" error={state.fieldErrors?.title} required>
+            {({ id, describedBy }) => (
+              <Input id={id} name="title" required aria-describedby={describedBy} autoFocus />
+            )}
+          </Field>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="status">Status</Label>
+              <select id="status" name="status" className={selectClass} defaultValue="draft">
+                {PROPERTY_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {PROPERTY_STATUS_LABELS[s]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="transactionType">Transaction</Label>
+              <select
+                id="transactionType"
+                name="transactionType"
+                className={selectClass}
+                defaultValue="sale"
+              >
+                {TRANSACTION_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {TRANSACTION_LABELS[t]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="propertyType">Type</Label>
+              <select id="propertyType" name="propertyType" className={selectClass} defaultValue="">
+                <option value="">Not set</option>
+                {PROPERTY_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {PROPERTY_TYPE_LABELS[t]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Price">
+              {({ id }) => <Input id={id} name="price" inputMode="decimal" />}
+            </Field>
+            <Field label="Currency">
+              {({ id }) => <Input id={id} name="currency" defaultValue="EUR" />}
+            </Field>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Address">
+              {({ id }) => <Input id={id} name="addressLine1" />}
+            </Field>
+            <Field label="City">
+              {({ id }) => <Input id={id} name="city" />}
+            </Field>
+            <Field label="Neighborhood">
+              {({ id }) => <Input id={id} name="neighborhood" />}
+            </Field>
+            <Field label="Country">
+              {({ id }) => <Input id={id} name="country" />}
+            </Field>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-4">
+            <Field label="Bedrooms">
+              {({ id }) => <Input id={id} name="bedrooms" inputMode="numeric" />}
+            </Field>
+            <Field label="Bathrooms">
+              {({ id }) => <Input id={id} name="bathrooms" inputMode="decimal" />}
+            </Field>
+            <Field label="Size (m²)">
+              {({ id }) => <Input id={id} name="sizeSqm" inputMode="decimal" />}
+            </Field>
+            <Field label="Floor">
+              {({ id }) => <Input id={id} name="floor" inputMode="numeric" />}
+            </Field>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Year built">
+              {({ id }) => <Input id={id} name="yearBuilt" inputMode="numeric" />}
+            </Field>
+            <Field label="Parking">
+              {({ id }) => <Input id={id} name="parking" placeholder="Garage, street…" />}
+            </Field>
+            <div className="flex items-end gap-2 pb-2">
+              <input type="checkbox" id="furnished" name="furnished" value="true" />
+              <Label htmlFor="furnished">Furnished</Label>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Latitude">
+              {({ id }) => <Input id={id} name="latitude" inputMode="decimal" />}
+            </Field>
+            <Field label="Longitude">
+              {({ id }) => <Input id={id} name="longitude" inputMode="decimal" />}
+            </Field>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Amenities</Label>
+            <div className="flex flex-wrap gap-2">
+              {AMENITIES.map((a) => (
+                <label
+                  key={a}
+                  className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[12px]"
+                >
+                  <input type="checkbox" name="amenities[]" value={a} />
+                  {AMENITY_LABELS[a]}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <Field label="Description">
+            {({ id }) => <Textarea id={id} name="description" rows={5} />}
+          </Field>
+
+          <div className="flex gap-2">
+            <Button type="submit" variant="primary" loading={pending}>
+              Create listing
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href={`/${orgSlug}/properties`}>Cancel</Link>
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
