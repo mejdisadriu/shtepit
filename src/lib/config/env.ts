@@ -50,6 +50,11 @@ const schema = z.object({
   STORAGE_DRIVER: z.enum(["local", "s3", "r2", "supabase"]).default("local"),
   /** Directory for the local storage driver. Defaults to .data/storage under the project root. */
   LOCAL_STORAGE_PATH: z.string().min(1).optional(),
+
+  ANTHROPIC_API_KEY: z.string().min(1).optional(),
+  AI_MODEL: z.string().min(1).optional().default("claude-sonnet-4-20250514"),
+  AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(256).max(8192).optional().default(2048),
+  AI_MAX_CALLS_PER_USER_PER_MINUTE: z.coerce.number().int().min(1).max(120).optional().default(12),
 });
 
 export type ServerEnv = z.infer<typeof schema>;

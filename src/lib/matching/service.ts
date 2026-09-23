@@ -33,6 +33,7 @@ const clientSelect = {
 
 const propertySelect = {
   id: properties.id,
+  title: properties.title,
   status: properties.status,
   transactionType: properties.transactionType,
   price: properties.price,

@@ -26,7 +26,8 @@ export type AuditAction =
   | "member.joined"
   | "client.deleted"
   | "client.bulk_deleted"
-  | "property.deleted";
+  | "property.deleted"
+  | "ai.tool_executed";
 
 export type AuditEvent = {
   organizationId: string;

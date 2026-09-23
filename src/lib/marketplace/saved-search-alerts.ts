@@ -42,6 +42,14 @@ function explanationPayload(
   return rest;
 }
 
+function logSavedSearchAlertDev(
+  message: string,
+  details: Record<string, unknown>,
+): void {
+  if (env().NODE_ENV !== "development") return;
+  console.info(`[saved-search-alerts] ${message}`, details);
+}
+
 export async function notifyMarketplaceSavedSearchesForProperty(
   organizationId: string,
   propertyId: string,
@@ -50,7 +58,14 @@ export async function notifyMarketplaceSavedSearchesForProperty(
   const db = dbOverride ?? getDb();
 
   const snapshot = await loadPropertyPublicSnapshot(organizationId, propertyId, db);
-  if (!snapshot || !isPropertyPubliclyEligible(snapshot)) return 0;
+  if (!snapshot || !isPropertyPubliclyEligible(snapshot)) {
+    logSavedSearchAlertDev("skipped — listing not publicly eligible", {
+      organizationId,
+      propertyId,
+      snapshot,
+    });
+    return 0;
+  }
 
   const [propertyRow] = await db
     .select({
@@ -87,7 +102,13 @@ export async function notifyMarketplaceSavedSearchesForProperty(
     )
     .limit(1);
 
-  if (!propertyRow) return 0;
+  if (!propertyRow) {
+    logSavedSearchAlertDev("skipped — no active marketplace-visible row (is org marketplace enabled?)", {
+      organizationId,
+      propertyId,
+    });
+    return 0;
+  }
 
   const propertyProfile = propertyProfileFromRow(propertyRow);
   const listingUrl = `${appBaseUrl()}/marketplace/${propertyId}`;
@@ -100,6 +121,7 @@ export async function notifyMarketplaceSavedSearchesForProperty(
     .where(eq(marketplaceSavedSearches.status, "active"));
 
   let sent = 0;
+  let skippedMatch = 0;
 
   for (const saved of savedRows) {
     const criteria = parseSavedSearchCriteria(saved.criteria);
@@ -107,6 +129,15 @@ export async function notifyMarketplaceSavedSearchesForProperty(
     const result = computeMatch(clientProfile, propertyProfile);
 
     if (!result.hardPass || result.score < MARKETPLACE_SAVED_SEARCH_ALERT_THRESHOLD) {
+      skippedMatch += 1;
+      logSavedSearchAlertDev("saved search below threshold", {
+        organizationId,
+        propertyId,
+        savedSearchId: saved.id,
+        hardPass: result.hardPass,
+        score: result.score,
+        threshold: MARKETPLACE_SAVED_SEARCH_ALERT_THRESHOLD,
+      });
       continue;
     }
 
@@ -155,6 +186,17 @@ export async function notifyMarketplaceSavedSearchesForProperty(
     });
 
     sent += 1;
+  }
+
+  if (sent > 0) {
+    logSavedSearchAlertDev("sent alerts", { organizationId, propertyId, sent });
+  } else if (savedRows.length > 0) {
+    console.log("========== NEXA_ALERT_TRACE notify: eligible listing, no emails sent ==========", {
+      organizationId,
+      propertyId,
+      activeSavedSearches: savedRows.length,
+      skippedBelowThreshold: skippedMatch,
+    });
   }
 
   return sent;

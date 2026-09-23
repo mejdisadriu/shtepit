@@ -69,6 +69,7 @@ export type MarketplaceInquiryInput = z.infer<typeof marketplaceInquirySchema>;
 export const marketplaceSettingsSchema = z.object({
   enabled: z
     .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("on")])
+    .optional()
     .transform((v) => v === true || v === "true" || v === "on"),
   publicContactEmail: z
     .string()
@@ -88,11 +89,11 @@ export const marketplaceSettingsSchema = z.object({
   showAgencyName: z
     .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("on")])
     .optional()
-    .transform((v) => v === true || v === "true" || v === "on"),
+    .transform((v) => v === undefined || v === true || v === "true" || v === "on"),
   showLogo: z
     .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("on")])
     .optional()
-    .transform((v) => v === true || v === "true" || v === "on"),
+    .transform((v) => v === undefined || v === true || v === "true" || v === "on"),
 });
 
 export function toFieldErrors(error: z.ZodError): Record<string, string> {

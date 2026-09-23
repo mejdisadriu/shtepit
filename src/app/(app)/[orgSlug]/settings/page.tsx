@@ -14,7 +14,6 @@ import { requireOrg } from "@/lib/authz/guards";
 import { can } from "@/lib/authz/permissions";
 import { ROLE_LABELS } from "@/lib/authz/roles";
 import { RenameOrganizationForm } from "./rename-form";
-import { MarketplaceSettingsForm } from "./marketplace-settings-form";
 import { getMarketplaceSettings } from "@/lib/marketplace/settings";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -35,6 +34,33 @@ export default async function SettingsPage({
         title="Settings"
         description="Details about this organization and how it is identified."
       />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Marketplace</CardTitle>
+          <CardDescription>
+            Public storefront at{" "}
+            <Link href="/marketplace" className="text-brand hover:underline">
+              /marketplace
+            </Link>
+            . Required for saved-search alert emails and public listing pages.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-[13px] text-muted-foreground">
+            Status:{" "}
+            <span className="font-medium text-foreground">
+              {marketplaceSettings.enabled ? "Publishing enabled" : "Opted out (disabled)"}
+            </span>
+          </p>
+          <Link
+            href={`/${orgSlug}/settings/marketplace`}
+            className="inline-flex text-[13px] font-medium text-brand hover:underline"
+          >
+            Configure marketplace →
+          </Link>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -72,26 +98,6 @@ export default async function SettingsPage({
               <dd className="text-foreground">{ROLE_LABELS[context.role]}</dd>
             </div>
           </dl>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Marketplace</CardTitle>
-          <CardDescription>
-            Opt in to the public storefront at{" "}
-            <Link href="/marketplace" className="text-brand hover:underline">
-              /marketplace
-            </Link>
-            . Listings must be active and marked visible per property.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <MarketplaceSettingsForm
-            orgSlug={orgSlug}
-            settings={marketplaceSettings}
-            mayUpdate={mayUpdate}
-          />
         </CardContent>
       </Card>
 

@@ -2,7 +2,7 @@ import { KeyRound, Settings2 } from "lucide-react";
 
 import { Alert } from "@/components/ui/feedback";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { IntegrationStatus } from "@/lib/config/integrations";
+import type { IntegrationStatus } from "@/lib/config/integration-types";
 
 /**
  * Rendered wherever a feature depends on configuration that is absent.

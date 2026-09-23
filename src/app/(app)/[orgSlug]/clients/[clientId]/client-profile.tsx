@@ -39,7 +39,7 @@ import {
 } from "@/lib/crm/domain";
 import type { ActivityRow, NoteRow, TaskRow } from "@/lib/db/schema";
 import { MatchList } from "@/components/matching/match-card";
-import type { MatchListItem } from "@/lib/matching/queries";
+import type { MatchListItem } from "@/lib/matching/match-list-item";
 import { TRANSACTION_LABELS } from "@/lib/properties/domain";
 import { cn, formatDate, formatDateTime } from "@/lib/utils";
 

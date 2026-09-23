@@ -58,12 +58,35 @@ export async function maybeNotifySavedSearchAlertsOnEligibilityChange(
   propertyId: string,
   before: PropertyPublicSnapshot | null,
   after: PropertyPublicSnapshot | null,
+  dbOverride?: Database,
 ): Promise<void> {
-  if (!after || !isPropertyPubliclyEligible(after)) return;
-  if (before && isPropertyPubliclyEligible(before)) return;
+  console.log("========== NEXA_ALERT_TRACE maybeNotify ENTER ==========", {
+    organizationId,
+    propertyId,
+    before,
+    after,
+  });
+
+  if (!after || !isPropertyPubliclyEligible(after)) {
+    console.log("========== NEXA_ALERT_TRACE maybeNotify SKIP (after not eligible) ==========", {
+      after,
+    });
+    return;
+  }
+  if (before && isPropertyPubliclyEligible(before)) {
+    console.log("========== NEXA_ALERT_TRACE maybeNotify SKIP (already eligible) ==========", {
+      before,
+    });
+    return;
+  }
 
   const { notifyMarketplaceSavedSearchesForProperty } = await import(
     "@/lib/marketplace/saved-search-alerts"
   );
-  await notifyMarketplaceSavedSearchesForProperty(organizationId, propertyId);
+  const sent = await notifyMarketplaceSavedSearchesForProperty(
+    organizationId,
+    propertyId,
+    dbOverride,
+  );
+  console.log("========== NEXA_ALERT_TRACE maybeNotify DONE ==========", { sent });
 }

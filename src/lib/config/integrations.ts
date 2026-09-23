@@ -11,18 +11,9 @@
  * as "not configured" would imply the surrounding feature exists.
  */
 import { env } from "./env";
+import type { IntegrationId, IntegrationStatus } from "./integration-types";
 
-export type IntegrationId = "database" | "auth" | "email" | "object_storage";
-
-export type IntegrationStatus = {
-  id: IntegrationId;
-  name: string;
-  /** What breaks while this is unconfigured. */
-  purpose: string;
-  configured: boolean;
-  missing: string[];
-  docsHint: string;
-};
+export type { IntegrationId, IntegrationStatus } from "./integration-types";
 
 type IntegrationDefinition = {
   id: IntegrationId;
@@ -67,6 +58,15 @@ const DEFINITIONS: IntegrationDefinition[] = [
     variables: ["STORAGE_DRIVER"],
     docsHint:
       "Use STORAGE_DRIVER=local for development (writes to LOCAL_STORAGE_PATH). S3, R2, and Supabase drivers are planned; the abstraction is in lib/storage/.",
+  },
+  {
+    id: "ai",
+    name: "AI assistant (Claude)",
+    purpose:
+      "Powers the agentic workspace assistant with tool access to your CRM and listings data.",
+    variables: ["ANTHROPIC_API_KEY"],
+    docsHint:
+      "Create an API key at console.anthropic.com and set ANTHROPIC_API_KEY. Optional: AI_MODEL, AI_MAX_OUTPUT_TOKENS, AI_MAX_CALLS_PER_USER_PER_MINUTE.",
   },
 ];
 
@@ -124,4 +124,8 @@ export function unmetAuthRequirements(): IntegrationStatus[] {
   return [integrationStatus("database"), integrationStatus("auth")].filter(
     (status) => !status.configured,
   );
+}
+
+export function isAiConfigured(): boolean {
+  return integrationStatus("ai").configured;
 }

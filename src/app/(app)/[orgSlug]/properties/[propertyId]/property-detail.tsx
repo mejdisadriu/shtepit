@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -15,7 +16,6 @@ import {
   uploadPropertyImageAction,
 } from "@/app/(app)/[orgSlug]/properties/actions";
 import { PropertyStatusBadge } from "@/components/properties/status-badge";
-import { NotConfiguredPanel } from "@/components/properties/storage-not-configured";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -27,8 +27,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MatchList } from "@/components/matching/match-card";
-import type { MatchListItem } from "@/lib/matching/queries";
-import { EmptyState } from "@/components/ui/feedback";
+import type { MatchListItem } from "@/lib/matching/match-list-item";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Label } from "@/components/ui/field";
 import {
   formatAddress,
@@ -71,9 +71,11 @@ export function PropertyDetailView({
   documents,
   activities,
   storageReady,
+  storageNotConfiguredPanel,
   canEdit,
   canDelete,
   clientMatches,
+  orgMarketplaceEnabled,
 }: {
   orgSlug: string;
   property: {
@@ -96,9 +98,11 @@ export function PropertyDetailView({
   documents: DocItem[];
   activities: ActivityItem[];
   storageReady: boolean;
+  storageNotConfiguredPanel: ReactNode;
   canEdit: boolean;
   canDelete: boolean;
   clientMatches: MatchListItem[];
+  orgMarketplaceEnabled: boolean;
 }) {
   const router = useRouter();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -132,8 +136,10 @@ export function PropertyDetailView({
                   fd.set("status", e.target.value);
                   startTransition(async () => {
                     const r = await setPropertyStatusAction(fd);
-                    if (r.status === "success") toast.success(r.message);
-                    else toast.error(r.message);
+                    if (r.status === "success") {
+                      toast.success(r.message);
+                      router.refresh();
+                    } else toast.error(r.message);
                   });
                 }}
               >
@@ -172,8 +178,10 @@ export function PropertyDetailView({
                     fd.set("visible", e.target.checked ? "true" : "false");
                     startTransition(async () => {
                       const r = await setMarketplaceVisibleAction(fd);
-                      if (r.status === "success") toast.success(r.message);
-                      else toast.error(r.message);
+                      if (r.status === "success") {
+                        toast.success(r.message);
+                        router.refresh();
+                      } else toast.error(r.message);
                     });
                   }}
                 />
@@ -188,6 +196,17 @@ export function PropertyDetailView({
           ) : null}
         </div>
       </div>
+
+      {!orgMarketplaceEnabled ? (
+        <Alert tone="info">
+          This agency has not enabled the public marketplace. The checkbox below only applies after
+          an owner or admin turns on{" "}
+          <Link href={`/${orgSlug}/settings/marketplace`} className="font-medium text-brand hover:underline">
+            Publish on public marketplace
+          </Link>
+          . Saved-search alerts require that setting too.
+        </Alert>
+      ) : null}
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold">Gallery</h2>
@@ -240,7 +259,7 @@ export function PropertyDetailView({
             </Button>
           </form>
         ) : canEdit ? (
-          <NotConfiguredPanel />
+          storageNotConfiguredPanel
         ) : null}
       </section>
 

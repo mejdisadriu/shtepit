@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
-import {
-  createPropertyAction,
-  initialPropertyActionState,
-} from "@/app/(app)/[orgSlug]/properties/actions";
+import { createPropertyAction } from "@/app/(app)/[orgSlug]/properties/actions";
+import { initialPropertyActionState } from "@/app/(app)/[orgSlug]/properties/action-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Label } from "@/components/ui/field";

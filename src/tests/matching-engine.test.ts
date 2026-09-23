@@ -22,6 +22,7 @@ const baseClient = (): ClientMatchProfile => ({
 
 const baseProperty = (): PropertyMatchProfile => ({
   id: "prop-1",
+  title: "Bright apartment in the center",
   status: "active",
   transactionType: "sale",
   price: 280_000,
@@ -115,5 +116,19 @@ describe("computeMatch", () => {
     const result = computeMatch(client, property);
     expect(result.hardPass).toBe(true);
     expect(result.score).toBeGreaterThan(0);
+  });
+
+  it("passes location when the area appears in the listing title", () => {
+    const client = { ...baseClient(), preferredLocations: ["ulpian"] };
+    const property = {
+      ...baseProperty(),
+      title: "banes me qera ulpian",
+      city: null,
+      neighborhood: null,
+      addressLine1: null,
+    };
+    const result = computeMatch(client, property);
+    expect(result.hardPass).toBe(true);
+    expect(result.criteria.find((c) => c.key === "location")?.status).toBe("pass");
   });
 });

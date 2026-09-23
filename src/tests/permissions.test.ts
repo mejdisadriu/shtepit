@@ -105,6 +105,7 @@ describe("permissions", () => {
       "property:read",
       "property:create",
       "property:update_own",
+      "ai:use",
     ]);
     expect(permissionsFor("viewer")).toEqual([
       "organization:read",

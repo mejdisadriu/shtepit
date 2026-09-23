@@ -49,6 +49,7 @@ export type ClientMatchProfile = {
 
 export type PropertyMatchProfile = {
   id: string;
+  title: string | null;
   status: string;
   transactionType: TransactionType;
   price: number | null;
@@ -95,7 +96,7 @@ function parseNumber(value: string | number | null | undefined): number | null {
 }
 
 function locationHaystack(property: PropertyMatchProfile): string {
-  return [property.neighborhood, property.addressLine1, property.city]
+  return [property.title, property.neighborhood, property.addressLine1, property.city]
     .filter(Boolean)
     .map((s) => normalizeText(s!))
     .join(" ");
@@ -827,6 +828,7 @@ export function clientProfileFromSavedSearch(
 
 export function propertyProfileFromRow(row: {
   id: string;
+  title?: string | null;
   status: string;
   transactionType: string;
   price: string | null;
@@ -844,6 +846,7 @@ export function propertyProfileFromRow(row: {
 }): PropertyMatchProfile {
   return {
     id: row.id,
+    title: row.title ?? null,
     status: row.status,
     transactionType: row.transactionType === "rent" ? "rent" : "sale",
     price: parseNumber(row.price),

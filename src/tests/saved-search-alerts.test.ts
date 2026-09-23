@@ -4,11 +4,13 @@ import { eq } from "drizzle-orm";
 import type { Database } from "@/lib/db/client";
 import { computeMatch, clientProfileFromSavedSearch, propertyProfileFromRow } from "@/lib/matching/engine";
 import { formatMatchExplanationPlain } from "@/lib/marketplace/format-alert-email";
+import { maybeNotifySavedSearchAlertsOnEligibilityChange } from "@/lib/marketplace/public-eligibility";
 import { notifyMarketplaceSavedSearchesForProperty } from "@/lib/marketplace/saved-search-alerts";
 import { MARKETPLACE_SAVED_SEARCH_ALERT_THRESHOLD } from "@/lib/marketplace/saved-search-constants";
 import {
   activateSavedSearchForTest,
   createPendingSavedSearchForTest,
+  parseSavedSearchCriteria,
 } from "@/lib/marketplace/saved-searches";
 import {
   marketplaceSavedSearchAlerts,
@@ -26,6 +28,7 @@ let harness: TestDatabase;
 const ORG = "org_ss_alert";
 const USER = "user_ss_alert";
 const PROP = "00000000-0000-4000-8000-000000000301";
+const PROP_RENT_ULPIANA = "00000000-0000-4000-8000-000000000302";
 
 beforeAll(async () => {
   harness = await createTestDatabase();
@@ -82,6 +85,7 @@ describe("saved search alert emails", () => {
     });
     const property = propertyProfileFromRow({
       id: PROP,
+      title: "Lisbon Apartment",
       status: "active",
       transactionType: "sale",
       price: "350000",
@@ -136,5 +140,128 @@ describe("saved search alert emails", () => {
 
     const again = await notifyMarketplaceSavedSearchesForProperty(ORG, PROP, db);
     expect(again).toBe(0);
+  });
+
+  it("parses numeric budget fields stored in JSON criteria", () => {
+    const criteria = parseSavedSearchCriteria({
+      desiredTransactionType: "rent",
+      budgetMin: 200,
+      budgetMax: 500,
+      bedroomsMin: "2",
+    });
+    expect(criteria.budgetMin).toBe("200");
+    expect(criteria.budgetMax).toBe("500");
+    expect(criteria.bedroomsMin).toBe(2);
+  });
+
+  it("fires on first public eligibility like createProperty with Active + visible", async () => {
+    const db = harness.db as unknown as Database;
+
+    await runInOrgContext(harness.db, ORG, async (tx) => {
+      await tx.insert(properties).values({
+        id: PROP_RENT_ULPIANA,
+        organizationId: ORG,
+        title: "banes me qera ulpian",
+        status: "active",
+        transactionType: "rent",
+        price: "450",
+        city: "Pristina",
+        neighborhood: "Ulpiana",
+        propertyType: "apartment",
+        bedrooms: 2,
+        marketplaceVisible: true,
+        publishedAt: new Date(),
+        createdById: USER,
+      });
+    });
+
+    const { id: searchId } = await createPendingSavedSearchForTest(db, {
+      email: "sdfsd@hotmail.com",
+      desiredTransactionType: "rent",
+      budgetMin: "300",
+      budgetMax: "600",
+      budgetCurrency: "EUR",
+      preferredLocations: ["Ulpiana"],
+      propertyTypes: ["apartment"],
+      bedroomsMin: 1,
+      bedroomsMax: null,
+      requirements: null,
+      website: "",
+    });
+    await activateSavedSearchForTest(db, searchId);
+
+    const profile = clientProfileFromSavedSearch(searchId, {
+      desiredTransactionType: "rent",
+      budgetMin: "300",
+      budgetMax: "600",
+      budgetCurrency: "EUR",
+      preferredLocations: ["Ulpiana"],
+      propertyTypes: ["apartment"],
+      bedroomsMin: 1,
+      bedroomsMax: null,
+      requirements: null,
+    });
+    const match = computeMatch(
+      profile,
+      propertyProfileFromRow({
+        id: PROP_RENT_ULPIANA,
+        title: "banes me qera ulpian",
+        status: "active",
+        transactionType: "rent",
+        price: "450",
+        currency: "EUR",
+        propertyType: "apartment",
+        bedrooms: 2,
+        city: "Pristina",
+        neighborhood: "Ulpiana",
+        addressLine1: null,
+        parking: null,
+        furnished: false,
+        amenities: [],
+        sizeSqm: null,
+        description: null,
+      }),
+    );
+    expect(match.hardPass).toBe(true);
+    expect(match.score).toBeGreaterThanOrEqual(MARKETPLACE_SAVED_SEARCH_ALERT_THRESHOLD);
+
+    await maybeNotifySavedSearchAlertsOnEligibilityChange(ORG, PROP_RENT_ULPIANA, null, {
+      status: "active",
+      marketplaceVisible: true,
+      orgMarketplaceEnabled: true,
+    }, db);
+
+    const alerts = await db
+      .select()
+      .from(marketplaceSavedSearchAlerts)
+      .where(eq(marketplaceSavedSearchAlerts.savedSearchId, searchId));
+    expect(alerts).toHaveLength(1);
+  });
+
+  it("does not fire when marketplaceVisible is false (draft create default before fix)", async () => {
+    const db = harness.db as unknown as Database;
+    const hiddenId = "00000000-0000-4000-8000-000000000303";
+
+    await runInOrgContext(harness.db, ORG, async (tx) => {
+      await tx.insert(properties).values({
+        id: hiddenId,
+        organizationId: ORG,
+        title: "Hidden draft",
+        status: "active",
+        transactionType: "rent",
+        price: "450",
+        marketplaceVisible: false,
+        createdById: USER,
+      });
+    });
+
+    await maybeNotifySavedSearchAlertsOnEligibilityChange(ORG, hiddenId, null, {
+      status: "active",
+      marketplaceVisible: false,
+      orgMarketplaceEnabled: true,
+    });
+
+    const sent = await notifyMarketplaceSavedSearchesForProperty(ORG, hiddenId, db);
+    expect(sent).toBe(0);
   });
 });

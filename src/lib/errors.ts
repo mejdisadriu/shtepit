@@ -12,7 +12,9 @@ export type AppErrorCode =
   | "not_found"
   | "conflict"
   | "invalid_input"
-  | "internal";
+  | "internal"
+  | "rate_limited"
+  | "timeout";
 
 export class AppError extends Error {
   readonly code: AppErrorCode;
@@ -48,6 +50,10 @@ function defaultStatus(code: AppErrorCode): number {
       return 422;
     case "internal":
       return 500;
+    case "rate_limited":
+      return 429;
+    case "timeout":
+      return 504;
   }
 }
 

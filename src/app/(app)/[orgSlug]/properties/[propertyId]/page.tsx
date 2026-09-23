@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { PropertyDetailView } from "./property-detail";
+import { NotConfiguredPanel } from "@/components/properties/storage-not-configured";
 import {
   canDeleteProperty,
   canUpdateProperty,
@@ -13,6 +14,8 @@ import {
 } from "@/lib/properties/queries/properties";
 import { listMatchesForProperty } from "@/lib/matching/queries";
 import { requireOrg } from "@/lib/authz/guards";
+import { integrationStatus } from "@/lib/config/integrations";
+import { getMarketplaceSettings } from "@/lib/marketplace/settings";
 import { isStorageReady } from "@/lib/storage";
 
 export default async function PropertyDetailPage({
@@ -26,11 +29,12 @@ export default async function PropertyDetailPage({
   const property = await getPropertyById(context.organization.id, propertyId);
   if (!property) notFound();
 
-  const [media, documents, activities, clientMatches] = await Promise.all([
+  const [media, documents, activities, clientMatches, marketplaceSettings] = await Promise.all([
     listPropertyMedia(context.organization.id, propertyId),
     listPropertyDocuments(context.organization.id, propertyId),
     listPropertyActivities(context.organization.id, propertyId),
     listMatchesForProperty(context.organization.id, propertyId),
+    getMarketplaceSettings(context.organization.id),
   ]);
 
   return (
@@ -57,11 +61,17 @@ export default async function PropertyDetailPage({
         documents={documents}
         activities={activities}
         storageReady={isStorageReady()}
+        storageNotConfiguredPanel={
+          !isStorageReady() ? (
+            <NotConfiguredPanel status={integrationStatus("object_storage")} />
+          ) : null
+        }
         canEdit={canUpdateProperty(context.role, context.user.id, {
           listingAgentId: property.listingAgentId,
         })}
         canDelete={canDeleteProperty(context.role)}
         clientMatches={clientMatches}
+        orgMarketplaceEnabled={marketplaceSettings.enabled}
       />
     </div>
   );

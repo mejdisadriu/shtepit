@@ -95,7 +95,11 @@ export const propertyFormSchema = z.object({
   marketplaceVisible: z
     .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("on")])
     .optional()
-    .transform((v) => v === true || v === "true" || v === "on"),
+    .transform((v) => {
+      if (v === undefined) return true;
+      if (v === false || v === "false") return false;
+      return v === true || v === "true" || v === "on";
+    }),
 });
 
 export const propertyIdSchema = z.object({

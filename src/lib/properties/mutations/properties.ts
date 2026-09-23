@@ -274,12 +274,21 @@ export async function setPropertyStatus(
   propertyId: string,
   status: PropertyStatus,
 ): Promise<void> {
+  console.log("========== NEXA_ALERT_TRACE setPropertyStatus ENTER ==========", {
+    organizationId: context.organization.id,
+    propertyId,
+    status,
+  });
+
   const existing = await getAccess(context.organization.id, propertyId);
   if (!existing) throw new NotFoundError("Property not found.");
   if (!canUpdateProperty(context.role, context.user.id, existing)) {
     throw new ForbiddenError("You cannot change this property's status.");
   }
-  if (existing.status === status) return;
+  if (existing.status === status) {
+    console.log("========== NEXA_ALERT_TRACE setPropertyStatus NOOP (same status) ==========");
+    return;
+  }
 
   const beforePublic = await loadPropertyPublicSnapshot(context.organization.id, propertyId);
 
@@ -319,6 +328,12 @@ export async function setMarketplaceVisible(
   propertyId: string,
   visible: boolean,
 ): Promise<void> {
+  console.log("========== NEXA_ALERT_TRACE setMarketplaceVisible ENTER ==========", {
+    organizationId: context.organization.id,
+    propertyId,
+    visible,
+  });
+
   const existing = await getAccess(context.organization.id, propertyId);
   if (!existing) throw new NotFoundError("Property not found.");
   if (!canUpdateProperty(context.role, context.user.id, existing)) {

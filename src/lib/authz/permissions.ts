@@ -32,6 +32,7 @@ export const PERMISSIONS = [
   "property:update_own",
   "property:assign",
   "property:delete",
+  "ai:use",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -59,6 +60,7 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "property:update_own",
     "property:assign",
     "property:delete",
+    "ai:use",
   ],
   admin: [
     "organization:read",
@@ -81,6 +83,7 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "property:update_own",
     "property:assign",
     "property:delete",
+    "ai:use",
   ],
   manager: [
     "organization:read",
@@ -97,6 +100,7 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "property:update",
     "property:update_own",
     "property:assign",
+    "ai:use",
   ],
   agent: [
     "organization:read",
@@ -107,6 +111,7 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "property:read",
     "property:create",
     "property:update_own",
+    "ai:use",
   ],
   assistant: ["organization:read", "member:read", "client:read", "property:read"],
   viewer: ["organization:read", "member:read", "client:read", "property:read"],

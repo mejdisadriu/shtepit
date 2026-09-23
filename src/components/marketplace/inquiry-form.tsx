@@ -2,10 +2,8 @@
 
 import { useActionState } from "react";
 
-import {
-  initialInquiryActionState,
-  submitMarketplaceInquiryAction,
-} from "@/app/(marketplace)/marketplace/actions";
+import { submitMarketplaceInquiryAction } from "@/app/(marketplace)/marketplace/actions";
+import { initialInquiryActionState } from "@/app/(marketplace)/marketplace/action-state";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";

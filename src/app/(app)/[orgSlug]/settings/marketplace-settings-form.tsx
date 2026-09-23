@@ -8,7 +8,8 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { MarketplaceSettings } from "@/lib/marketplace/settings";
 
-import { initialActionState, saveMarketplaceSettings } from "./actions";
+import { initialSettingsActionState } from "./action-state";
+import { saveMarketplaceSettings } from "./actions";
 
 export function MarketplaceSettingsForm({
   orgSlug,
@@ -19,14 +20,11 @@ export function MarketplaceSettingsForm({
   settings: MarketplaceSettings;
   mayUpdate: boolean;
 }) {
-  const [state, action, pending] = useActionState(saveMarketplaceSettings, initialActionState);
+  const [state, action, pending] = useActionState(saveMarketplaceSettings, initialSettingsActionState);
 
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="orgSlug" value={orgSlug} />
-      <input type="hidden" name="enabled" value="off" />
-      <input type="hidden" name="showAgencyName" value="off" />
-      <input type="hidden" name="showLogo" value="off" />
 
       {state.status === "error" && state.message ? (
         <Alert tone="danger">{state.message}</Alert>

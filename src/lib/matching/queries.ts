@@ -5,30 +5,9 @@ import { and, desc, eq } from "drizzle-orm";
 import { clients, properties, propertyClientMatches, users } from "@/lib/db/schema";
 import { withOrgContext } from "@/lib/db/tenant";
 import type { MatchExplanation } from "@/lib/matching/engine";
+import type { MatchListItem } from "@/lib/matching/match-list-item";
 
-export type MatchListItem = {
-  id: string;
-  score: number;
-  hardPass: boolean;
-  algorithmVersion: string;
-  explanation: MatchExplanation;
-  semanticStatus: string;
-  computedAt: Date;
-  client: {
-    id: string;
-    name: string;
-    stage: string;
-    assignedAgentName: string | null;
-  };
-  property: {
-    id: string;
-    title: string;
-    status: string;
-    city: string | null;
-    price: string | null;
-    currency: string;
-  };
-};
+export type { MatchListItem } from "@/lib/matching/match-list-item";
 
 function parseScore(value: string): number {
   const n = Number(value);

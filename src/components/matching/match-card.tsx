@@ -3,7 +3,7 @@ import Link from "next/link";
 import { StageBadge } from "@/components/crm/stage-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PROPERTY_STATUS_LABELS } from "@/lib/properties/domain";
-import type { MatchListItem } from "@/lib/matching/queries";
+import type { MatchListItem } from "@/lib/matching/match-list-item";
 import type { Stage } from "@/lib/crm/domain";
 import { formatBudget } from "@/lib/crm/domain";
 import { cn } from "@/lib/utils";

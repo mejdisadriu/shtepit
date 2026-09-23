@@ -24,14 +24,7 @@ import {
 } from "@/lib/validation/properties";
 import { parseStatus } from "@/lib/validation/properties";
 
-export type PropertyActionState = {
-  status: "idle" | "success" | "error";
-  message?: string;
-  fieldErrors?: Record<string, string>;
-  propertyId?: string;
-};
-
-export const initialPropertyActionState: PropertyActionState = { status: "idle" };
+import type { PropertyActionState } from "./action-state";
 
 function revalidateProperty(slug: string, propertyId?: string) {
   revalidatePath(`/${slug}/properties`);
@@ -125,6 +118,7 @@ export async function deletePropertyAction(formData: FormData): Promise<Property
 }
 
 export async function setPropertyStatusAction(formData: FormData): Promise<PropertyActionState> {
+  console.log("========== NEXA_ALERT_TRACE setPropertyStatusAction ENTER ==========");
   const slug = String(formData.get("orgSlug") ?? "");
   try {
     const context = await requireOrg(slug, "property:read");
@@ -141,6 +135,7 @@ export async function setPropertyStatusAction(formData: FormData): Promise<Prope
 }
 
 export async function setMarketplaceVisibleAction(formData: FormData): Promise<PropertyActionState> {
+  console.log("========== NEXA_ALERT_TRACE setMarketplaceVisibleAction ENTER ==========");
   const slug = String(formData.get("orgSlug") ?? "");
   const propertyId = String(formData.get("propertyId") ?? "");
   const visible = formData.get("visible") === "true";

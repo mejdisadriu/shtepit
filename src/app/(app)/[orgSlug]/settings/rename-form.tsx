@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { initialActionState, renameOrganization } from "./actions";
+import { initialSettingsActionState } from "./action-state";
+import { renameOrganization } from "./actions";
 
 export function RenameOrganizationForm({
   orgSlug,
@@ -17,7 +18,7 @@ export function RenameOrganizationForm({
 }) {
   const [state, action, pending] = useActionState(
     renameOrganization,
-    initialActionState,
+    initialSettingsActionState,
   );
 
   return (

@@ -250,16 +250,29 @@ export function parseSavedSearchCriteria(raw: unknown): SavedSearchCriteria {
   }
   const o = raw as Record<string, unknown>;
   const tx = o.desiredTransactionType;
+  const budgetString = (value: unknown): string | null => {
+    if (typeof value === "string" && value.trim() !== "") return value;
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+    return null;
+  };
+  const intOrNull = (value: unknown): number | null => {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (typeof value === "string" && value.trim() !== "") {
+      const n = Number.parseInt(value, 10);
+      return Number.isFinite(n) ? n : null;
+    }
+    return null;
+  };
   return {
     desiredTransactionType: tx === "sale" || tx === "rent" ? tx : null,
-    budgetMin: typeof o.budgetMin === "string" ? o.budgetMin : null,
-    budgetMax: typeof o.budgetMax === "string" ? o.budgetMax : null,
+    budgetMin: budgetString(o.budgetMin),
+    budgetMax: budgetString(o.budgetMax),
     budgetCurrency: typeof o.budgetCurrency === "string" ? o.budgetCurrency : "EUR",
     propertyTypes: Array.isArray(o.propertyTypes)
       ? o.propertyTypes.filter((v): v is string => typeof v === "string")
       : [],
-    bedroomsMin: typeof o.bedroomsMin === "number" ? o.bedroomsMin : null,
-    bedroomsMax: typeof o.bedroomsMax === "number" ? o.bedroomsMax : null,
+    bedroomsMin: intOrNull(o.bedroomsMin),
+    bedroomsMax: intOrNull(o.bedroomsMax),
     preferredLocations: Array.isArray(o.preferredLocations)
       ? o.preferredLocations.filter((v): v is string => typeof v === "string")
       : [],

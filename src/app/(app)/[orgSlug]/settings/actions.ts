@@ -12,13 +12,11 @@ import { toFieldErrors, updateOrganizationSchema } from "@/lib/validation/auth";
 import { marketplaceSettingsSchema, toFieldErrors as marketplaceFieldErrors } from "@/lib/validation/marketplace";
 import { upsertMarketplaceSettings } from "@/lib/marketplace/settings";
 
-export type ActionState = {
-  status: "idle" | "success" | "error";
-  message?: string;
-  fieldErrors?: Record<string, string>;
-};
+import type { SettingsActionState } from "./action-state";
 
-export const initialActionState: ActionState = { status: "idle" };
+function checkboxEnabled(formData: FormData, name: string): boolean {
+  return formData.getAll(name).some((v) => v === "on" || v === "true");
+}
 
 /**
  * Renames an organization.
@@ -27,9 +25,9 @@ export const initialActionState: ActionState = { status: "idle" };
  * rendered the form — a server action is a public endpoint.
  */
 export async function renameOrganization(
-  _previous: ActionState,
+  _previous: SettingsActionState,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<SettingsActionState> {
   const slug = String(formData.get("orgSlug") ?? "");
 
   try {
@@ -75,20 +73,24 @@ export async function renameOrganization(
 }
 
 export async function saveMarketplaceSettings(
-  _previous: ActionState,
+  _previous: SettingsActionState,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<SettingsActionState> {
   const slug = String(formData.get("orgSlug") ?? "");
+  console.log("========== NEXA_ALERT_TRACE saveMarketplaceSettings ENTER ==========", {
+    slug,
+    enabledFields: formData.getAll("enabled"),
+  });
 
   try {
     const context = await requireOrg(slug, "organization:update");
 
     const parsed = marketplaceSettingsSchema.safeParse({
-      enabled: formData.get("enabled"),
+      enabled: checkboxEnabled(formData, "enabled"),
       publicContactEmail: formData.get("publicContactEmail"),
       publicContactPhone: formData.get("publicContactPhone"),
-      showAgencyName: formData.get("showAgencyName"),
-      showLogo: formData.get("showLogo"),
+      showAgencyName: checkboxEnabled(formData, "showAgencyName"),
+      showLogo: checkboxEnabled(formData, "showLogo"),
     });
 
     if (!parsed.success) {
