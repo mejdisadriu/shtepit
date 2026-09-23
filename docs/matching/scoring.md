@@ -64,6 +64,11 @@ The UI shows:
 - **Potential mismatches** — partial/fail soft lines
 - **Unknown** — criteria with insufficient data (never invented)
 
+## Marketplace saved-search alerts (Phase 5b)
+
+Anonymous saved searches on the public marketplace reuse this same rule-based score.
+Alert emails require **`hardPass`** and **`score >= 70`**. See [marketplace/alerts.md](../marketplace/alerts.md).
+
 ## Regeneration
 
 Matches recompute automatically when:

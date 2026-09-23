@@ -158,6 +158,68 @@ export const marketplaceInquiryAttempts = pgTable(
   ],
 );
 
+export const marketplaceSavedSearches = pgTable(
+  "marketplace_saved_searches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    criteria: jsonb("criteria").notNull(),
+    status: text("status").notNull().default("pending"),
+    confirmTokenHash: text("confirm_token_hash"),
+    confirmExpiresAt: timestamp("confirm_expires_at", { withTimezone: true }),
+    manageTokenHash: text("manage_token_hash").notNull(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("marketplace_saved_searches_email_idx").on(table.email),
+    index("marketplace_saved_searches_active_idx").on(table.status),
+  ],
+);
+
+export const marketplaceSavedSearchAlerts = pgTable(
+  "marketplace_saved_search_alerts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    savedSearchId: uuid("saved_search_id")
+      .notNull()
+      .references(() => marketplaceSavedSearches.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id").notNull(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    score: numeric("score", { precision: 5, scale: 2 }).notNull(),
+    explanation: jsonb("explanation").notNull(),
+    emailedAt: timestamp("emailed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("marketplace_saved_search_alerts_unique").on(table.savedSearchId, table.propertyId),
+    index("marketplace_saved_search_alerts_property_idx").on(
+      table.propertyId,
+      table.organizationId,
+    ),
+  ],
+);
+
+export const marketplaceSavedSearchAttempts = pgTable(
+  "marketplace_saved_search_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ipHash: text("ip_hash").notNull(),
+    emailHash: text("email_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("marketplace_saved_search_attempts_rate_idx").on(
+      table.ipHash,
+      table.emailHash,
+      table.createdAt,
+    ),
+  ],
+);
+
 export const memberships = pgTable(
   "memberships",
   {
@@ -573,6 +635,9 @@ export const schema = {
   organizationMarketplaceSettings,
   notifications,
   marketplaceInquiryAttempts,
+  marketplaceSavedSearches,
+  marketplaceSavedSearchAlerts,
+  marketplaceSavedSearchAttempts,
   sessions,
   accounts,
   verifications,

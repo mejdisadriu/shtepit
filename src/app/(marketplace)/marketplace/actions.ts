@@ -3,7 +3,12 @@
 import { headers } from "next/headers";
 
 import { submitMarketplaceInquiry } from "@/lib/marketplace/inquiries";
-import { marketplaceInquirySchema, toFieldErrors } from "@/lib/validation/marketplace";
+import { createPendingSavedSearch } from "@/lib/marketplace/saved-searches";
+import { marketplaceInquirySchema, toFieldErrors as inquiryFieldErrors } from "@/lib/validation/marketplace";
+import {
+  savedSearchFormSchema,
+  toFieldErrors as savedSearchFieldErrors,
+} from "@/lib/validation/marketplace-saved-search";
 
 export type InquiryActionState = {
   status: "idle" | "success" | "error";
@@ -12,6 +17,14 @@ export type InquiryActionState = {
 };
 
 export const initialInquiryActionState: InquiryActionState = { status: "idle" };
+
+export type SavedSearchActionState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+  fieldErrors?: Record<string, string>;
+};
+
+export const initialSavedSearchActionState: SavedSearchActionState = { status: "idle" };
 
 function clientIpFromHeaders(headerList: Headers): string {
   const forwarded = headerList.get("x-forwarded-for");
@@ -33,7 +46,7 @@ export async function submitMarketplaceInquiryAction(
   });
 
   if (!parsed.success) {
-    return { status: "error", fieldErrors: toFieldErrors(parsed.error) };
+    return { status: "error", fieldErrors: inquiryFieldErrors(parsed.error) };
   }
 
   const headerList = await headers();
@@ -54,4 +67,44 @@ export async function submitMarketplaceInquiryAction(
       }
       return { status: "error", message: "This listing is no longer available." };
   }
+}
+
+function formObject(formData: FormData): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of formData.entries()) {
+    if (key.endsWith("[]")) {
+      const base = key.slice(0, -2);
+      const list = (out[base] as string[] | undefined) ?? [];
+      list.push(String(value));
+      out[base] = list;
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+export async function saveMarketplaceSearchAction(
+  _prev: SavedSearchActionState,
+  formData: FormData,
+): Promise<SavedSearchActionState> {
+  const parsed = savedSearchFormSchema.safeParse(formObject(formData));
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: savedSearchFieldErrors(parsed.error) };
+  }
+
+  const headerList = await headers();
+  const result = await createPendingSavedSearch(parsed.data, clientIpFromHeaders(headerList));
+
+  if (!result.ok) {
+    if (result.code === "rate_limited") {
+      return { status: "error", message: "Too many requests. Try again later." };
+    }
+    return { status: "error", message: "Could not save your search." };
+  }
+
+  return {
+    status: "success",
+    message: "Check your email to confirm alerts — nothing is sent until you confirm.",
+  };
 }

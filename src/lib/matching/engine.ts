@@ -795,6 +795,36 @@ export function clientProfileFromRow(row: {
   };
 }
 
+/** Maps anonymous saved-search criteria to the same profile shape as CRM clients. */
+export function clientProfileFromSavedSearch(
+  savedSearchId: string,
+  criteria: {
+    desiredTransactionType?: string | null;
+    budgetMin?: string | null;
+    budgetMax?: string | null;
+    budgetCurrency?: string;
+    propertyTypes?: string[];
+    bedroomsMin?: number | null;
+    bedroomsMax?: number | null;
+    preferredLocations?: string[];
+    requirements?: string | null;
+  },
+): ClientMatchProfile {
+  return clientProfileFromRow({
+    id: savedSearchId,
+    stage: "new",
+    desiredTransactionType: criteria.desiredTransactionType,
+    budgetMin: criteria.budgetMin ?? null,
+    budgetMax: criteria.budgetMax ?? null,
+    budgetCurrency: criteria.budgetCurrency ?? "EUR",
+    propertyTypes: criteria.propertyTypes ?? [],
+    bedroomsMin: criteria.bedroomsMin ?? null,
+    bedroomsMax: criteria.bedroomsMax ?? null,
+    preferredLocations: criteria.preferredLocations ?? [],
+    requirements: criteria.requirements ?? null,
+  });
+}
+
 export function propertyProfileFromRow(row: {
   id: string;
   status: string;

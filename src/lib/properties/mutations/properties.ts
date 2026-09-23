@@ -11,6 +11,10 @@ import {
   canDeleteProperty,
   canUpdateProperty,
 } from "@/lib/properties/authorization";
+import {
+  loadPropertyPublicSnapshot,
+  maybeNotifySavedSearchAlertsOnEligibilityChange,
+} from "@/lib/marketplace/public-eligibility";
 import { regenerateMatchesForProperty } from "@/lib/matching/service";
 import { logPropertyActivity } from "@/lib/properties/activity-log";
 import {
@@ -103,6 +107,14 @@ export async function createProperty(
 
   await regenerateMatchesForProperty(context.organization.id, id);
 
+  const after = await loadPropertyPublicSnapshot(context.organization.id, id);
+  await maybeNotifySavedSearchAlertsOnEligibilityChange(
+    context.organization.id,
+    id,
+    null,
+    after,
+  );
+
   return { id };
 }
 
@@ -125,6 +137,8 @@ export async function updateProperty(
 
   const statusChanging = data.status !== existing.status;
   const priceChanging = data.price !== existing.price;
+
+  const beforePublic = await loadPropertyPublicSnapshot(context.organization.id, propertyId);
 
   await withOrgContext(context.organization.id, async (tx) => {
     await tx
@@ -198,6 +212,14 @@ export async function updateProperty(
   });
 
   await regenerateMatchesForProperty(context.organization.id, propertyId);
+
+  const afterPublic = await loadPropertyPublicSnapshot(context.organization.id, propertyId);
+  await maybeNotifySavedSearchAlertsOnEligibilityChange(
+    context.organization.id,
+    propertyId,
+    beforePublic,
+    afterPublic,
+  );
 }
 
 export async function archiveProperty(context: OrgContext, propertyId: string): Promise<void> {
@@ -259,6 +281,8 @@ export async function setPropertyStatus(
   }
   if (existing.status === status) return;
 
+  const beforePublic = await loadPropertyPublicSnapshot(context.organization.id, propertyId);
+
   await withOrgContext(context.organization.id, async (tx) => {
     await tx
       .update(properties)
@@ -280,6 +304,14 @@ export async function setPropertyStatus(
   });
 
   await regenerateMatchesForProperty(context.organization.id, propertyId);
+
+  const afterPublic = await loadPropertyPublicSnapshot(context.organization.id, propertyId);
+  await maybeNotifySavedSearchAlertsOnEligibilityChange(
+    context.organization.id,
+    propertyId,
+    beforePublic,
+    afterPublic,
+  );
 }
 
 export async function setMarketplaceVisible(
@@ -292,6 +324,8 @@ export async function setMarketplaceVisible(
   if (!canUpdateProperty(context.role, context.user.id, existing)) {
     throw new ForbiddenError("You cannot edit this property.");
   }
+
+  const beforePublic = await loadPropertyPublicSnapshot(context.organization.id, propertyId);
 
   await withOrgContext(context.organization.id, async (tx) => {
     await tx
@@ -307,4 +341,12 @@ export async function setMarketplaceVisible(
       actorUserId: context.user.id,
     });
   });
+
+  const afterPublic = await loadPropertyPublicSnapshot(context.organization.id, propertyId);
+  await maybeNotifySavedSearchAlertsOnEligibilityChange(
+    context.organization.id,
+    propertyId,
+    beforePublic,
+    afterPublic,
+  );
 }

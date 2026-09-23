@@ -51,6 +51,8 @@ export async function upsertMarketplaceSettings(
   organizationId: string,
   data: SettingsInput,
 ): Promise<void> {
+  const previous = await getMarketplaceSettings(organizationId);
+
   await withOrgContext(organizationId, async (tx) => {
     await tx
       .insert(organizationMarketplaceSettings)
@@ -73,4 +75,11 @@ export async function upsertMarketplaceSettings(
         },
       });
   });
+
+  if (data.enabled && !previous.enabled) {
+    const { notifySavedSearchesForNewlyEligibleOrgProperties } = await import(
+      "@/lib/marketplace/saved-search-alerts"
+    );
+    await notifySavedSearchesForNewlyEligibleOrgProperties(organizationId);
+  }
 }

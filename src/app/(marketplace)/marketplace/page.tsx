@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { SaveMarketplaceSearchForm } from "@/components/marketplace/save-search-form";
 import { EmptyState } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/misc";
+import { prefillSavedSearchFromListQuery } from "@/lib/marketplace/saved-search-prefill";
 import { searchPublicListings } from "@/lib/marketplace/queries";
 import { formatPropertyPrice, TRANSACTION_LABELS } from "@/lib/properties/domain";
 import { marketplaceListQuerySchema, marketplaceQueryString } from "@/lib/validation/marketplace";
@@ -25,6 +27,7 @@ export default async function MarketplaceBrowsePage({
   const query = parsed.success ? parsed.data : marketplaceListQuerySchema.parse({});
 
   const result = await searchPublicListings(query);
+  const prefill = prefillSavedSearchFromListQuery(query);
 
   return (
     <div className="space-y-8">
@@ -33,6 +36,8 @@ export default async function MarketplaceBrowsePage({
         description="Listings from agencies that opted in to the public marketplace."
       />
 
+      <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+        <div className="space-y-8">
       <form method="get" className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1 space-y-1">
           <label htmlFor="q" className="text-[12px] font-medium text-muted-foreground">
@@ -126,6 +131,12 @@ export default async function MarketplaceBrowsePage({
           ) : null}
         </>
       )}
+        </div>
+
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <SaveMarketplaceSearchForm prefill={prefill} />
+        </aside>
+      </div>
     </div>
   );
 }
