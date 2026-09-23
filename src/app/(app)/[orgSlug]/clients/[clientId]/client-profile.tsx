@@ -38,8 +38,10 @@ import {
   type Stage,
 } from "@/lib/crm/domain";
 import type { ActivityRow, NoteRow, TaskRow } from "@/lib/db/schema";
+import { MatchList } from "@/components/matching/match-card";
+import type { MatchListItem } from "@/lib/matching/queries";
+import { TRANSACTION_LABELS } from "@/lib/properties/domain";
 import { cn, formatDate, formatDateTime } from "@/lib/utils";
-import { Building2 } from "lucide-react";
 
 type ClientProfileProps = {
   orgSlug: string;
@@ -57,6 +59,7 @@ type ClientProfileProps = {
     bedroomsMin: number | null;
     bedroomsMax: number | null;
     requirements: string | null;
+    desiredTransactionType: string | null;
     urgency: string;
     stage: string;
     source: string | null;
@@ -73,6 +76,7 @@ type ClientProfileProps = {
   canAssign: boolean;
   members: { userId: string; name: string }[];
   tab: string;
+  propertyMatches: MatchListItem[];
 };
 
 const TABS = [
@@ -136,7 +140,9 @@ export function ClientProfile(props: ClientProfileProps) {
       {tab === "activity" ? <ActivityTab {...props} /> : null}
       {tab === "tasks" ? <TasksTab {...props} /> : null}
       {tab === "notes" ? <NotesTab {...props} /> : null}
-      {tab === "properties" ? <PropertiesTab /> : null}
+      {tab === "properties" ? (
+        <PropertiesTab orgSlug={orgSlug} matches={props.propertyMatches} />
+      ) : null}
 
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>
@@ -226,6 +232,16 @@ function OverviewTab({
               <input type="hidden" name="email" value={client.email ?? ""} />
               <input type="hidden" name="phone" value={client.phone ?? ""} />
               <input type="hidden" name="requirements" value={client.requirements ?? ""} />
+              <input type="hidden" name="budgetMin" value={client.budgetMin ?? ""} />
+              <input type="hidden" name="budgetMax" value={client.budgetMax ?? ""} />
+              <input type="hidden" name="budgetCurrency" value={client.budgetCurrency} />
+              <input type="hidden" name="bedroomsMin" value={client.bedroomsMin ?? ""} />
+              <input type="hidden" name="bedroomsMax" value={client.bedroomsMax ?? ""} />
+              <input
+                type="hidden"
+                name="desiredTransactionType"
+                value={client.desiredTransactionType ?? ""}
+              />
               <input type="hidden" name="urgency" value={client.urgency} />
               <input type="hidden" name="preferredLocations" value={client.preferredLocations.join(", ")} />
               {client.propertyTypes.map((t) => (
@@ -290,6 +306,11 @@ function RequirementsTab({ client }: { client: ClientProfileProps["client"] }) {
       <CardContent className="space-y-4 pt-6 text-[13px]">
         <Row label="Budget">
           {formatBudget(client.budgetMin, client.budgetMax, client.budgetCurrency) ?? "Not set"}
+        </Row>
+        <Row label="Transaction">
+          {client.desiredTransactionType
+            ? TRANSACTION_LABELS[client.desiredTransactionType as keyof typeof TRANSACTION_LABELS]
+            : "Unknown"}
         </Row>
         <Row label="Locations">
           {client.preferredLocations.length > 0
@@ -517,12 +538,20 @@ function NotesTab({ orgSlug, client, notes, canEdit }: ClientProfileProps) {
   );
 }
 
-function PropertiesTab() {
+function PropertiesTab({
+  orgSlug,
+  matches,
+}: {
+  orgSlug: string;
+  matches: MatchListItem[];
+}) {
   return (
-    <EmptyState
-      icon={Building2}
-      title="Property matching is not built yet"
-      description="When the property module ships, matched listings and viewing history will appear here. Nothing is shown until real matches exist."
+    <MatchList
+      orgSlug={orgSlug}
+      items={matches}
+      focus="property"
+      emptyTitle="No matching properties"
+      emptyDescription="Update requirements or listings to generate matches."
     />
   );
 }

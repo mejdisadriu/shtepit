@@ -8,6 +8,7 @@ import {
   createProperty,
   deleteProperty,
   setPropertyStatus,
+  setMarketplaceVisible,
   updateProperty,
 } from "@/lib/properties/mutations/properties";
 import {
@@ -34,6 +35,8 @@ export const initialPropertyActionState: PropertyActionState = { status: "idle" 
 
 function revalidateProperty(slug: string, propertyId?: string) {
   revalidatePath(`/${slug}/properties`);
+  revalidatePath(`/${slug}/matching`);
+  revalidatePath("/marketplace");
   if (propertyId) revalidatePath(`/${slug}/properties/${propertyId}`);
 }
 
@@ -131,6 +134,24 @@ export async function setPropertyStatusAction(formData: FormData): Promise<Prope
     await setPropertyStatus(context, parsed.data.propertyId, status);
     revalidateProperty(slug, parsed.data.propertyId);
     return { status: "success", message: "Status updated." };
+  } catch (error) {
+    if (isAppError(error)) return { status: "error", message: error.userMessage };
+    throw error;
+  }
+}
+
+export async function setMarketplaceVisibleAction(formData: FormData): Promise<PropertyActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+  const propertyId = String(formData.get("propertyId") ?? "");
+  const visible = formData.get("visible") === "true";
+  try {
+    const context = await requireOrg(slug, "property:read");
+    await setMarketplaceVisible(context, propertyId, visible);
+    revalidateProperty(slug, propertyId);
+    return {
+      status: "success",
+      message: visible ? "Listing visible on marketplace." : "Listing hidden from marketplace.",
+    };
   } catch (error) {
     if (isAppError(error)) return { status: "error", message: error.userMessage };
     throw error;

@@ -11,6 +11,7 @@ import {
   canDeleteProperty,
   canUpdateProperty,
 } from "@/lib/properties/authorization";
+import { regenerateMatchesForProperty } from "@/lib/matching/service";
 import { logPropertyActivity } from "@/lib/properties/activity-log";
 import {
   PROPERTY_STATUS_LABELS,
@@ -67,6 +68,7 @@ function rowToValues(data: PropertyForm, organizationId: string, context: OrgCon
     description: data.description,
     listingAgentId: data.listingAgentId,
     internalRef: data.internalRef,
+    marketplaceVisible: data.marketplaceVisible ?? true,
     createdById: context.user.id,
   };
 }
@@ -98,6 +100,8 @@ export async function createProperty(
 
     return row!.id;
   });
+
+  await regenerateMatchesForProperty(context.organization.id, id);
 
   return { id };
 }
@@ -150,6 +154,7 @@ export async function updateProperty(
         description: data.description,
         listingAgentId: data.listingAgentId,
         internalRef: data.internalRef,
+        marketplaceVisible: data.marketplaceVisible ?? true,
         ...(data.status === "archived"
           ? { archivedAt: new Date() }
           : existing.status === "archived"
@@ -191,6 +196,8 @@ export async function updateProperty(
       });
     }
   });
+
+  await regenerateMatchesForProperty(context.organization.id, propertyId);
 }
 
 export async function archiveProperty(context: OrgContext, propertyId: string): Promise<void> {
@@ -214,6 +221,8 @@ export async function archiveProperty(context: OrgContext, propertyId: string): 
       actorUserId: context.user.id,
     });
   });
+
+  await regenerateMatchesForProperty(context.organization.id, propertyId);
 }
 
 export async function deleteProperty(context: OrgContext, propertyId: string): Promise<void> {
@@ -267,6 +276,35 @@ export async function setPropertyStatus(
       summary: `Status → ${PROPERTY_STATUS_LABELS[status]}`,
       actorUserId: context.user.id,
       metadata: { from: existing.status, to: status },
+    });
+  });
+
+  await regenerateMatchesForProperty(context.organization.id, propertyId);
+}
+
+export async function setMarketplaceVisible(
+  context: OrgContext,
+  propertyId: string,
+  visible: boolean,
+): Promise<void> {
+  const existing = await getAccess(context.organization.id, propertyId);
+  if (!existing) throw new NotFoundError("Property not found.");
+  if (!canUpdateProperty(context.role, context.user.id, existing)) {
+    throw new ForbiddenError("You cannot edit this property.");
+  }
+
+  await withOrgContext(context.organization.id, async (tx) => {
+    await tx
+      .update(properties)
+      .set({ marketplaceVisible: visible })
+      .where(eq(properties.id, propertyId));
+
+    await logPropertyActivity(tx, {
+      organizationId: context.organization.id,
+      propertyId,
+      type: "details_updated",
+      summary: visible ? "Shown on marketplace" : "Hidden from marketplace",
+      actorUserId: context.user.id,
     });
   });
 }

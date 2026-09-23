@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import {
   Card,
@@ -13,6 +14,8 @@ import { requireOrg } from "@/lib/authz/guards";
 import { can } from "@/lib/authz/permissions";
 import { ROLE_LABELS } from "@/lib/authz/roles";
 import { RenameOrganizationForm } from "./rename-form";
+import { MarketplaceSettingsForm } from "./marketplace-settings-form";
+import { getMarketplaceSettings } from "@/lib/marketplace/settings";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -24,6 +27,7 @@ export default async function SettingsPage({
   const { orgSlug } = await params;
   const context = await requireOrg(orgSlug, "organization:read");
   const mayUpdate = can(context.role, "organization:update");
+  const marketplaceSettings = await getMarketplaceSettings(context.organization.id);
 
   return (
     <div className="space-y-8">
@@ -68,6 +72,26 @@ export default async function SettingsPage({
               <dd className="text-foreground">{ROLE_LABELS[context.role]}</dd>
             </div>
           </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Marketplace</CardTitle>
+          <CardDescription>
+            Opt in to the public storefront at{" "}
+            <Link href="/marketplace" className="text-brand hover:underline">
+              /marketplace
+            </Link>
+            . Listings must be active and marked visible per property.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <MarketplaceSettingsForm
+            orgSlug={orgSlug}
+            settings={marketplaceSettings}
+            mayUpdate={mayUpdate}
+          />
         </CardContent>
       </Card>
 

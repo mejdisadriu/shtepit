@@ -9,6 +9,7 @@ import {
   archivePropertyAction,
   deletePropertyAction,
   removePropertyMediaAction,
+  setMarketplaceVisibleAction,
   setPropertyStatusAction,
   uploadPropertyDocumentAction,
   uploadPropertyImageAction,
@@ -25,6 +26,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { MatchList } from "@/components/matching/match-card";
+import type { MatchListItem } from "@/lib/matching/queries";
 import { EmptyState } from "@/components/ui/feedback";
 import { Label } from "@/components/ui/field";
 import {
@@ -37,7 +40,7 @@ import {
   type PropertyStatus,
 } from "@/lib/properties/domain";
 import { formatDateTime } from "@/lib/utils";
-import { Handshake, Users } from "lucide-react";
+import { Handshake } from "lucide-react";
 
 type MediaItem = {
   id: string;
@@ -70,6 +73,7 @@ export function PropertyDetailView({
   storageReady,
   canEdit,
   canDelete,
+  clientMatches,
 }: {
   orgSlug: string;
   property: {
@@ -86,6 +90,7 @@ export function PropertyDetailView({
     bedrooms: number | null;
     bathrooms: string | null;
     sizeSqm: string | null;
+    marketplaceVisible: boolean;
   };
   media: MediaItem[];
   documents: DocItem[];
@@ -93,6 +98,7 @@ export function PropertyDetailView({
   storageReady: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  clientMatches: MatchListItem[];
 }) {
   const router = useRouter();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -154,6 +160,25 @@ export function PropertyDetailView({
               >
                 Archive
               </Button>
+              <label className="flex h-9 items-center gap-2 rounded-md border border-border px-3 text-[13px]">
+                <input
+                  type="checkbox"
+                  defaultChecked={property.marketplaceVisible}
+                  disabled={pending}
+                  onChange={(e) => {
+                    const fd = new FormData();
+                    fd.set("orgSlug", orgSlug);
+                    fd.set("propertyId", property.id);
+                    fd.set("visible", e.target.checked ? "true" : "false");
+                    startTransition(async () => {
+                      const r = await setMarketplaceVisibleAction(fd);
+                      if (r.status === "success") toast.success(r.message);
+                      else toast.error(r.message);
+                    });
+                  }}
+                />
+                Marketplace visible
+              </label>
             </>
           ) : null}
           {canDelete ? (
@@ -293,18 +318,22 @@ export function PropertyDetailView({
         </ul>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <EmptyState
-          icon={Users}
-          title="Related clients — not built yet"
-          description="AI matching will connect buyers to this listing. No suggestions are shown until matching exists."
+      <section>
+        <h2 className="mb-3 text-sm font-semibold">Matching clients</h2>
+        <MatchList
+          orgSlug={orgSlug}
+          items={clientMatches}
+          focus="client"
+          emptyTitle="No matching clients"
+          emptyDescription="Adjust the listing or client requirements to generate pairings."
         />
-        <EmptyState
-          icon={Handshake}
-          title="Related deals — not built yet"
-          description="Offers and transactions will appear here when the deals module ships."
-        />
-      </div>
+      </section>
+
+      <EmptyState
+        icon={Handshake}
+        title="Related deals — not built yet"
+        description="Offers and transactions will appear here when the deals module ships."
+      />
 
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>

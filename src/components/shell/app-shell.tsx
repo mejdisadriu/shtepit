@@ -20,7 +20,7 @@ export function AppShell({
   context: ShellContext;
   children: ReactNode;
 }) {
-  const { user, organization, organizations, role } = context;
+  const { user, organization, organizations, role, initialUnreadCount } = context;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
 
@@ -107,7 +107,7 @@ export function AppShell({
           </button>
 
           <div className="ml-auto flex items-center gap-1 lg:ml-0">
-            <NotificationCenter />
+            <NotificationCenter orgSlug={organization.slug} initialUnreadCount={initialUnreadCount} />
             <UserMenu user={user} role={role} orgSlug={organization.slug} />
           </div>
         </header>

@@ -1,7 +1,7 @@
 "use client";
 
 import { MailCheck } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
@@ -19,6 +19,36 @@ export function SignUpForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [devLink, setDevLink] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!sentTo || emailDeliveryConfigured) return;
+
+    let cancelled = false;
+
+    async function loadDevLink() {
+      const email = sentTo;
+      if (!email) return;
+      for (let attempt = 0; attempt < 8 && !cancelled; attempt += 1) {
+        const res = await fetch(
+          `/api/dev/auth/outbox?email=${encodeURIComponent(email)}`,
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { url?: string | null };
+          if (data.url) {
+            setDevLink(data.url);
+            return;
+          }
+        }
+        await new Promise((r) => setTimeout(r, 400));
+      }
+    }
+
+    void loadDevLink();
+    return () => {
+      cancelled = true;
+    };
+  }, [emailDeliveryConfigured, sentTo]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,9 +106,24 @@ export function SignUpForm({
 
         {!emailDeliveryConfigured ? (
           <Alert tone="warning" title="Email delivery is not configured">
-            No message was actually sent. The verification link was written to
-            the server console instead — open the terminal running the
-            development server to find it.
+            No message was actually sent.{" "}
+            {devLink ? (
+              <>
+                Use this verification link (also logged on the server):
+                <a
+                  href={devLink}
+                  className="mt-2 block break-all font-medium text-brand hover:underline"
+                >
+                  {devLink}
+                </a>
+              </>
+            ) : (
+              <>
+                The link is written to the server console, or run{" "}
+                <code className="text-[12px]">pnpm dev:auth-link {sentTo}</code> to mint a
+                fresh one.
+              </>
+            )}
           </Alert>
         ) : null}
       </div>

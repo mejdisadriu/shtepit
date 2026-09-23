@@ -12,7 +12,7 @@ pricing, location, attributes, amenities, descriptions), object storage
 abstraction with local driver, property media and documents, activity timeline,
 list/search/filter/sort/pagination, and detail pages with gallery.
 
-Not built: AI matching, market intelligence, external listing portals,
+Not built: market intelligence, external listing portals,
 properties-to-clients linking, and deals. Placeholders on the detail page state
 this plainly. See docs/adr/0005-no-fake-functionality.md.
 

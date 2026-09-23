@@ -132,6 +132,7 @@ export const SOURCES = [
   "phone",
   "social",
   "campaign",
+  "marketplace",
   "other",
 ] as const;
 
@@ -140,6 +141,7 @@ export type Source = (typeof SOURCES)[number];
 export const SOURCE_LABELS: Record<Source, string> = {
   website: "Website",
   portal: "Property portal",
+  marketplace: "Marketplace",
   referral: "Referral",
   walk_in: "Walk-in",
   phone: "Phone",
@@ -295,6 +297,7 @@ export const ACTIVITY_TYPES = [
   "email",
   "meeting",
   "viewing",
+  "marketplace_inquiry",
 ] as const;
 
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
@@ -316,6 +319,7 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   email: "Email",
   meeting: "Meeting",
   viewing: "Viewing",
+  marketplace_inquiry: "Marketplace inquiry",
 };
 
 /* -------------------------------------------------------------------------

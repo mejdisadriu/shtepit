@@ -109,7 +109,8 @@ export const NAV_GROUPS: NavGroup[] = [
         key: "matching",
         label: "Matching",
         icon: Handshake,
-        status: "planned",
+        status: "available",
+        path: "matching",
         description: "Pair clients with the properties that fit them",
       },
       {

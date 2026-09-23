@@ -9,6 +9,8 @@ import { organizations } from "@/lib/db/schema";
 import { withOrgContext } from "@/lib/db/tenant";
 import { isAppError } from "@/lib/errors";
 import { toFieldErrors, updateOrganizationSchema } from "@/lib/validation/auth";
+import { marketplaceSettingsSchema, toFieldErrors as marketplaceFieldErrors } from "@/lib/validation/marketplace";
+import { upsertMarketplaceSettings } from "@/lib/marketplace/settings";
 
 export type ActionState = {
   status: "idle" | "success" | "error";
@@ -64,6 +66,45 @@ export async function renameOrganization(
     revalidatePath(`/${slug}`, "layout");
 
     return { status: "success", message: "Organization renamed." };
+  } catch (error) {
+    if (isAppError(error)) {
+      return { status: "error", message: error.userMessage };
+    }
+    throw error;
+  }
+}
+
+export async function saveMarketplaceSettings(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+
+  try {
+    const context = await requireOrg(slug, "organization:update");
+
+    const parsed = marketplaceSettingsSchema.safeParse({
+      enabled: formData.get("enabled"),
+      publicContactEmail: formData.get("publicContactEmail"),
+      publicContactPhone: formData.get("publicContactPhone"),
+      showAgencyName: formData.get("showAgencyName"),
+      showLogo: formData.get("showLogo"),
+    });
+
+    if (!parsed.success) {
+      return { status: "error", fieldErrors: marketplaceFieldErrors(parsed.error) };
+    }
+
+    await upsertMarketplaceSettings(context.organization.id, parsed.data);
+    revalidatePath("/marketplace");
+    revalidatePath(`/${slug}/settings`);
+
+    return {
+      status: "success",
+      message: parsed.data.enabled
+        ? "Marketplace enabled for your agency."
+        : "Marketplace settings saved.",
+    };
   } catch (error) {
     if (isAppError(error)) {
       return { status: "error", message: error.userMessage };

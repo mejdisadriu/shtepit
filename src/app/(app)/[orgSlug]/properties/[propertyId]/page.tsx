@@ -11,6 +11,7 @@ import {
   listPropertyDocuments,
   listPropertyMedia,
 } from "@/lib/properties/queries/properties";
+import { listMatchesForProperty } from "@/lib/matching/queries";
 import { requireOrg } from "@/lib/authz/guards";
 import { isStorageReady } from "@/lib/storage";
 
@@ -25,10 +26,11 @@ export default async function PropertyDetailPage({
   const property = await getPropertyById(context.organization.id, propertyId);
   if (!property) notFound();
 
-  const [media, documents, activities] = await Promise.all([
+  const [media, documents, activities, clientMatches] = await Promise.all([
     listPropertyMedia(context.organization.id, propertyId),
     listPropertyDocuments(context.organization.id, propertyId),
     listPropertyActivities(context.organization.id, propertyId),
+    listMatchesForProperty(context.organization.id, propertyId),
   ]);
 
   return (
@@ -49,6 +51,7 @@ export default async function PropertyDetailPage({
           bedrooms: property.bedrooms,
           bathrooms: property.bathrooms,
           sizeSqm: property.sizeSqm,
+          marketplaceVisible: property.marketplaceVisible,
         }}
         media={media}
         documents={documents}
@@ -58,6 +61,7 @@ export default async function PropertyDetailPage({
           listingAgentId: property.listingAgentId,
         })}
         canDelete={canDeleteProperty(context.role)}
+        clientMatches={clientMatches}
       />
     </div>
   );

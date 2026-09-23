@@ -92,6 +92,10 @@ export const propertyFormSchema = z.object({
     .or(z.literal(""))
     .transform((v) => (v === "" ? null : v ?? null)),
   internalRef: optionalTrimmed(80),
+  marketplaceVisible: z
+    .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("on")])
+    .optional()
+    .transform((v) => v === true || v === "true" || v === "on"),
 });
 
 export const propertyIdSchema = z.object({

@@ -21,4 +21,5 @@ export type ShellContext = {
   organization: ShellOrganization;
   organizations: ShellOrganizationOption[];
   role: Role;
+  initialUnreadCount?: number;
 };

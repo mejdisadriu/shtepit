@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/shell/app-shell";
 import { listUserOrganizations, requireOrg } from "@/lib/authz/guards";
+import { countUnreadNotifications } from "@/lib/notifications/service";
 import { isAuthConfigured } from "@/lib/config/integrations";
 
 // Every page below this depends on the signed-in user and their membership.
@@ -27,6 +28,10 @@ export default async function OrganizationLayout({
   const { orgSlug } = await params;
   const context = await requireOrg(orgSlug);
   const organizations = await listUserOrganizations(context.user.id);
+  const initialUnreadCount = await countUnreadNotifications(
+    context.organization.id,
+    context.user.id,
+  );
 
   return (
     <AppShell
@@ -35,6 +40,7 @@ export default async function OrganizationLayout({
         organization: context.organization,
         organizations,
         role: context.role,
+        initialUnreadCount,
       }}
     >
       {children}

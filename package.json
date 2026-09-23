@@ -16,6 +16,8 @@
     "test:live": "NEXA_LIVE_DB_TESTS=1 node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-auth-flow.test.ts",
     "test:watch": "vitest",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.ts",
+    "dev:auth-link": "node --env-file-if-exists=.env.local scripts/dev-auth-link.ts",
+    "dev:verify-email": "node --env-file-if-exists=.env.local scripts/dev-verify-email.ts",
     "doctor": "bash scripts/doctor.sh"
   },
   "packageManager": "pnpm@12.5.1",

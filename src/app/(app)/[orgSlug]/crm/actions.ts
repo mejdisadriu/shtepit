@@ -33,18 +33,12 @@ import {
   toFieldErrors,
 } from "@/lib/validation/crm";
 
-export type CrmActionState = {
-  status: "idle" | "success" | "error";
-  message?: string;
-  fieldErrors?: Record<string, string>;
-  clientId?: string;
-};
-
-export const initialCrmActionState: CrmActionState = { status: "idle" };
+import type { CrmActionState } from "./action-state";
 
 function revalidateCrm(slug: string, clientId?: string) {
   revalidatePath(`/${slug}/leads`);
   revalidatePath(`/${slug}/clients`);
+  revalidatePath(`/${slug}/matching`);
   if (clientId) revalidatePath(`/${slug}/clients/${clientId}`);
 }
 

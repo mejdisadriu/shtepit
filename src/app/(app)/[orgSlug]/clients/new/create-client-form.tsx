@@ -5,10 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
-import {
-  createClientAction,
-  initialCrmActionState,
-} from "@/app/(app)/[orgSlug]/crm/actions";
+import { createClientAction } from "@/app/(app)/[orgSlug]/crm/actions";
+import { initialCrmActionState } from "@/app/(app)/[orgSlug]/crm/action-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
@@ -26,6 +24,7 @@ import {
   URGENCY_LABELS,
   parseStage,
 } from "@/lib/crm/domain";
+import { TRANSACTION_TYPES, TRANSACTION_LABELS } from "@/lib/properties/domain";
 
 type MemberOption = { userId: string; name: string };
 
@@ -127,6 +126,23 @@ export function CreateClientForm({
                 ))}
               </select>
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="desiredTransactionType">Looking to</Label>
+            <select
+              id="desiredTransactionType"
+              name="desiredTransactionType"
+              className={selectClass}
+              defaultValue=""
+            >
+              <option value="">Not specified</option>
+              {TRANSACTION_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {TRANSACTION_LABELS[t]}
+                </option>
+              ))}
+            </select>
           </div>
 
           <Field label="Preferred locations">

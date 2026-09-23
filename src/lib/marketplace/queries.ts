@@ -1,0 +1,350 @@
+import "server-only";
+
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  lte,
+  or,
+  type SQL,
+} from "drizzle-orm";
+
+import {
+  organizationMarketplaceSettings,
+  organizations,
+  properties,
+  propertyMedia,
+} from "@/lib/db/schema";
+import type { Database } from "@/lib/db/client";
+import { withMarketplacePublicRead, runInMarketplacePublicRead, type AppTransaction } from "@/lib/db/tenant";
+import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
+import { mergeMarketplaceFilters, parseMarketplaceQuery } from "@/lib/marketplace/text-search";
+
+/** Public-safe listing card — no internal fields. */
+export type PublicListingSummary = {
+  id: string;
+  title: string;
+  transactionType: string;
+  price: string | null;
+  currency: string;
+  city: string | null;
+  neighborhood: string | null;
+  propertyType: string | null;
+  bedrooms: number | null;
+  bathrooms: string | null;
+  sizeSqm: string | null;
+  publishedAt: Date | null;
+  createdAt: Date;
+  agency: {
+    name: string | null;
+    logo: string | null;
+    showName: boolean;
+    showLogo: boolean;
+  };
+  coverImageUrl: string | null;
+};
+
+export type PublicListingDetail = PublicListingSummary & {
+  description: string | null;
+  amenities: string[];
+  furnished: boolean;
+  parking: string | null;
+  floor: number | null;
+  yearBuilt: number | null;
+  country: string;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  images: { id: string; url: string; caption: string | null; isCover: boolean }[];
+};
+
+export type PaginatedPublicListings = {
+  items: PublicListingSummary[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+};
+
+function buildFilters(query: MarketplaceListQuery): SQL | undefined {
+  const parsed = mergeMarketplaceFilters(
+    {
+      transactionType: query.transactionType,
+      propertyType: query.propertyType,
+      city: query.city,
+      neighborhood: query.neighborhood,
+      minPrice: query.minPrice,
+      maxPrice: query.maxPrice,
+      bedroomsMin: query.bedroomsMin,
+      bathroomsMin: query.bathroomsMin,
+    },
+    parseMarketplaceQuery(query.q),
+  );
+
+  const parts: SQL[] = [];
+
+  if (parsed.transactionType) {
+    parts.push(eq(properties.transactionType, parsed.transactionType));
+  }
+  if (parsed.propertyType) {
+    parts.push(eq(properties.propertyType, parsed.propertyType));
+  }
+  if (parsed.city) {
+    parts.push(
+      or(
+        ilike(properties.city, `%${parsed.city}%`),
+        ilike(properties.neighborhood, `%${parsed.city}%`),
+      )!,
+    );
+  }
+  if (parsed.neighborhood && parsed.neighborhood !== parsed.city) {
+    parts.push(ilike(properties.neighborhood, `%${parsed.neighborhood}%`));
+  }
+  if (parsed.minPrice !== undefined) {
+    parts.push(gte(properties.price, String(parsed.minPrice)));
+  }
+  if (parsed.maxPrice !== undefined) {
+    parts.push(lte(properties.price, String(parsed.maxPrice)));
+  }
+  if (parsed.bedroomsMin !== undefined) {
+    parts.push(gte(properties.bedrooms, parsed.bedroomsMin));
+  }
+  if (parsed.bathroomsMin !== undefined) {
+    parts.push(gte(properties.bathrooms, String(parsed.bathroomsMin)));
+  }
+
+  if (parsed.tokens.length > 0 && query.q.trim()) {
+    const term = `%${query.q.trim().replace(/%/g, "")}%`;
+    parts.push(
+      or(
+        ilike(properties.title, term),
+        ilike(properties.description, term),
+        ilike(properties.city, term),
+        ilike(properties.neighborhood, term),
+      )!,
+    );
+  }
+
+  if (parts.length === 0) return undefined;
+  return and(...parts);
+}
+
+function sortClause(query: MarketplaceListQuery) {
+  const dir = query.dir === "asc" ? asc : desc;
+  switch (query.sort) {
+    case "price":
+      return [dir(properties.price), desc(properties.publishedAt)];
+    case "newest":
+      return [desc(properties.publishedAt), desc(properties.createdAt)];
+    default:
+      return [desc(properties.publishedAt), desc(properties.updatedAt)];
+  }
+}
+
+export async function searchPublicListings(
+  query: MarketplaceListQuery,
+  dbOverride?: Database,
+): Promise<PaginatedPublicListings> {
+  const run = dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const filters = buildFilters(query);
+    const where = filters ? and(filters) : undefined;
+
+    const [countRow] = await tx
+      .select({ value: count() })
+      .from(properties)
+      .innerJoin(
+        organizationMarketplaceSettings,
+        and(
+          eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
+          eq(organizationMarketplaceSettings.enabled, true),
+        ),
+      )
+      .where(where);
+
+    const total = Number(countRow?.value ?? 0);
+    const totalPages = Math.max(1, Math.ceil(total / query.pageSize));
+    const page = Math.min(query.page, totalPages);
+    const offset = (page - 1) * query.pageSize;
+
+    const rows = await tx
+      .select({
+        property: properties,
+        org: organizations,
+        settings: organizationMarketplaceSettings,
+      })
+      .from(properties)
+      .innerJoin(
+        organizationMarketplaceSettings,
+        and(
+          eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
+          eq(organizationMarketplaceSettings.enabled, true),
+        ),
+      )
+      .innerJoin(organizations, eq(organizations.id, properties.organizationId))
+      .where(where)
+      .orderBy(...sortClause(query))
+      .limit(query.pageSize)
+      .offset(offset);
+
+    const items: PublicListingSummary[] = [];
+    for (const row of rows) {
+      const [cover] = await tx
+        .select({ id: propertyMedia.id })
+        .from(propertyMedia)
+        .where(
+          and(
+            eq(propertyMedia.propertyId, row.property.id),
+            eq(propertyMedia.organizationId, row.property.organizationId),
+          ),
+        )
+        .orderBy(desc(propertyMedia.isCover), asc(propertyMedia.sortOrder))
+        .limit(1);
+
+      items.push({
+        id: row.property.id,
+        title: row.property.title,
+        transactionType: row.property.transactionType,
+        price: row.property.price,
+        currency: row.property.currency,
+        city: row.property.city,
+        neighborhood: row.property.neighborhood,
+        propertyType: row.property.propertyType,
+        bedrooms: row.property.bedrooms,
+        bathrooms: row.property.bathrooms,
+        sizeSqm: row.property.sizeSqm,
+        publishedAt: row.property.publishedAt,
+        createdAt: row.property.createdAt,
+        agency: {
+          name: row.settings.showAgencyName ? row.org.name : null,
+          logo: row.settings.showLogo ? row.org.logo : null,
+          showName: row.settings.showAgencyName,
+          showLogo: row.settings.showLogo,
+        },
+        coverImageUrl: cover ? `/api/marketplace/media/${row.property.id}/${cover.id}` : null,
+      });
+    }
+
+    return { items, total, page, pageSize: query.pageSize, totalPages };
+  });
+}
+
+export async function getPublicListingById(
+  propertyId: string,
+  dbOverride?: Database,
+): Promise<(PublicListingDetail & { organizationId: string }) | null> {
+  const run = dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const [row] = await tx
+      .select({
+        property: properties,
+        org: organizations,
+        settings: organizationMarketplaceSettings,
+      })
+      .from(properties)
+      .innerJoin(
+        organizationMarketplaceSettings,
+        and(
+          eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
+          eq(organizationMarketplaceSettings.enabled, true),
+        ),
+      )
+      .innerJoin(organizations, eq(organizations.id, properties.organizationId))
+      .where(eq(properties.id, propertyId))
+      .limit(1);
+
+    if (!row) return null;
+
+    const media = await tx
+      .select({
+        id: propertyMedia.id,
+        caption: propertyMedia.caption,
+        isCover: propertyMedia.isCover,
+        sortOrder: propertyMedia.sortOrder,
+      })
+      .from(propertyMedia)
+      .where(
+        and(
+          eq(propertyMedia.propertyId, propertyId),
+          eq(propertyMedia.organizationId, row.property.organizationId),
+        ),
+      )
+      .orderBy(desc(propertyMedia.isCover), asc(propertyMedia.sortOrder));
+
+    return {
+      organizationId: row.property.organizationId,
+      id: row.property.id,
+      title: row.property.title,
+      transactionType: row.property.transactionType,
+      price: row.property.price,
+      currency: row.property.currency,
+      city: row.property.city,
+      neighborhood: row.property.neighborhood,
+      propertyType: row.property.propertyType,
+      bedrooms: row.property.bedrooms,
+      bathrooms: row.property.bathrooms,
+      sizeSqm: row.property.sizeSqm,
+      publishedAt: row.property.publishedAt,
+      createdAt: row.property.createdAt,
+      description: row.property.description,
+      amenities: row.property.amenities,
+      furnished: row.property.furnished,
+      parking: row.property.parking,
+      floor: row.property.floor,
+      yearBuilt: row.property.yearBuilt,
+      country: row.property.country,
+      contactEmail: row.settings.publicContactEmail,
+      contactPhone: row.settings.publicContactPhone,
+      agency: {
+        name: row.settings.showAgencyName ? row.org.name : null,
+        logo: row.settings.showLogo ? row.org.logo : null,
+        showName: row.settings.showAgencyName,
+        showLogo: row.settings.showLogo,
+      },
+      coverImageUrl: media[0]
+        ? `/api/marketplace/media/${row.property.id}/${media[0].id}`
+        : null,
+      images: media.map((m) => ({
+        id: m.id,
+        url: `/api/marketplace/media/${row.property.id}/${m.id}`,
+        caption: m.caption,
+        isCover: m.isCover,
+      })),
+    };
+  });
+}
+
+export async function getPublicListingForInquiry(
+  propertyId: string,
+  dbOverride?: Database,
+) {
+  const run = dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const [row] = await tx
+      .select({
+        id: properties.id,
+        organizationId: properties.organizationId,
+        title: properties.title,
+        listingAgentId: properties.listingAgentId,
+      })
+      .from(properties)
+      .where(eq(properties.id, propertyId))
+      .limit(1);
+    return row ?? null;
+  });
+}

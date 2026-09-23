@@ -13,6 +13,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 import { env } from "@/lib/config/env";
 import { integrationStatus } from "@/lib/config/integrations";
 import { NotConfiguredError } from "@/lib/errors";
+import { recordDevOutbox } from "./dev-outbox";
 
 export type Mail = {
   to: string;
@@ -61,6 +62,11 @@ export async function sendMail(mail: Mail): Promise<DeliveryResult> {
         "",
       ].join("\n"),
     );
+
+    const entry = await recordDevOutbox(mail);
+    if (entry.url) {
+      console.warn(`DEV VERIFICATION LINK (${mail.to}):\n${entry.url}\n`);
+    }
 
     return { delivered: false, reason: "not_configured" };
   }

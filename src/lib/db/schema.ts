@@ -99,6 +99,65 @@ export const verifications = pgTable(
   (table) => [index("verifications_identifier_idx").on(table.identifier)],
 );
 
+export const organizationMarketplaceSettings = pgTable(
+  "organization_marketplace_settings",
+  {
+    organizationId: text("organization_id")
+      .primaryKey()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    enabled: boolean("enabled").notNull().default(false),
+    publicContactEmail: text("public_contact_email"),
+    publicContactPhone: text("public_contact_phone"),
+    showAgencyName: boolean("show_agency_name").notNull().default(true),
+    showLogo: boolean("show_logo").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    href: text("href"),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("notifications_user_unread_idx").on(
+      table.organizationId,
+      table.userId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const marketplaceInquiryAttempts = pgTable(
+  "marketplace_inquiry_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ipHash: text("ip_hash").notNull(),
+    propertyId: uuid("property_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("marketplace_inquiry_attempts_rate_idx").on(
+      table.ipHash,
+      table.propertyId,
+      table.createdAt,
+    ),
+  ],
+);
+
 export const memberships = pgTable(
   "memberships",
   {
@@ -194,9 +253,12 @@ export const clients = pgTable(
     bedroomsMax: integer("bedrooms_max"),
     requirements: text("requirements"),
     urgency: text("urgency").notNull().default("medium"),
+    desiredTransactionType: text("desired_transaction_type"),
+    matchSearchText: text("match_search_text"),
 
     stage: text("stage").notNull().default("new"),
     source: text("source"),
+    sourcePropertyId: uuid("source_property_id"),
     assignedAgentId: text("assigned_agent_id"),
 
     stageChangedAt: timestamp("stage_changed_at", { withTimezone: true })
@@ -357,9 +419,11 @@ export const properties = pgTable(
     furnished: boolean("furnished").notNull().default(false),
     amenities: text("amenities").array().notNull().default([]),
     description: text("description"),
+    matchSearchText: text("match_search_text"),
 
     listingAgentId: text("listing_agent_id"),
     internalRef: text("internal_ref"),
+    marketplaceVisible: boolean("marketplace_visible").notNull().default(true),
 
     publishedAt: timestamp("published_at", { withTimezone: true }),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
@@ -418,6 +482,50 @@ export const propertyDocuments = pgTable(
   ],
 );
 
+export const propertyClientMatches = pgTable(
+  "property_client_matches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id").notNull(),
+    clientId: uuid("client_id").notNull(),
+
+    score: numeric("score", { precision: 5, scale: 2 }).notNull(),
+    hardPass: boolean("hard_pass").notNull(),
+    algorithmVersion: text("algorithm_version").notNull(),
+    explanation: jsonb("explanation").notNull(),
+
+    semanticScore: numeric("semantic_score", { precision: 5, scale: 2 }),
+    semanticStatus: text("semantic_status").notNull().default("not_configured"),
+
+    computedAt: timestamp("computed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("property_client_matches_unique").on(
+      table.organizationId,
+      table.propertyId,
+      table.clientId,
+    ),
+    index("property_client_matches_org_score_idx").on(
+      table.organizationId,
+      table.score,
+      table.computedAt,
+    ),
+    index("property_client_matches_property_idx").on(
+      table.organizationId,
+      table.propertyId,
+      table.score,
+    ),
+    index("property_client_matches_client_idx").on(
+      table.organizationId,
+      table.clientId,
+      table.score,
+    ),
+  ],
+);
+
 export const propertyActivities = pgTable(
   "property_activities",
   {
@@ -462,6 +570,9 @@ export const authSchema = {
 export const schema = {
   users,
   organizations,
+  organizationMarketplaceSettings,
+  notifications,
+  marketplaceInquiryAttempts,
   sessions,
   accounts,
   verifications,
@@ -477,9 +588,12 @@ export const schema = {
   propertyMedia,
   propertyDocuments,
   propertyActivities,
+  propertyClientMatches,
 };
 
-export type ClientRow = typeof clients.$inferSelect;
+export type OrganizationMarketplaceSettingsRow =
+  typeof organizationMarketplaceSettings.$inferSelect;
+export type NotificationRow = typeof notifications.$inferSelect;
 export type ActivityRow = typeof activities.$inferSelect;
 export type NoteRow = typeof notes.$inferSelect;
 export type TaskRow = typeof tasks.$inferSelect;
@@ -488,3 +602,4 @@ export type StorageObjectRow = typeof storageObjects.$inferSelect;
 export type PropertyMediaRow = typeof propertyMedia.$inferSelect;
 export type PropertyDocumentRow = typeof propertyDocuments.$inferSelect;
 export type PropertyActivityRow = typeof propertyActivities.$inferSelect;
+export type PropertyClientMatchRow = typeof propertyClientMatches.$inferSelect;

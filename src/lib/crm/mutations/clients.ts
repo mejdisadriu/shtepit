@@ -10,6 +10,7 @@ import {
   canUpdateClient,
   type ClientAccessRow,
 } from "@/lib/crm/authorization";
+import { regenerateMatchesForClient } from "@/lib/matching/service";
 import { STAGE_LABELS, type Stage } from "@/lib/crm/domain";
 import type { OrgContext } from "@/lib/authz/guards";
 import { recordAuditEvent } from "@/lib/audit/log";
@@ -77,6 +78,7 @@ export async function createClient(
         bedroomsMax: data.bedroomsMax,
         requirements: data.requirements,
         urgency: data.urgency,
+        desiredTransactionType: data.desiredTransactionType,
         stage: data.stage,
         source: data.source,
         assignedAgentId: data.assignedAgentId,
@@ -105,6 +107,8 @@ export async function createClient(
 
     return row!.id;
   });
+
+  await regenerateMatchesForClient(context.organization.id, id);
 
   return { id };
 }
@@ -147,6 +151,7 @@ export async function updateClient(
         bedroomsMax: data.bedroomsMax,
         requirements: data.requirements,
         urgency: data.urgency,
+        desiredTransactionType: data.desiredTransactionType,
         source: data.source,
         assignedAgentId: data.assignedAgentId,
         ...(stageChanging
@@ -185,6 +190,8 @@ export async function updateClient(
       });
     }
   });
+
+  await regenerateMatchesForClient(context.organization.id, clientId);
 }
 
 export async function changeClientStage(
@@ -216,6 +223,8 @@ export async function changeClientStage(
       metadata: { from: existing.stage, to: stage },
     });
   });
+
+  await regenerateMatchesForClient(context.organization.id, clientId);
 }
 
 export async function assignClient(

@@ -12,6 +12,7 @@ import {
   listNotesForClient,
   listTasksForClient,
 } from "@/lib/crm/queries/timeline";
+import { listMatchesForClient } from "@/lib/matching/queries";
 import { requireOrg } from "@/lib/authz/guards";
 import { listMembers } from "@/lib/organizations/queries";
 
@@ -29,11 +30,12 @@ export default async function ClientDetailPage({
   const client = await getClientById(context.organization.id, clientId);
   if (!client) notFound();
 
-  const [activities, notes, tasks, members] = await Promise.all([
+  const [activities, notes, tasks, members, propertyMatches] = await Promise.all([
     listActivitiesForClient(context.organization.id, clientId),
     listNotesForClient(context.organization.id, clientId),
     listTasksForClient(context.organization.id, clientId),
     listMembers(context.organization.id),
+    listMatchesForClient(context.organization.id, clientId),
   ]);
 
   const access = { assignedAgentId: client.assignedAgentId };
@@ -54,6 +56,7 @@ export default async function ClientDetailPage({
         canAssign={canAssignClients(context.role)}
         members={members.map((m) => ({ userId: m.userId, name: m.name }))}
         tab={tab}
+        propertyMatches={propertyMatches}
       />
     </div>
   );

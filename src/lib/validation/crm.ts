@@ -105,6 +105,11 @@ export const clientFormSchema = z
     bedroomsMin: intField,
     bedroomsMax: intField,
     requirements: optionalTrimmed(4000),
+    desiredTransactionType: z
+      .enum(["sale", "rent"])
+      .optional()
+      .or(z.literal(""))
+      .transform((v) => (v === "" || v === undefined ? null : v)),
     urgency: z.enum(URGENCIES).optional().default("medium"),
     stage: z.enum(STAGES).optional().default("new"),
     source: z.enum(SOURCES).optional().or(z.literal("")).transform((v) => (v === "" ? null : v ?? null)),

@@ -109,6 +109,7 @@ export async function seedDemoClients(context: OrgContext): Promise<{ created: n
       phone: sample.phone ?? null,
       requirements: sample.requirements,
       source: sample.source,
+      desiredTransactionType: "sale",
     });
   }
 
