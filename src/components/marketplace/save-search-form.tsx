@@ -20,8 +20,10 @@ const selectClass =
 
 export function SaveMarketplaceSearchForm({
   prefill,
+  variant = "default",
 }: {
   prefill: Partial<SavedSearchCriteria>;
+  variant?: "default" | "marketplace";
 }) {
   const [state, action, pending] = useActionState(
     saveMarketplaceSearchAction,
@@ -34,14 +36,21 @@ export function SaveMarketplaceSearchForm({
     return <Alert tone="success">{state.message}</Alert>;
   }
 
+  const shellClass =
+    variant === "marketplace"
+      ? "space-y-5"
+      : "space-y-4 rounded-[var(--radius-lg)] border border-border bg-surface p-4";
+
   return (
-    <form action={action} className="space-y-4 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
-      <div>
-        <p className="text-[13px] font-semibold text-foreground">Save this search &amp; get notified</p>
-        <p className="mt-1 text-[12px] text-muted-foreground">
-          Email only — no account. Confirm via link before alerts start (expires in 7 days).
-        </p>
-      </div>
+    <form action={action} className={shellClass}>
+      {variant === "default" ? (
+        <div>
+          <p className="text-[13px] font-semibold text-foreground">Save this search &amp; get notified</p>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Email only — no account. Confirm via link before alerts start (expires in 7 days).
+          </p>
+        </div>
+      ) : null}
 
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 
@@ -141,7 +150,7 @@ export function SaveMarketplaceSearchForm({
         )}
       </Field>
 
-      <Button type="submit" loading={pending}>
+      <Button type="submit" loading={pending} className={variant === "marketplace" ? "w-full sm:w-auto" : undefined}>
         Save search
       </Button>
     </form>

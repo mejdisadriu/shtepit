@@ -9,7 +9,13 @@ import { Alert } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 
-export function MarketplaceInquiryForm({ propertyId }: { propertyId: string }) {
+export function MarketplaceInquiryForm({
+  propertyId,
+  variant = "default",
+}: {
+  propertyId: string;
+  variant?: "default" | "marketplace";
+}) {
   const [state, action, pending] = useActionState(
     submitMarketplaceInquiryAction,
     initialInquiryActionState,
@@ -21,12 +27,22 @@ export function MarketplaceInquiryForm({ propertyId }: { propertyId: string }) {
     );
   }
 
+  const shellClass =
+    variant === "marketplace"
+      ? "space-y-4 rounded-[var(--radius-xl)] border border-border bg-surface p-5 shadow-subtle sm:p-6"
+      : "space-y-4 rounded-[var(--radius-lg)] border border-border bg-surface p-4";
+
   return (
-    <form
-      action={action}
-      className="space-y-4 rounded-[var(--radius-lg)] border border-border bg-surface p-4"
-    >
-      <p className="text-[13px] font-semibold">Send an inquiry</p>
+    <form action={action} className={shellClass}>
+      <div>
+        <p className="font-display text-lg font-semibold text-foreground">Send an inquiry</p>
+        {variant === "marketplace" ? (
+          <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+            Your message goes directly to the listing agency. They typically respond by email or phone within one
+            business day. No spam — just a reply about this property.
+          </p>
+        ) : null}
+      </div>
       <input type="hidden" name="propertyId" value={propertyId} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 

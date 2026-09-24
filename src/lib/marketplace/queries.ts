@@ -56,6 +56,8 @@ export type PublicListingDetail = PublicListingSummary & {
   floor: number | null;
   yearBuilt: number | null;
   country: string;
+  latitude: string | null;
+  longitude: string | null;
   contactEmail: string | null;
   contactPhone: string | null;
   images: { id: string; url: string; caption: string | null; isCover: boolean }[];
@@ -304,6 +306,8 @@ export async function getPublicListingById(
       floor: row.property.floor,
       yearBuilt: row.property.yearBuilt,
       country: row.property.country,
+      latitude: row.property.latitude,
+      longitude: row.property.longitude,
       contactEmail: row.settings.publicContactEmail,
       contactPhone: row.settings.publicContactPhone,
       agency: {

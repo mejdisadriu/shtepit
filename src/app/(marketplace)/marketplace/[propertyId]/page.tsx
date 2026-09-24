@@ -3,13 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { MarketplaceInquiryForm } from "@/components/marketplace/inquiry-form";
-import { getPublicListingById } from "@/lib/marketplace/queries";
+import { ListingAmenityTags } from "@/components/marketplace/listing-amenities";
 import {
-  AMENITY_LABELS,
-  formatPropertyPrice,
-  TRANSACTION_LABELS,
-  type Amenity,
-} from "@/lib/properties/domain";
+  AgencyTrustCard,
+  ListingPriceHeader,
+  ListingSpecStrip,
+} from "@/components/marketplace/listing-detail-parts";
+import { ListingGallery } from "@/components/marketplace/listing-gallery";
+import { ListingLocationMap } from "@/components/marketplace/listing-map";
+import { getPublicListingById } from "@/lib/marketplace/queries";
+import { AMENITY_LABELS } from "@/lib/properties/domain";
 
 export const dynamic = "force-dynamic";
 
@@ -37,99 +40,72 @@ export default async function MarketplaceListingPage({
   const listing = await getPublicListingById(propertyId);
   if (!listing) notFound();
 
+  const locationLabel = [listing.neighborhood, listing.city, listing.country].filter(Boolean).join(", ");
+
   return (
-    <div className="space-y-8">
-      <Link href="/marketplace" className="text-[13px] text-brand hover:underline">
-        ← Back to marketplace
-      </Link>
+    <div className="space-y-10">
+      <nav className="text-[13px] text-muted-foreground">
+        <Link href="/marketplace" className="font-medium text-brand hover:underline">
+          ← All listings
+        </Link>
+      </nav>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
-        <div className="space-y-6">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-[-0.02em]">{listing.title}</h1>
-            <p className="mt-2 text-[13px] text-muted-foreground">
-              {TRANSACTION_LABELS[listing.transactionType as keyof typeof TRANSACTION_LABELS]} ·{" "}
-              {formatPropertyPrice(listing.price, listing.currency) ?? "Price on request"}
-            </p>
-            <p className="text-[13px] text-muted-foreground">
-              {[listing.neighborhood, listing.city, listing.country].filter(Boolean).join(", ")}
-            </p>
-          </div>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div className="space-y-8">
+          <ListingGallery images={listing.images} title={listing.title} />
 
-          {listing.images.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {listing.images.map((img) => (
-                <div key={img.id} className="overflow-hidden rounded-lg border border-border">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={img.url} alt={img.caption ?? listing.title} className="aspect-[4/3] w-full object-cover" />
-                </div>
-              ))}
-            </div>
-          ) : null}
+          <ListingPriceHeader listing={listing} />
+          <ListingSpecStrip listing={listing} />
 
           {listing.description ? (
-            <section className="space-y-2">
-              <h2 className="text-sm font-semibold">Description</h2>
-              <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-muted-foreground">
-                {listing.description}
-              </p>
+            <section className="space-y-4">
+              <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
+                About this home
+              </h2>
+              <div className="max-w-prose space-y-4 text-[15px] leading-[1.7] text-foreground/90">
+                {listing.description.split(/\n\n+/).map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
             </section>
           ) : null}
-
-          <dl className="grid gap-3 text-[13px] sm:grid-cols-2">
-            {listing.bedrooms != null ? (
-              <div>
-                <dt className="text-muted-foreground">Bedrooms</dt>
-                <dd>{listing.bedrooms}</dd>
-              </div>
-            ) : null}
-            {listing.bathrooms ? (
-              <div>
-                <dt className="text-muted-foreground">Bathrooms</dt>
-                <dd>{listing.bathrooms}</dd>
-              </div>
-            ) : null}
-            {listing.sizeSqm ? (
-              <div>
-                <dt className="text-muted-foreground">Size</dt>
-                <dd>{listing.sizeSqm} m²</dd>
-              </div>
-            ) : null}
-          </dl>
 
           {listing.amenities.length > 0 ? (
-            <section className="space-y-2">
-              <h2 className="text-sm font-semibold">Amenities</h2>
-              <ul className="flex flex-wrap gap-2">
-                {listing.amenities.map((a) => (
-                  <li
-                    key={a}
-                    className="rounded-full border border-border px-2.5 py-0.5 text-[12px] text-muted-foreground"
-                  >
-                    {AMENITY_LABELS[a as Amenity] ?? a}
-                  </li>
-                ))}
-              </ul>
+            <section className="space-y-4">
+              <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
+                Amenities
+              </h2>
+              <ListingAmenityTags amenities={listing.amenities} labels={AMENITY_LABELS as Record<string, string>} />
             </section>
           ) : null}
+
+          {listing.latitude && listing.longitude ? (
+            <ListingLocationMap
+              latitude={listing.latitude}
+              longitude={listing.longitude}
+              label={locationLabel || "Property location"}
+            />
+          ) : null}
+
+          <div className="space-y-6 lg:hidden">
+            <AgencyTrustCard
+              agency={listing.agency}
+              contactEmail={listing.contactEmail}
+              contactPhone={listing.contactPhone}
+            />
+            <MarketplaceInquiryForm propertyId={listing.id} variant="marketplace" />
+          </div>
         </div>
 
-        <aside className="space-y-6">
-          {listing.agency.showName && listing.agency.name ? (
-            <p className="text-[13px] font-medium">{listing.agency.name}</p>
-          ) : null}
-          {(listing.contactEmail || listing.contactPhone) && (
-            <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 text-[13px]">
-              <p className="font-semibold">Contact</p>
-              {listing.contactPhone ? (
-                <p className="mt-1 text-muted-foreground">{listing.contactPhone}</p>
-              ) : null}
-              {listing.contactEmail ? (
-                <p className="text-muted-foreground">{listing.contactEmail}</p>
-              ) : null}
-            </div>
-          )}
-          <MarketplaceInquiryForm propertyId={listing.id} />
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 space-y-6">
+            <AgencyTrustCard
+              agency={listing.agency}
+              contactEmail={listing.contactEmail}
+              contactPhone={listing.contactPhone}
+            />
+            <MarketplaceInquiryForm propertyId={listing.id} variant="marketplace" />
+          </div>
         </aside>
       </div>
     </div>
