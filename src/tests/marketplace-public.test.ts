@@ -96,6 +96,7 @@ describe("public marketplace listings", () => {
         dir: "desc",
         page: 1,
         pageSize: 12,
+        view: "grid",
       },
       harness.db as unknown as Database,
     );
@@ -113,6 +114,7 @@ describe("public marketplace listings", () => {
         dir: "desc",
         page: 1,
         pageSize: 12,
+        view: "grid",
       },
       harness.db as unknown as Database,
     );

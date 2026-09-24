@@ -8,6 +8,7 @@ import {
   eq,
   gte,
   ilike,
+  inArray,
   isNotNull,
   lte,
   ne,
@@ -51,14 +52,17 @@ export type PublicListingSummary = {
   coverImageUrl: string | null;
   /** Second listing photo for card hover peek, when available. */
   peekImageUrl: string | null;
+  description: string | null;
+  floor: number | null;
+  /** Up to four gallery URLs (cover first) for list view thumbnails. */
+  thumbUrls: string[];
+  imageCount: number;
 };
 
 export type PublicListingDetail = PublicListingSummary & {
-  description: string | null;
   amenities: string[];
   furnished: boolean;
   parking: string | null;
-  floor: number | null;
   yearBuilt: number | null;
   country: string;
   latitude: string | null;
@@ -104,29 +108,47 @@ async function loadPublicListingSummaries(
   tx: AppTransaction,
   rows: ListingJoinRow[],
 ): Promise<PublicListingSummary[]> {
-  const items: PublicListingSummary[] = [];
-  for (const row of rows) {
-    const mediaRows = await tx
-      .select({ id: propertyMedia.id })
-      .from(propertyMedia)
-      .where(
-        and(
-          eq(propertyMedia.propertyId, row.property.id),
-          eq(propertyMedia.organizationId, row.property.organizationId),
-        ),
-      )
-      .orderBy(desc(propertyMedia.isCover), asc(propertyMedia.sortOrder))
-      .limit(2);
+  if (rows.length === 0) return [];
 
-    const cover = mediaRows[0];
-    const second = mediaRows[1];
-    const coverUrl = cover ? `/api/marketplace/media/${row.property.id}/${cover.id}` : null;
-    const peekUrl =
-      second && second.id !== cover?.id
-        ? `/api/marketplace/media/${row.property.id}/${second.id}`
-        : null;
+  const propertyIds = rows.map((r) => r.property.id);
+  const mediaRows = await tx
+    .select({
+      propertyId: propertyMedia.propertyId,
+      id: propertyMedia.id,
+      isCover: propertyMedia.isCover,
+      sortOrder: propertyMedia.sortOrder,
+    })
+    .from(propertyMedia)
+    .where(inArray(propertyMedia.propertyId, propertyIds));
 
-    items.push({
+  const grouped = new Map<string, typeof mediaRows>();
+  for (const media of mediaRows) {
+    const list = grouped.get(media.propertyId) ?? [];
+    list.push(media);
+    grouped.set(media.propertyId, list);
+  }
+
+  const mediaByProperty = new Map<string, string[]>();
+  const countByProperty = new Map<string, number>();
+  for (const [propertyId, list] of grouped) {
+    list.sort((a, b) => {
+      if (a.isCover !== b.isCover) return a.isCover ? -1 : 1;
+      return a.sortOrder - b.sortOrder;
+    });
+    countByProperty.set(propertyId, list.length);
+    mediaByProperty.set(
+      propertyId,
+      list.slice(0, 4).map((m) => `/api/marketplace/media/${propertyId}/${m.id}`),
+    );
+  }
+
+  return rows.map((row) => {
+    const thumbUrls = mediaByProperty.get(row.property.id) ?? [];
+    const coverUrl = thumbUrls[0] ?? null;
+    const peekUrl = thumbUrls[1] ?? null;
+    const imageCount = countByProperty.get(row.property.id) ?? 0;
+
+    return {
       id: row.property.id,
       title: row.property.title,
       transactionType: row.property.transactionType,
@@ -140,6 +162,8 @@ async function loadPublicListingSummaries(
       sizeSqm: row.property.sizeSqm,
       publishedAt: row.property.publishedAt,
       createdAt: row.property.createdAt,
+      description: row.property.description,
+      floor: row.property.floor,
       agency: {
         name: row.settings.showAgencyName ? row.org.name : null,
         logo: row.settings.showLogo ? row.org.logo : null,
@@ -148,9 +172,10 @@ async function loadPublicListingSummaries(
       },
       coverImageUrl: coverUrl,
       peekImageUrl: peekUrl,
-    });
-  }
-  return items;
+      thumbUrls,
+      imageCount,
+    };
+  });
 }
 
 export async function getPublicMarketplaceStats(dbOverride?: Database): Promise<PublicMarketplaceStats> {
@@ -465,6 +490,8 @@ export async function getPublicListingById(
         caption: m.caption,
         isCover: m.isCover,
       })),
+      thumbUrls: media.slice(0, 4).map((m) => `/api/marketplace/media/${row.property.id}/${m.id}`),
+      imageCount: media.length,
     };
   });
 }

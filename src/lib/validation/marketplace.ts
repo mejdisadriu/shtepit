@@ -17,7 +17,10 @@ export const marketplaceListQuerySchema = z.object({
   dir: z.enum(["asc", "desc"]).optional().default("desc"),
   page: z.coerce.number().int().min(1).optional().default(1),
   pageSize: z.coerce.number().int().min(1).max(48).optional().default(12),
+  view: z.enum(["grid", "list"]).optional().default("grid"),
 });
+
+export const MARKETPLACE_RESULTS_VIEW_STORAGE_KEY = "nexa-marketplace-results-view";
 
 export type MarketplaceListQuery = z.infer<typeof marketplaceListQuerySchema>;
 
@@ -39,6 +42,7 @@ export function marketplaceQueryString(
   if (q.sort !== "relevance") params.set("sort", q.sort);
   if (q.dir !== "desc") params.set("dir", q.dir);
   if (q.page !== 1) params.set("page", String(q.page));
+  if (q.view !== "grid") params.set("view", q.view);
   const s = params.toString();
   return s ? `?${s}` : "";
 }

@@ -6,8 +6,11 @@ import { MarketplaceBrowseHero } from "@/components/marketplace/browse-hero";
 import { MarketplaceBrowseQuickActions } from "@/components/marketplace/browse-quick-actions";
 import { MarketplaceEmptyResults } from "@/components/marketplace/empty-results";
 import { MarketplaceLatestListings } from "@/components/marketplace/browse-latest-listings";
+import { MarketplaceListingListRow } from "@/components/marketplace/listing-list-row";
 import { MarketplaceListingCard } from "@/components/marketplace/listing-card";
 import { MarketplacePopularSearches } from "@/components/marketplace/browse-popular-searches";
+import { MarketplaceResultsToolbar } from "@/components/marketplace/results-toolbar";
+import { MarketplaceResultsViewSessionSync } from "@/components/marketplace/results-view-session-sync";
 import { MarketplaceSaveSearchSection } from "@/components/marketplace/save-search-section";
 import { prefillSavedSearchFromListQuery } from "@/lib/marketplace/saved-search-prefill";
 import {
@@ -93,20 +96,26 @@ export default async function MarketplaceBrowsePage({
           <MarketplaceEmptyResults query={query} />
         ) : (
           <>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-[15px] text-muted-foreground">
-                <span className="font-semibold text-foreground">{result.total}</span>{" "}
-                {result.total === 1 ? "home" : "homes"}
-              </p>
-            </div>
+            <MarketplaceResultsViewSessionSync query={query} />
+            <MarketplaceResultsToolbar query={query} total={result.total} />
 
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {result.items.map((item) => (
-                <li key={item.id}>
-                  <MarketplaceListingCard item={item} />
-                </li>
-              ))}
-            </ul>
+            {query.view === "list" ? (
+              <ul className="flex flex-col gap-4">
+                {result.items.map((item) => (
+                  <li key={item.id}>
+                    <MarketplaceListingListRow item={item} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {result.items.map((item) => (
+                  <li key={item.id}>
+                    <MarketplaceListingCard item={item} />
+                  </li>
+                ))}
+              </ul>
+            )}
 
             {result.totalPages > 1 ? (
               <nav
