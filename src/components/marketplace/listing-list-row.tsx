@@ -1,165 +1,132 @@
-import Link from "next/link";
-import { Bath, BedDouble, Layers, Maximize2 } from "lucide-react";
+import {
+  ArrowUpFromDot,
+  Bath,
+  BedDouble,
+  Car,
+  Layers,
+  Maximize2,
+  Sofa,
+  Sun,
+  type LucideIcon,
+} from "lucide-react";
 
+import { ListingListRowActions } from "@/components/marketplace/listing-list-row-actions";
+import { ListingListRowPhotos } from "@/components/marketplace/listing-list-row-photos";
 import type { PublicListingSummary } from "@/lib/marketplace/queries";
 import {
-  formatPropertyPrice,
-  PROPERTY_TYPE_LABELS,
-  TRANSACTION_LABELS,
-  type PropertyType,
-  type TransactionType,
-} from "@/lib/properties/domain";
+  buildListRowPrimarySpecs,
+  buildListRowSecondarySpecs,
+} from "@/lib/marketplace/list-row-specs";
+import { AMENITY_LABELS, formatPropertyPrice, type Amenity } from "@/lib/properties/domain";
 
-function listingLocation(item: PublicListingSummary): string {
-  return [item.neighborhood, item.city].filter(Boolean).join(", ") || "Location on request";
+const PRIMARY_ICONS: Record<string, LucideIcon> = {
+  bedrooms: BedDouble,
+  size: Maximize2,
+  bathrooms: Bath,
+  floor: Layers,
+};
+
+const SECONDARY_ICONS: Record<string, LucideIcon> = {
+  parking: Car,
+  furnished: Sofa,
+};
+
+function secondaryIcon(key: string): LucideIcon {
+  if (key in SECONDARY_ICONS) return SECONDARY_ICONS[key]!;
+  if (key.startsWith("amenity-elevator")) return ArrowUpFromDot;
+  if (key.startsWith("amenity-")) return Sun;
+  return Sun;
 }
 
-function PhotoPlaceholder() {
+function listingLocation(item: PublicListingSummary): string | null {
+  const line = [item.neighborhood, item.city].filter(Boolean).join(", ");
+  return line || null;
+}
+
+function SpecRow({
+  items,
+  iconForKey,
+}: {
+  items: { key: string; label: string }[];
+  iconForKey: (key: string) => LucideIcon;
+}) {
+  if (items.length === 0) return null;
   return (
-    <div
-      className="flex size-full flex-col items-center justify-center gap-1.5 bg-[linear-gradient(145deg,var(--muted)_0%,var(--subtle)_100%)] text-muted-foreground"
-      aria-hidden
-    >
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" className="opacity-40">
-        <path
-          d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="text-[10px] font-medium uppercase tracking-wide">Photos coming soon</span>
-    </div>
+    <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
+      {items.map(({ key, label }) => {
+        const Icon = iconForKey(key);
+        return (
+          <li key={key} className="inline-flex items-center gap-1.5 text-[13px] text-foreground">
+            <Icon className="size-4 shrink-0 text-brand" aria-hidden />
+            {label}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
 export function MarketplaceListingListRow({ item }: { item: PublicListingSummary }) {
   const price = formatPropertyPrice(item.price, item.currency) ?? "Price on request";
   const location = listingLocation(item);
-  const transaction = TRANSACTION_LABELS[item.transactionType as TransactionType] ?? item.transactionType;
-  const propertyType =
-    item.propertyType && item.propertyType in PROPERTY_TYPE_LABELS
-      ? PROPERTY_TYPE_LABELS[item.propertyType as PropertyType]
-      : null;
-
-  const mainUrl = item.thumbUrls[0] ?? null;
-  const extraThumbs = item.thumbUrls.slice(1, 4);
   const showAgency = item.agency.showName && item.agency.name;
+  const primarySpecs = buildListRowPrimarySpecs(item);
+  const secondarySpecs = buildListRowSecondarySpecs(item);
 
   return (
-    <article className="overflow-hidden rounded-[var(--radius-xl)] border border-border bg-surface shadow-subtle transition hover:border-border-strong hover:shadow-raised">
-      <div className="flex flex-col sm:flex-row">
-        <div className="relative shrink-0 sm:w-[10.5rem] md:w-[12.5rem]">
-          <div className="relative aspect-[4/3] overflow-hidden bg-muted sm:aspect-auto sm:h-full sm:min-h-[9.5rem]">
-            {mainUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={mainUrl} alt="" className="size-full object-cover" />
-            ) : (
-              <PhotoPlaceholder />
-            )}
-            <span className="absolute left-2 top-2 rounded-full bg-surface/95 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-foreground shadow-subtle backdrop-blur-sm">
-              {transaction}
-            </span>
-            {item.imageCount > 1 ? (
-              <span className="absolute bottom-2 right-2 rounded-md bg-foreground/80 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-background">
-                1/{item.imageCount}
-              </span>
-            ) : null}
-          </div>
-          {extraThumbs.length > 0 ? (
-            <div className="hidden gap-1 border-t border-border bg-muted/40 p-1.5 sm:grid sm:grid-cols-3">
-              {extraThumbs.map((url) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={url}
-                  src={url}
-                  alt=""
-                  className="aspect-[4/3] w-full rounded-[var(--radius-sm)] object-cover"
-                />
-              ))}
-            </div>
-          ) : null}
-        </div>
+    <article className="flex flex-col gap-4 py-6 sm:flex-row sm:gap-6">
+      <ListingListRowPhotos thumbUrls={item.thumbUrls} imageCount={item.imageCount} title={item.title} />
 
-        <div className="relative flex min-w-0 flex-1 flex-col gap-2 p-4 sm:p-5">
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+        <div className="flex flex-wrap items-start justify-between gap-3 gap-y-2">
+          <p className="font-display text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-brand sm:text-[1.65rem]">
+            {price}
+          </p>
           {showAgency ? (
-            <div className="flex items-center justify-end gap-2 sm:absolute sm:right-5 sm:top-5">
+            <div className="flex max-w-[45%] items-center justify-end gap-2 sm:max-w-none">
               {item.agency.showLogo && item.agency.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={item.agency.logo}
                   alt=""
-                  className="size-7 rounded-md border border-border object-cover"
+                  className="size-7 shrink-0 rounded-md border border-border object-cover"
                 />
-              ) : (
-                <span className="flex size-7 items-center justify-center rounded-md bg-brand-subtle text-[11px] font-bold text-brand">
+              ) : item.agency.showLogo ? (
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-subtle text-[11px] font-bold text-brand">
                   {item.agency.name!.slice(0, 1).toUpperCase()}
                 </span>
-              )}
-              <span className="max-w-[8rem] truncate text-[12px] text-muted-foreground sm:max-w-[10rem]">
-                {item.agency.name}
-              </span>
+              ) : null}
+              <span className="truncate text-[12px] text-muted-foreground">{item.agency.name}</span>
             </div>
           ) : null}
-
-          <div className={showAgency ? "sm:pr-32" : undefined}>
-            <p className="font-display text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-foreground sm:text-[1.65rem]">
-              {price}
-            </p>
-            <h2 className="mt-2 text-[16px] font-semibold leading-snug text-foreground">{item.title}</h2>
-            <p className="mt-0.5 text-[13px] text-muted-foreground">{location}</p>
-          </div>
-
-          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-foreground/90">
-            {item.bedrooms != null ? (
-              <li className="inline-flex items-center gap-1.5">
-                <BedDouble className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span>
-                  {item.bedrooms} bed{item.bedrooms === 1 ? "" : "s"}
-                </span>
-              </li>
-            ) : null}
-            {item.sizeSqm ? (
-              <li className="inline-flex items-center gap-1.5">
-                <Maximize2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span>{item.sizeSqm} m²</span>
-              </li>
-            ) : null}
-            {item.bathrooms ? (
-              <li className="inline-flex items-center gap-1.5">
-                <Bath className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span>
-                  {item.bathrooms} bath{Number(item.bathrooms) === 1 ? "" : "s"}
-                </span>
-              </li>
-            ) : null}
-            {item.floor != null ? (
-              <li className="inline-flex items-center gap-1.5">
-                <Layers className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span>Floor {item.floor}</span>
-              </li>
-            ) : null}
-            {propertyType ? (
-              <li className="text-[12px] font-medium text-muted-foreground">{propertyType}</li>
-            ) : null}
-          </ul>
-
-          {item.description?.trim() ? (
-            <p className="line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">
-              {item.description.trim()}
-            </p>
-          ) : null}
-
-          <div className="mt-auto pt-2">
-            <Link
-              href={`/marketplace/${item.id}`}
-              className="inline-flex h-10 items-center justify-center rounded-[var(--radius-md)] bg-brand px-4 text-[13px] font-semibold text-brand-foreground transition hover:bg-brand-hover"
-            >
-              View listing
-            </Link>
-          </div>
         </div>
+
+        <div>
+          <h2 className="text-[16px] font-semibold leading-snug text-foreground">{item.title}</h2>
+          {location ? <p className="mt-0.5 text-[13px] text-muted-foreground">{location}</p> : null}
+        </div>
+
+        <SpecRow items={primarySpecs} iconForKey={(key) => PRIMARY_ICONS[key] ?? BedDouble} />
+
+        <SpecRow
+          items={secondarySpecs}
+          iconForKey={(key) => {
+            if (key.startsWith("amenity-")) {
+              const amenityKey = key.replace("amenity-", "") as Amenity;
+              if (amenityKey === "elevator") return ArrowUpFromDot;
+              if (amenityKey in AMENITY_LABELS) return Sun;
+            }
+            return secondaryIcon(key);
+          }}
+        />
+
+        {item.description?.trim() ? (
+          <p className="line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">
+            {item.description.trim()}
+          </p>
+        ) : null}
+
+        <ListingListRowActions propertyId={item.id} />
       </div>
     </article>
   );

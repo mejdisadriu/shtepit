@@ -100,7 +100,7 @@ export default async function MarketplaceBrowsePage({
             <MarketplaceResultsToolbar query={query} total={result.total} />
 
             {query.view === "list" ? (
-              <ul className="flex flex-col gap-4">
+              <ul className="divide-y divide-border border-y border-border">
                 {result.items.map((item) => (
                   <li key={item.id}>
                     <MarketplaceListingListRow item={item} />

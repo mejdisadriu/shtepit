@@ -54,6 +54,9 @@ export type PublicListingSummary = {
   peekImageUrl: string | null;
   description: string | null;
   floor: number | null;
+  furnished: boolean;
+  parking: string | null;
+  amenities: string[];
   /** Up to four gallery URLs (cover first) for list view thumbnails. */
   thumbUrls: string[];
   imageCount: number;
@@ -63,9 +66,6 @@ export type PublicListingDetail = PublicListingSummary & {
   addressLine1: string | null;
   addressLine2: string | null;
   updatedAt: Date;
-  amenities: string[];
-  furnished: boolean;
-  parking: string | null;
   yearBuilt: number | null;
   country: string;
   latitude: string | null;
@@ -167,6 +167,9 @@ async function loadPublicListingSummaries(
       createdAt: row.property.createdAt,
       description: row.property.description,
       floor: row.property.floor,
+      furnished: row.property.furnished,
+      parking: row.property.parking,
+      amenities: row.property.amenities,
       agency: {
         name: row.settings.showAgencyName ? row.org.name : null,
         logo: row.settings.showLogo ? row.org.logo : null,
