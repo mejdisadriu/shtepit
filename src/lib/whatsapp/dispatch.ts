@@ -65,3 +65,37 @@ export async function maybeNotifyAgentWhatsApp(input: {
 
   return { sent: true, delivered: result.delivered };
 }
+
+export type ConsentWhatsAppResult =
+  | { sent: false; reason: "no_phone" | "no_consent" }
+  | { sent: true; delivered: boolean };
+
+/** Agent CRM match alerts: consent + number only (no per-event preference gate). */
+export async function sendAgentWhatsAppIfConsented(input: {
+  userId: string;
+  text: string;
+  provider?: WhatsAppProvider;
+  db?: Database;
+}): Promise<ConsentWhatsAppResult> {
+  const settings = await getAgentWhatsAppSettings(input.userId, input.db);
+  if (!settings?.whatsappPhone?.trim()) return { sent: false, reason: "no_phone" };
+  if (!settings.whatsappConsentAt) return { sent: false, reason: "no_consent" };
+
+  const result = await sendWhatsAppMessage(
+    { to: settings.whatsappPhone, text: input.text },
+    input.provider,
+  );
+  return { sent: true, delivered: result.delivered };
+}
+
+export async function sendClientWhatsAppIfConsented(
+  client: { whatsappPhone: string | null; whatsappConsentAt: Date | null },
+  text: string,
+  provider?: WhatsAppProvider,
+): Promise<ConsentWhatsAppResult> {
+  if (!client.whatsappPhone?.trim()) return { sent: false, reason: "no_phone" };
+  if (!client.whatsappConsentAt) return { sent: false, reason: "no_consent" };
+
+  const result = await sendWhatsAppMessage({ to: client.whatsappPhone, text }, provider);
+  return { sent: true, delivered: result.delivered };
+}

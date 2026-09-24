@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 
+import { env } from "@/lib/config/env";
 import type { Database } from "@/lib/db/client";
 import { getDb } from "@/lib/db/client";
 import {
@@ -89,4 +90,16 @@ export async function maybeNotifySavedSearchAlertsOnEligibilityChange(
     dbOverride,
   );
   console.log("========== NEXA_ALERT_TRACE maybeNotify DONE ==========", { sent });
+
+  const { notifyCrmClientMatchAlertsForProperty } = await import(
+    "@/lib/notifications/crm-client-match-alerts"
+  );
+  const crmSent = await notifyCrmClientMatchAlertsForProperty(
+    organizationId,
+    propertyId,
+    dbOverride,
+  );
+  if (crmSent > 0 && env().NODE_ENV === "development") {
+    console.info("[crm-client-match-alerts] sent", { organizationId, propertyId, crmSent });
+  }
 }

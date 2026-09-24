@@ -69,6 +69,7 @@ describe("schema and migrations agree", () => {
           "property_documents",
           "property_activities",
           "property_client_matches",
+          "crm_client_match_alerts",
           "deals",
           "deal_documents",
           "deal_activities",
@@ -78,7 +79,7 @@ describe("schema and migrations agree", () => {
       ],
     );
 
-    expect(result.rows).toHaveLength(20);
+    expect(result.rows).toHaveLength(21);
     for (const row of result.rows) {
       expect(
         row.relrowsecurity,

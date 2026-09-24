@@ -25,6 +25,11 @@ UI: `/[orgSlug]/settings/notifications`
 | Marketplace inquiry | existing | opt-in listing agent |
 | Deal status change | **new** | opt-in assigned agent |
 | Task due reminder | **new** (manual runner) | opt-in assignee |
+| CRM client match (≥70%, hardPass) | **new** (assigned agent in-app) | client if consent on **client record**; agent always (consent only, no pref toggle) |
+
+When a listing becomes publicly eligible, `maybeNotifySavedSearchAlertsOnEligibilityChange` also runs CRM match alerts using rows in `property_client_matches`.
+
+**Client record fields:** `clients.whatsapp_phone`, `clients.whatsapp_consent_at` — set on create/edit client forms.
 
 Task reminders: `POST /api/dev/task-reminders` (development only) or call `processDueTaskReminders()` from a script.
 
@@ -47,6 +52,7 @@ For production outside the sandbox, complete Twilio/Meta WhatsApp Business verif
 ```bash
 pnpm db:migrate
 pnpm verify:whatsapp-workflow
+pnpm verify:crm-match-whatsapp-workflow
 ```
 
 Check `.data/dev-whatsapp-outbox.jsonl` when Twilio is not configured.

@@ -65,6 +65,8 @@ type ClientProfileProps = {
     source: string | null;
     assignedAgentId: string | null;
     assignedAgentName: string | null;
+    whatsappPhone: string | null;
+    whatsappConsentAt: Date | null;
     createdByName: string | null;
     lastActivityAt: Date;
     createdAt: Date;
@@ -297,6 +299,27 @@ function OverviewTab({
                   value={client.assignedAgentId ?? ""}
                 />
               )}
+
+              <Field label="WhatsApp number">
+                {({ id }) => (
+                  <Input
+                    id={id}
+                    name="whatsappPhone"
+                    defaultValue={client.whatsappPhone ?? ""}
+                    placeholder="+38344123456"
+                  />
+                )}
+              </Field>
+              <label className="flex items-start gap-3 text-[13px]">
+                <input
+                  type="checkbox"
+                  name="whatsappConsent"
+                  value="on"
+                  defaultChecked={Boolean(client.whatsappConsentAt)}
+                  className="mt-0.5"
+                />
+                <span>Client agrees to WhatsApp alerts about matching listings</span>
+              </label>
 
               <Button type="submit" size="sm" loading={pending}>
                 Save changes

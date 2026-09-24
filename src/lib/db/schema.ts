@@ -321,6 +321,8 @@ export const clients = pgTable(
     name: text("name").notNull(),
     email: text("email"),
     phone: text("phone"),
+    whatsappPhone: text("whatsapp_phone"),
+    whatsappConsentAt: timestamp("whatsapp_consent_at", { withTimezone: true }),
     preferredLanguage: text("preferred_language"),
 
     // numeric arrives as a string: money must not pass through a float.
@@ -644,6 +646,30 @@ export const dealActivities = pgTable(
   ],
 );
 
+export const crmClientMatchAlerts = pgTable(
+  "crm_client_match_alerts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    clientId: uuid("client_id").notNull(),
+    propertyId: uuid("property_id").notNull(),
+    score: numeric("score", { precision: 5, scale: 2 }).notNull(),
+    clientNotified: boolean("client_notified").notNull().default(false),
+    agentNotified: boolean("agent_notified").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("crm_client_match_alerts_unique").on(
+      table.organizationId,
+      table.clientId,
+      table.propertyId,
+    ),
+    index("crm_client_match_alerts_property_idx").on(table.organizationId, table.propertyId),
+  ],
+);
+
 export const propertyClientMatches = pgTable(
   "property_client_matches",
   {
@@ -756,6 +782,7 @@ export const schema = {
   deals,
   dealDocuments,
   dealActivities,
+  crmClientMatchAlerts,
   propertyClientMatches,
 };
 

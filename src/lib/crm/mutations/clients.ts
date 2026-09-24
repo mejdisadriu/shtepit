@@ -48,6 +48,12 @@ function assertCanUpdate(context: OrgContext, client: ClientAccessRow) {
   }
 }
 
+function clientWhatsAppFields(data: ClientForm) {
+  const phone = data.whatsappPhone?.trim() || null;
+  const consentAt = data.whatsappConsent && phone ? new Date() : null;
+  return { whatsappPhone: phone, whatsappConsentAt: consentAt };
+}
+
 export async function createClient(
   context: OrgContext,
   data: ClientForm,
@@ -82,6 +88,7 @@ export async function createClient(
         stage: data.stage,
         source: data.source,
         assignedAgentId: data.assignedAgentId,
+        ...clientWhatsAppFields(data),
         createdById: context.user.id,
       })
       .returning({ id: clients.id });
@@ -134,6 +141,22 @@ export async function updateClient(
     throw new ForbiddenError("You cannot change this client's stage.");
   }
 
+  const existingFull = await withOrgContext(context.organization.id, async (tx) => {
+    const [row] = await tx
+      .select({
+        whatsappConsentAt: clients.whatsappConsentAt,
+      })
+      .from(clients)
+      .where(eq(clients.id, clientId))
+      .limit(1);
+    return row;
+  });
+
+  const waFields = clientWhatsAppFields(data);
+  if (data.whatsappConsent && waFields.whatsappPhone && existingFull?.whatsappConsentAt) {
+    waFields.whatsappConsentAt = existingFull.whatsappConsentAt;
+  }
+
   await withOrgContext(context.organization.id, async (tx) => {
     await tx
       .update(clients)
@@ -154,6 +177,8 @@ export async function updateClient(
         desiredTransactionType: data.desiredTransactionType,
         source: data.source,
         assignedAgentId: data.assignedAgentId,
+        whatsappPhone: waFields.whatsappPhone,
+        whatsappConsentAt: waFields.whatsappConsentAt,
         ...(stageChanging
           ? { stage: data.stage, stageChangedAt: new Date() }
           : {}),

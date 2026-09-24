@@ -110,6 +110,8 @@ export async function seedDemoClients(context: OrgContext): Promise<{ created: n
       requirements: sample.requirements,
       source: sample.source,
       desiredTransactionType: "sale",
+      whatsappPhone: null,
+      whatsappConsent: false,
     });
   }
 

@@ -176,6 +176,31 @@ export function CreateClientForm({
             )}
           </Field>
 
+          <div className="space-y-3 rounded-[var(--radius-md)] border border-border p-4">
+            <p className="text-[13px] font-semibold text-foreground">WhatsApp match alerts</p>
+            <p className="text-[12px] text-muted-foreground">
+              Optional. When a new listing matches this client (70%+), NEXA can notify them on
+              WhatsApp if they opted in.
+            </p>
+            <Field label="WhatsApp number" error={state.fieldErrors?.whatsappPhone}>
+              {({ id, describedBy }) => (
+                <Input
+                  id={id}
+                  name="whatsappPhone"
+                  placeholder="+38344123456"
+                  aria-describedby={describedBy}
+                />
+              )}
+            </Field>
+            <label className="flex items-start gap-3 text-[13px]">
+              <input type="checkbox" name="whatsappConsent" value="on" className="mt-0.5" />
+              <span>
+                Client agrees to receive WhatsApp messages from this agency about matching
+                listings
+              </span>
+            </label>
+          </div>
+
           {canAssign ? (
             <div className="space-y-1.5">
               <Label htmlFor="assignedAgentId">Assigned agent</Label>

@@ -119,6 +119,17 @@ export const clientFormSchema = z
       .optional()
       .or(z.literal(""))
       .transform((v) => (v === "" ? null : v ?? null)),
+    whatsappPhone: z
+      .string()
+      .trim()
+      .regex(/^\+[1-9]\d{6,14}$/, "Use international format, e.g. +38344123456")
+      .optional()
+      .or(z.literal(""))
+      .transform((v) => (v === "" ? null : v ?? null)),
+    whatsappConsent: z.preprocess(
+      (v) => v === true || v === "on" || v === "true" || v === "1",
+      z.boolean().default(false),
+    ),
   })
   .superRefine((data, ctx) => {
     const min = data.budgetMin === null ? null : Number(data.budgetMin);
@@ -139,6 +150,13 @@ export const clientFormSchema = z
         code: "custom",
         message: "Maximum bedrooms must be at least the minimum.",
         path: ["bedroomsMax"],
+      });
+    }
+    if (data.whatsappConsent && !data.whatsappPhone) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Add a WhatsApp number before enabling client alerts.",
+        path: ["whatsappPhone"],
       });
     }
   });
