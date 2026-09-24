@@ -3,6 +3,7 @@ import { Fraunces } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { MarketplaceCopyright } from "@/components/marketplace/marketplace-footer";
+import { MarketplaceThemeProvider } from "@/components/marketplace/marketplace-theme-provider";
 import { MarketplaceThemeToggle } from "@/components/marketplace/theme-toggle";
 import "./marketplace-theme.css";
 
@@ -14,7 +15,7 @@ const fraunces = Fraunces({
 
 export default function MarketplaceLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={`marketplace-theme ${fraunces.variable} min-h-dvh bg-background text-foreground transition-colors duration-200`}>
+    <MarketplaceThemeProvider frauncesClass={fraunces.variable}>
       <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/marketplace" className="group flex min-w-0 flex-col gap-0.5">
@@ -43,6 +44,6 @@ export default function MarketplaceLayout({ children }: { children: ReactNode })
           <MarketplaceCopyright />
         </div>
       </footer>
-    </div>
+    </MarketplaceThemeProvider>
   );
 }

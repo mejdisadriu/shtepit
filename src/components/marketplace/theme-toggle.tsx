@@ -1,8 +1,9 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
+
+import { useMarketplaceTheme } from "@/components/marketplace/marketplace-theme-provider";
 
 function useIsClient() {
   return useSyncExternalStore(
@@ -13,7 +14,7 @@ function useIsClient() {
 }
 
 export function MarketplaceThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { isDark, toggle } = useMarketplaceTheme();
   const mounted = useIsClient();
 
   if (!mounted) {
@@ -25,12 +26,10 @@ export function MarketplaceThemeToggle() {
     );
   }
 
-  const isDark = resolvedTheme === "dark";
-
   return (
     <button
       type="button"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      onClick={toggle}
       className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-foreground transition hover:border-border-strong hover:bg-muted"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >

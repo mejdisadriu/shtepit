@@ -37,7 +37,8 @@
   --peek-rim: oklch(0.55 0.11 45 / 0.55);
 }
 
-.dark .marketplace-theme {
+.dark .marketplace-theme,
+.marketplace-theme.dark {
   color-scheme: dark;
 
   --background: oklch(0.17 0.018 58);
