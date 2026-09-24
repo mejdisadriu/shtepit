@@ -60,6 +60,9 @@ export type PublicListingSummary = {
 };
 
 export type PublicListingDetail = PublicListingSummary & {
+  addressLine1: string | null;
+  addressLine2: string | null;
+  updatedAt: Date;
   amenities: string[];
   furnished: boolean;
   parking: string | null;
@@ -492,6 +495,9 @@ export async function getPublicListingById(
       })),
       thumbUrls: media.slice(0, 4).map((m) => `/api/marketplace/media/${row.property.id}/${m.id}`),
       imageCount: media.length,
+      addressLine1: row.property.addressLine1,
+      addressLine2: row.property.addressLine2,
+      updatedAt: row.property.updatedAt,
     };
   });
 }

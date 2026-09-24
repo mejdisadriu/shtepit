@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { MarketplaceInquiryForm } from "@/components/marketplace/inquiry-form";
+import { ListingContactCard } from "@/components/marketplace/listing-contact-card";
+import { ListingDescription } from "@/components/marketplace/listing-description";
+import { ListingDetailHeader } from "@/components/marketplace/listing-detail-header";
+import { ListingDetailSpecRow } from "@/components/marketplace/listing-detail-spec-row";
+import { ListingFeaturesGrid } from "@/components/marketplace/listing-features-grid";
 import { ListingAmenityTags } from "@/components/marketplace/listing-amenities";
-import {
-  AgencyTrustCard,
-  ListingPriceHeader,
-  ListingSpecStrip,
-} from "@/components/marketplace/listing-detail-parts";
 import { ListingGallery } from "@/components/marketplace/listing-gallery";
 import { ListingLocationMap } from "@/components/marketplace/listing-map";
+import { formatListingUpdatedLine } from "@/lib/marketplace/listing-detail";
 import { getPublicListingById } from "@/lib/marketplace/queries";
 import { AMENITY_LABELS } from "@/lib/properties/domain";
 
@@ -40,34 +40,39 @@ export default async function MarketplaceListingPage({
   const listing = await getPublicListingById(propertyId);
   if (!listing) notFound();
 
-  const locationLabel = [listing.neighborhood, listing.city, listing.country].filter(Boolean).join(", ");
+  const hasMap = Boolean(listing.latitude && listing.longitude);
+  const locationLabel = [
+    listing.neighborhood,
+    listing.city,
+    listing.country?.trim() ? listing.country : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const updatedLine = formatListingUpdatedLine(listing);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8 pb-4">
       <nav className="text-[13px] text-muted-foreground">
         <Link href="/marketplace" className="font-medium text-brand hover:underline">
           ← All listings
         </Link>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-        <div className="space-y-8">
-          <ListingGallery images={listing.images} title={listing.title} />
+      <ListingGallery images={listing.images} title={listing.title} />
 
-          <ListingPriceHeader listing={listing} />
-          <ListingSpecStrip listing={listing} />
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
+        <div className="space-y-10">
+          <ListingDetailHeader listing={listing} hasMap={hasMap} />
+          <ListingDetailSpecRow listing={listing} />
 
-          {listing.description ? (
-            <section className="space-y-4">
-              <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
-                About this home
-              </h2>
-              <div className="max-w-prose space-y-4 text-[15px] leading-[1.7] text-foreground/90">
-                {listing.description.split(/\n\n+/).map((para, i) => (
-                  <p key={i}>{para}</p>
-                ))}
-              </div>
-            </section>
+          <div className="lg:hidden">
+            <ListingContactCard listing={listing} />
+          </div>
+
+          <ListingFeaturesGrid listing={listing} />
+
+          {listing.description?.trim() ? (
+            <ListingDescription description={listing.description.trim()} />
           ) : null}
 
           {listing.amenities.length > 0 ? (
@@ -75,36 +80,29 @@ export default async function MarketplaceListingPage({
               <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
                 Amenities
               </h2>
-              <ListingAmenityTags amenities={listing.amenities} labels={AMENITY_LABELS as Record<string, string>} />
+              <ListingAmenityTags
+                amenities={listing.amenities}
+                labels={AMENITY_LABELS as Record<string, string>}
+              />
             </section>
           ) : null}
 
-          {listing.latitude && listing.longitude ? (
+          {hasMap ? (
             <ListingLocationMap
-              latitude={listing.latitude}
-              longitude={listing.longitude}
+              latitude={listing.latitude!}
+              longitude={listing.longitude!}
               label={locationLabel || "Property location"}
             />
           ) : null}
 
-          <div className="space-y-6 lg:hidden">
-            <AgencyTrustCard
-              agency={listing.agency}
-              contactEmail={listing.contactEmail}
-              contactPhone={listing.contactPhone}
-            />
-            <MarketplaceInquiryForm propertyId={listing.id} variant="marketplace" />
-          </div>
+          {updatedLine ? (
+            <p className="text-[13px] text-muted-foreground">Listing updated on {updatedLine}</p>
+          ) : null}
         </div>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-24 space-y-6">
-            <AgencyTrustCard
-              agency={listing.agency}
-              contactEmail={listing.contactEmail}
-              contactPhone={listing.contactPhone}
-            />
-            <MarketplaceInquiryForm propertyId={listing.id} variant="marketplace" />
+          <div className="sticky top-24">
+            <ListingContactCard listing={listing} />
           </div>
         </aside>
       </div>

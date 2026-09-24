@@ -17,7 +17,7 @@ export function ListingLocationMap({
   const mapsHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}`;
 
   return (
-    <section className="space-y-3">
+    <section id="listing-location" className="scroll-mt-24 space-y-3">
       <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">Location</h2>
       <p className="text-[14px] text-muted-foreground">{label}</p>
       <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border">
