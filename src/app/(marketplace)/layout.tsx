@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Fraunces } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { MarketplaceCopyright } from "@/components/marketplace/marketplace-footer";
@@ -7,19 +6,13 @@ import { MarketplaceThemeProvider } from "@/components/marketplace/marketplace-t
 import { MarketplaceThemeToggle } from "@/components/marketplace/theme-toggle";
 import "./marketplace-theme.css";
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-
 export default function MarketplaceLayout({ children }: { children: ReactNode }) {
   return (
-    <MarketplaceThemeProvider frauncesClass={fraunces.variable}>
+    <MarketplaceThemeProvider>
       <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/marketplace" className="group flex min-w-0 flex-col gap-0.5">
-            <span className="font-display text-lg font-semibold tracking-[-0.03em] text-foreground">
+            <span className="font-display text-lg font-bold tracking-tight text-brand">
               NEXA Marketplace
             </span>
             <span className="hidden text-[11px] text-muted-foreground sm:block">

@@ -150,7 +150,15 @@ export function SaveMarketplaceSearchForm({
         )}
       </Field>
 
-      <Button type="submit" loading={pending} className={variant === "marketplace" ? "w-full sm:w-auto" : undefined}>
+      <Button
+        type="submit"
+        loading={pending}
+        className={
+          variant === "marketplace"
+            ? "w-full bg-accent text-accent-foreground hover:bg-accent-hover sm:w-auto"
+            : undefined
+        }
+      >
         Save search
       </Button>
     </form>

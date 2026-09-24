@@ -63,7 +63,7 @@ export function MarketplaceListingCard({ item }: { item: PublicListingSummary })
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
-        <p className="font-display text-[1.35rem] font-semibold leading-none tracking-[-0.02em] text-foreground">
+        <p className="font-display text-[1.35rem] font-bold leading-none text-brand">
           {price}
         </p>
         <h2 className="line-clamp-2 text-[15px] font-medium leading-snug text-foreground">{item.title}</h2>

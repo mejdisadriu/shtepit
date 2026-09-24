@@ -25,6 +25,11 @@
   --brand-hover: oklch(0.37 0.07 168);
   --brand-foreground: oklch(0.99 0.002 106);
   --brand-subtle: oklch(0.955 0.017 168);
+  /* Unused in CRM; marketplace overrides on `.marketplace-theme`. */
+  --accent: oklch(0.42 0.068 168);
+  --accent-hover: oklch(0.37 0.07 168);
+  --accent-foreground: oklch(0.99 0.002 106);
+  --accent-subtle: oklch(0.955 0.017 168);
   --ring: oklch(0.52 0.07 168);
   --danger: oklch(0.52 0.18 27);
   --danger-foreground: oklch(0.99 0.002 106);
@@ -63,6 +68,10 @@
   --brand-hover: oklch(0.79 0.1 168);
   --brand-foreground: oklch(0.17 0.012 168);
   --brand-subtle: oklch(0.28 0.032 168);
+  --accent: oklch(0.74 0.098 168);
+  --accent-hover: oklch(0.79 0.1 168);
+  --accent-foreground: oklch(0.17 0.012 168);
+  --accent-subtle: oklch(0.28 0.032 168);
   --ring: oklch(0.7 0.09 168);
   --danger: oklch(0.63 0.17 27);
   --danger-foreground: oklch(0.15 0.01 27);
@@ -97,6 +106,10 @@
   --color-brand-hover: var(--brand-hover);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-subtle: var(--brand-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-subtle: var(--accent-subtle);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
   --color-danger-subtle: var(--danger-subtle);

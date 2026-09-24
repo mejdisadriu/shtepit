@@ -1,78 +1,86 @@
 /*
- * Public marketplace tokens — warm stone / espresso + copper accent.
+ * Public marketplace — Immobiliare-inspired blue / red / cool gray.
  * Scoped to `.marketplace-theme` so the CRM dashboard keeps evergreen tokens.
  */
 .marketplace-theme {
   color-scheme: light;
 
-  --background: oklch(0.985 0.008 85);
-  --surface: oklch(0.995 0.006 88);
-  --surface-raised: oklch(1 0.004 90);
-  --foreground: oklch(0.26 0.025 55);
-  --muted: oklch(0.955 0.012 85);
-  --muted-foreground: oklch(0.48 0.022 55);
-  --subtle: oklch(0.94 0.014 82);
-  --border: oklch(0.9 0.012 82);
-  --border-strong: oklch(0.82 0.018 70);
-  --input: oklch(1 0.004 90);
-  --brand: oklch(0.48 0.09 45);
-  --brand-hover: oklch(0.42 0.095 42);
-  --brand-foreground: oklch(0.99 0.004 90);
-  --brand-subtle: oklch(0.94 0.035 65);
-  --brand-glow: oklch(0.55 0.12 45 / 0.35);
-  --ring: oklch(0.55 0.1 45);
-  --hero-glow-a: oklch(0.94 0.035 65 / 0.55);
-  --hero-glow-b: oklch(0.92 0.02 85 / 0.45);
+  --background: #f5f6f8;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --foreground: #1a1a1a;
+  --muted: #eef0f3;
+  --muted-foreground: #5c6670;
+  --subtle: #e8eaed;
+  --border: #dde1e6;
+  --border-strong: #c5cbd3;
+  --input: #ffffff;
+  --brand: #0074e0;
+  --brand-hover: #0066cc;
+  --brand-foreground: #ffffff;
+  --brand-subtle: #e8f3fd;
+  --brand-glow: rgb(0 116 224 / 0.28);
+  --ring: #0074e0;
+  --accent: #e30613;
+  --accent-hover: #c20510;
+  --accent-foreground: #ffffff;
+  --accent-subtle: #fde8ea;
+  --hero-glow-a: rgb(0 116 224 / 0.14);
+  --hero-glow-b: rgb(0 0 0 / 0.03);
 
-  --shadow-subtle: 0 1px 2px 0 oklch(0.26 0.025 55 / 0.05);
+  --shadow-subtle: 0 1px 2px 0 rgb(26 26 26 / 0.05);
   --shadow-raised:
-    0 2px 4px 0 oklch(0.26 0.025 55 / 0.06),
-    0 12px 28px -10px oklch(0.26 0.025 55 / 0.12);
+    0 1px 2px 0 rgb(26 26 26 / 0.06),
+    0 12px 28px -10px rgb(26 26 26 / 0.1);
   --shadow-peek:
-    0 4px 8px 0 oklch(0.26 0.025 55 / 0.08),
-    0 20px 40px -16px oklch(0.48 0.09 45 / 0.18);
+    0 4px 8px 0 rgb(26 26 26 / 0.08),
+    0 20px 40px -16px rgb(0 116 224 / 0.15);
 
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
-  --peek-rim: oklch(0.55 0.11 45 / 0.55);
+  --peek-rim: rgb(0 116 224 / 0.5);
 }
 
-.dark .marketplace-theme,
 .marketplace-theme.dark {
   color-scheme: dark;
 
-  --background: oklch(0.17 0.018 58);
-  --surface: oklch(0.21 0.022 55);
-  --surface-raised: oklch(0.245 0.024 52);
-  --foreground: oklch(0.95 0.012 85);
-  --muted: oklch(0.26 0.02 55);
-  --muted-foreground: oklch(0.7 0.025 78);
-  --subtle: oklch(0.23 0.02 55);
-  --border: oklch(0.32 0.022 52);
-  --border-strong: oklch(0.4 0.028 50);
-  --input: oklch(0.24 0.02 55);
-  --brand: oklch(0.74 0.11 52);
-  --brand-hover: oklch(0.8 0.115 55);
-  --brand-foreground: oklch(0.16 0.022 55);
-  --brand-subtle: oklch(0.3 0.045 48);
-  --brand-glow: oklch(0.72 0.14 52 / 0.45);
-  --ring: oklch(0.74 0.11 52);
-  --hero-glow-a: oklch(0.32 0.05 48 / 0.7);
-  --hero-glow-b: oklch(0.22 0.03 55 / 0.5);
+  --background: #0d1117;
+  --surface: #161b22;
+  --surface-raised: #1c2128;
+  --foreground: #f0f3f6;
+  --muted: #21262d;
+  --muted-foreground: #9ba4ae;
+  --subtle: #1a1f26;
+  --border: #30363d;
+  --border-strong: #484f58;
+  --input: #161b22;
+  --brand: #4da3ff;
+  --brand-hover: #73b7ff;
+  --brand-foreground: #0d1117;
+  --brand-subtle: #1a2f44;
+  --brand-glow: rgb(77 163 255 / 0.35);
+  --ring: #4da3ff;
+  --accent: #ff4d5a;
+  --accent-hover: #ff6b76;
+  --accent-foreground: #ffffff;
+  --accent-subtle: #3d1a1e;
+  --hero-glow-a: rgb(77 163 255 / 0.12);
+  --hero-glow-b: rgb(0 0 0 / 0.35);
 
-  --shadow-subtle: 0 1px 2px 0 oklch(0 0 0 / 0.35);
+  --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.35);
   --shadow-raised:
-    0 2px 4px 0 oklch(0 0 0 / 0.4),
-    0 16px 36px -12px oklch(0 0 0 / 0.55);
+    0 2px 4px 0 rgb(0 0 0 / 0.4),
+    0 16px 36px -12px rgb(0 0 0 / 0.55);
   --shadow-peek:
-    0 4px 12px 0 oklch(0 0 0 / 0.45),
-    0 24px 48px -16px oklch(0.72 0.14 52 / 0.25);
+    0 4px 12px 0 rgb(0 0 0 / 0.45),
+    0 24px 48px -16px rgb(77 163 255 / 0.2);
 
-  --peek-rim: oklch(0.74 0.12 52 / 0.65);
+  --peek-rim: rgb(77 163 255 / 0.55);
 }
 
 .marketplace-theme .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 .marketplace-theme .shadow-subtle {
@@ -97,6 +105,18 @@
   box-shadow:
     0 0 0 1px var(--brand-glow),
     0 8px 24px -6px var(--brand-glow);
+}
+
+.marketplace-theme .accent-glow-button {
+  box-shadow:
+    0 0 0 1px rgb(227 6 19 / 0.25),
+    0 8px 24px -6px rgb(227 6 19 / 0.25);
+}
+
+.marketplace-theme.dark .accent-glow-button {
+  box-shadow:
+    0 0 0 1px rgb(255 77 90 / 0.35),
+    0 8px 24px -6px rgb(255 77 90 / 0.2);
 }
 
 /* Listing card peek — hover/focus with second photo */

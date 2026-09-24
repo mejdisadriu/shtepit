@@ -54,13 +54,7 @@ function useIsClient() {
   );
 }
 
-export function MarketplaceThemeProvider({
-  frauncesClass,
-  children,
-}: {
-  frauncesClass: string;
-  children: ReactNode;
-}) {
+export function MarketplaceThemeProvider({ children }: { children: ReactNode }) {
   const mounted = useIsClient();
   const preference = useSyncExternalStore(
     subscribePreference,
@@ -92,7 +86,7 @@ export function MarketplaceThemeProvider({
   return (
     <MarketplaceThemeContext.Provider value={value}>
       <div
-        className={`marketplace-theme ${frauncesClass} min-h-dvh bg-background text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
+        className={`marketplace-theme min-h-dvh bg-background font-sans text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
       >
         {children}
       </div>
