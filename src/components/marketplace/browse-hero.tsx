@@ -1,56 +1,121 @@
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
+import type { PublicMarketplaceStats } from "@/lib/marketplace/queries";
+import {
+  PROPERTY_TYPES,
+  PROPERTY_TYPE_LABELS,
+  type PropertyType,
+} from "@/lib/crm/domain";
 
-export function MarketplaceBrowseHero({ query }: { query: MarketplaceListQuery }) {
+const HERO_PROPERTY_TYPES: PropertyType[] = [
+  "apartment",
+  "house",
+  "villa",
+  "townhouse",
+  "studio",
+  "land",
+];
+
+function trustLine(stats: PublicMarketplaceStats): string {
+  const listingWord = stats.listingCount === 1 ? "property" : "properties";
+  const agencyWord = stats.agencyCount === 1 ? "agency" : "agencies";
+  if (stats.listingCount === 0) {
+    return `Listings from participating agencies ${stats.trustSuffix}`;
+  }
+  return `${stats.listingCount.toLocaleString()} ${listingWord} from ${stats.agencyCount.toLocaleString()} ${agencyWord} ${stats.trustSuffix}`;
+}
+
+export function MarketplaceBrowseHero({
+  query,
+  stats,
+}: {
+  query: MarketplaceListQuery;
+  stats: PublicMarketplaceStats;
+}) {
   return (
-    <section className="relative overflow-hidden rounded-[var(--radius-xl)] border border-border bg-surface px-5 py-10 sm:px-10 sm:py-14">
-      <div className="hero-glow pointer-events-none absolute inset-0 opacity-[0.45]" aria-hidden />
-      <div className="relative mx-auto max-w-2xl text-center">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-brand">NEXA Marketplace</p>
-        <h1 className="font-display mt-3 text-balance text-[2rem] font-semibold leading-[1.1] tracking-[-0.03em] text-foreground sm:text-[2.75rem]">
-          Find a home you&apos;ll love
-        </h1>
-        <p className="mx-auto mt-4 max-w-md text-pretty text-[15px] leading-relaxed text-muted-foreground">
-          Curated listings from trusted local agencies — search by location, budget, and the details that matter
-          to you.
-        </p>
+    <section className="relative overflow-hidden border-y border-border bg-surface">
+      <div className="hero-glow pointer-events-none absolute inset-0 opacity-50" aria-hidden />
+      <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-brand">
+            NEXA Marketplace
+          </p>
+          <h1 className="font-display mt-3 text-balance text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-[3rem]">
+            Find a home you&apos;ll love
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-relaxed text-muted-foreground">
+            Search curated sale and rent listings from trusted local agencies — with alerts when
+            something new matches you.
+          </p>
 
-        <form method="get" className="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row sm:items-stretch">
-          {query.transactionType ? (
-            <input type="hidden" name="transactionType" value={query.transactionType} />
-          ) : null}
-          {query.propertyType ? <input type="hidden" name="propertyType" value={query.propertyType} /> : null}
-          {query.minPrice !== undefined ? (
-            <input type="hidden" name="minPrice" value={query.minPrice} />
-          ) : null}
-          {query.maxPrice !== undefined ? (
-            <input type="hidden" name="maxPrice" value={query.maxPrice} />
-          ) : null}
-          {query.bedroomsMin !== undefined ? (
-            <input type="hidden" name="bedroomsMin" value={query.bedroomsMin} />
-          ) : null}
-          {query.bathroomsMin !== undefined ? (
-            <input type="hidden" name="bathroomsMin" value={query.bathroomsMin} />
-          ) : null}
-          {query.city ? <input type="hidden" name="city" value={query.city} /> : null}
-          {query.sort !== "relevance" ? <input type="hidden" name="sort" value={query.sort} /> : null}
-          {query.dir !== "desc" ? <input type="hidden" name="dir" value={query.dir} /> : null}
-          <label className="sr-only" htmlFor="marketplace-q">
-            Search listings
-          </label>
-          <input
-            id="marketplace-q"
-            name="q"
-            defaultValue={query.q}
-            placeholder="City, neighborhood, or keywords"
-            className="h-12 min-h-12 flex-1 rounded-[var(--radius-lg)] border border-border-strong bg-input px-4 text-[15px] shadow-subtle placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          />
-          <button
-            type="submit"
-            className="brand-glow-button h-12 shrink-0 rounded-[var(--radius-lg)] bg-brand px-6 text-[15px] font-semibold text-brand-foreground transition hover:bg-brand-hover"
+          <form
+            method="get"
+            action="/marketplace"
+            className="mx-auto mt-8 max-w-3xl"
           >
-            Search
-          </button>
-        </form>
+            {query.transactionType ? (
+              <input type="hidden" name="transactionType" value={query.transactionType} />
+            ) : null}
+            {query.minPrice !== undefined ? (
+              <input type="hidden" name="minPrice" value={query.minPrice} />
+            ) : null}
+            {query.maxPrice !== undefined ? (
+              <input type="hidden" name="maxPrice" value={query.maxPrice} />
+            ) : null}
+            {query.bedroomsMin !== undefined ? (
+              <input type="hidden" name="bedroomsMin" value={query.bedroomsMin} />
+            ) : null}
+            {query.bathroomsMin !== undefined ? (
+              <input type="hidden" name="bathroomsMin" value={query.bathroomsMin} />
+            ) : null}
+            {query.city ? <input type="hidden" name="city" value={query.city} /> : null}
+
+            <div className="flex flex-col overflow-hidden rounded-[var(--radius-xl)] border border-border-strong bg-input shadow-raised sm:flex-row sm:items-stretch">
+              <label className="sr-only" htmlFor="marketplace-hero-q">
+                Search listings
+              </label>
+              <input
+                id="marketplace-hero-q"
+                name="q"
+                defaultValue={query.q}
+                placeholder="City, neighborhood, or keywords"
+                className="min-h-14 flex-1 border-0 bg-transparent px-4 text-[16px] placeholder:text-muted-foreground focus-visible:outline-none sm:px-5"
+              />
+              <div className="flex border-t border-border sm:border-l sm:border-t-0">
+                <label className="sr-only" htmlFor="marketplace-hero-type">
+                  Property type
+                </label>
+                <select
+                  id="marketplace-hero-type"
+                  name="propertyType"
+                  defaultValue={query.propertyType ?? ""}
+                  className="h-14 min-w-[9rem] flex-1 border-0 bg-transparent px-3 text-[14px] text-foreground focus-visible:outline-none sm:min-w-[10.5rem] sm:px-4"
+                >
+                  <option value="">All types</option>
+                  {HERO_PROPERTY_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {PROPERTY_TYPE_LABELS[t]}
+                    </option>
+                  ))}
+                  {query.propertyType &&
+                  !HERO_PROPERTY_TYPES.includes(query.propertyType as PropertyType) &&
+                  (PROPERTY_TYPES as readonly string[]).includes(query.propertyType) ? (
+                    <option value={query.propertyType}>
+                      {PROPERTY_TYPE_LABELS[query.propertyType as PropertyType]}
+                    </option>
+                  ) : null}
+                </select>
+                <button
+                  type="submit"
+                  className="brand-glow-button min-h-14 shrink-0 bg-brand px-6 text-[15px] font-semibold text-brand-foreground transition hover:bg-brand-hover sm:px-8"
+                >
+                  Search
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <p className="mt-4 text-[13px] text-muted-foreground">{trustLine(stats)}</p>
+        </div>
       </div>
     </section>
   );

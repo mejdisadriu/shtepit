@@ -3,11 +3,19 @@ import Link from "next/link";
 
 import { MarketplaceBrowseFilters } from "@/components/marketplace/browse-filters";
 import { MarketplaceBrowseHero } from "@/components/marketplace/browse-hero";
+import { MarketplaceBrowseQuickActions } from "@/components/marketplace/browse-quick-actions";
 import { MarketplaceEmptyResults } from "@/components/marketplace/empty-results";
+import { MarketplaceLatestListings } from "@/components/marketplace/browse-latest-listings";
 import { MarketplaceListingCard } from "@/components/marketplace/listing-card";
+import { MarketplacePopularSearches } from "@/components/marketplace/browse-popular-searches";
 import { MarketplaceSaveSearchSection } from "@/components/marketplace/save-search-section";
 import { prefillSavedSearchFromListQuery } from "@/lib/marketplace/saved-search-prefill";
-import { searchPublicListings } from "@/lib/marketplace/queries";
+import {
+  getLatestPublicListings,
+  getPopularMarketplaceLocations,
+  getPublicMarketplaceStats,
+  searchPublicListings,
+} from "@/lib/marketplace/queries";
 import { marketplaceListQuerySchema, marketplaceQueryString } from "@/lib/validation/marketplace";
 
 export const metadata: Metadata = {
@@ -18,6 +26,23 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+function hasActiveSearchFilters(query: ReturnType<typeof marketplaceListQuerySchema.parse>) {
+  return (
+    Boolean(query.q.trim()) ||
+    query.transactionType ||
+    query.propertyType ||
+    query.city ||
+    query.neighborhood ||
+    query.minPrice !== undefined ||
+    query.maxPrice !== undefined ||
+    query.bedroomsMin !== undefined ||
+    query.bathroomsMin !== undefined ||
+    query.page > 1 ||
+    query.sort !== "relevance" ||
+    query.dir !== "desc"
+  );
+}
+
 export default async function MarketplaceBrowsePage({
   searchParams,
 }: {
@@ -27,67 +52,95 @@ export default async function MarketplaceBrowsePage({
   const parsed = marketplaceListQuerySchema.safeParse(raw);
   const query = parsed.success ? parsed.data : marketplaceListQuerySchema.parse({});
 
-  const result = await searchPublicListings(query);
+  const [stats, latest, popular, result] = await Promise.all([
+    getPublicMarketplaceStats(),
+    getLatestPublicListings(6),
+    getPopularMarketplaceLocations({ limit: 8, minCities: 3 }),
+    searchPublicListings(query),
+  ]);
+
   const prefill = prefillSavedSearchFromListQuery(query);
   const prefillKey = marketplaceQueryString(query);
+  const filteredView = hasActiveSearchFilters(query);
 
   return (
     <div className="space-y-10">
-      <MarketplaceBrowseHero query={query} />
+      <div className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2">
+        <MarketplaceBrowseHero query={query} stats={stats} />
+      </div>
 
-      <MarketplaceBrowseFilters query={query} />
+      <MarketplaceBrowseQuickActions />
 
-      {result.items.length === 0 ? (
-        <MarketplaceEmptyResults query={query} />
-      ) : (
-        <>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-[15px] text-muted-foreground">
-              <span className="font-semibold text-foreground">{result.total}</span>{" "}
-              {result.total === 1 ? "home" : "homes"}
+      {popular ? <MarketplacePopularSearches locations={popular} /> : null}
+
+      <MarketplaceLatestListings items={latest} />
+
+      <section id="search-results" className="scroll-mt-24 space-y-6">
+        <div>
+          <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl">
+            {filteredView ? "Search results" : "All listings"}
+          </h2>
+          {filteredView ? (
+            <p className="mt-1 text-[14px] text-muted-foreground">
+              Filters applied — refine below or clear to browse everything.
             </p>
-          </div>
-
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {result.items.map((item) => (
-              <li key={item.id}>
-                <MarketplaceListingCard item={item} />
-              </li>
-            ))}
-          </ul>
-
-          {result.totalPages > 1 ? (
-            <nav
-              className="flex items-center justify-center gap-6 border-t border-border pt-8 text-[14px]"
-              aria-label="Pagination"
-            >
-              {result.page > 1 ? (
-                <Link
-                  href={`/marketplace${marketplaceQueryString(query, { page: result.page - 1 })}`}
-                  className="font-medium text-brand hover:underline"
-                >
-                  ← Previous
-                </Link>
-              ) : (
-                <span className="text-muted-foreground/50">← Previous</span>
-              )}
-              <span className="text-muted-foreground">
-                Page {result.page} of {result.totalPages}
-              </span>
-              {result.page < result.totalPages ? (
-                <Link
-                  href={`/marketplace${marketplaceQueryString(query, { page: result.page + 1 })}`}
-                  className="font-medium text-brand hover:underline"
-                >
-                  Next →
-                </Link>
-              ) : (
-                <span className="text-muted-foreground/50">Next →</span>
-              )}
-            </nav>
           ) : null}
-        </>
-      )}
+        </div>
+
+        <MarketplaceBrowseFilters query={query} />
+
+        {result.items.length === 0 ? (
+          <MarketplaceEmptyResults query={query} />
+        ) : (
+          <>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-[15px] text-muted-foreground">
+                <span className="font-semibold text-foreground">{result.total}</span>{" "}
+                {result.total === 1 ? "home" : "homes"}
+              </p>
+            </div>
+
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {result.items.map((item) => (
+                <li key={item.id}>
+                  <MarketplaceListingCard item={item} />
+                </li>
+              ))}
+            </ul>
+
+            {result.totalPages > 1 ? (
+              <nav
+                className="flex items-center justify-center gap-6 border-t border-border pt-8 text-[14px]"
+                aria-label="Pagination"
+              >
+                {result.page > 1 ? (
+                  <Link
+                    href={`/marketplace${marketplaceQueryString(query, { page: result.page - 1 })}`}
+                    className="font-medium text-brand hover:underline"
+                  >
+                    ← Previous
+                  </Link>
+                ) : (
+                  <span className="text-muted-foreground/50">← Previous</span>
+                )}
+                <span className="text-muted-foreground">
+                  Page {result.page} of {result.totalPages}
+                </span>
+                {result.page < result.totalPages ? (
+                  <Link
+                    href={`/marketplace${marketplaceQueryString(query, { page: result.page + 1 })}`}
+                    className="font-medium text-brand hover:underline"
+                  >
+                    Next →
+                  </Link>
+                ) : (
+                  <span className="text-muted-foreground/50">Next →</span>
+                )}
+              </nav>
+            ) : null}
+          </>
+        )}
+      </section>
 
       <MarketplaceSaveSearchSection prefill={prefill} prefillKey={prefillKey || "default"} />
     </div>

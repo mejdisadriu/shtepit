@@ -8,8 +8,11 @@ import {
   eq,
   gte,
   ilike,
+  isNotNull,
   lte,
+  ne,
   or,
+  sql,
   type SQL,
 } from "drizzle-orm";
 
@@ -72,6 +75,185 @@ export type PaginatedPublicListings = {
   pageSize: number;
   totalPages: number;
 };
+
+export type PublicMarketplaceStats = {
+  listingCount: number;
+  agencyCount: number;
+  trustSuffix: "across Kosovo" | "on NEXA Marketplace";
+};
+
+export type PopularMarketplaceLocation = {
+  city: string;
+  listingCount: number;
+};
+
+type ListingJoinRow = {
+  property: typeof properties.$inferSelect;
+  org: typeof organizations.$inferSelect;
+  settings: typeof organizationMarketplaceSettings.$inferSelect;
+};
+
+function marketplaceEnabledJoin() {
+  return and(
+    eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
+    eq(organizationMarketplaceSettings.enabled, true),
+  );
+}
+
+async function loadPublicListingSummaries(
+  tx: AppTransaction,
+  rows: ListingJoinRow[],
+): Promise<PublicListingSummary[]> {
+  const items: PublicListingSummary[] = [];
+  for (const row of rows) {
+    const mediaRows = await tx
+      .select({ id: propertyMedia.id })
+      .from(propertyMedia)
+      .where(
+        and(
+          eq(propertyMedia.propertyId, row.property.id),
+          eq(propertyMedia.organizationId, row.property.organizationId),
+        ),
+      )
+      .orderBy(desc(propertyMedia.isCover), asc(propertyMedia.sortOrder))
+      .limit(2);
+
+    const cover = mediaRows[0];
+    const second = mediaRows[1];
+    const coverUrl = cover ? `/api/marketplace/media/${row.property.id}/${cover.id}` : null;
+    const peekUrl =
+      second && second.id !== cover?.id
+        ? `/api/marketplace/media/${row.property.id}/${second.id}`
+        : null;
+
+    items.push({
+      id: row.property.id,
+      title: row.property.title,
+      transactionType: row.property.transactionType,
+      price: row.property.price,
+      currency: row.property.currency,
+      city: row.property.city,
+      neighborhood: row.property.neighborhood,
+      propertyType: row.property.propertyType,
+      bedrooms: row.property.bedrooms,
+      bathrooms: row.property.bathrooms,
+      sizeSqm: row.property.sizeSqm,
+      publishedAt: row.property.publishedAt,
+      createdAt: row.property.createdAt,
+      agency: {
+        name: row.settings.showAgencyName ? row.org.name : null,
+        logo: row.settings.showLogo ? row.org.logo : null,
+        showName: row.settings.showAgencyName,
+        showLogo: row.settings.showLogo,
+      },
+      coverImageUrl: coverUrl,
+      peekImageUrl: peekUrl,
+    });
+  }
+  return items;
+}
+
+export async function getPublicMarketplaceStats(dbOverride?: Database): Promise<PublicMarketplaceStats> {
+  const run = dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const [listingRow] = await tx
+      .select({ value: count() })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin());
+
+    const [agencyRow] = await tx
+      .select({ value: count(sql`distinct ${properties.organizationId}`) })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin());
+
+    const countryRows = await tx
+      .select({ country: properties.country })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin());
+
+    const countries = new Set(
+      countryRows.map((r) => r.country?.trim()).filter((c): c is string => Boolean(c)),
+    );
+    const trustSuffix =
+      countries.size === 1 && countries.has("Kosovo")
+        ? "across Kosovo"
+        : "on NEXA Marketplace";
+
+    return {
+      listingCount: Number(listingRow?.value ?? 0),
+      agencyCount: Number(agencyRow?.value ?? 0),
+      trustSuffix,
+    };
+  });
+}
+
+export async function getPopularMarketplaceLocations(options?: {
+  limit?: number;
+  minCities?: number;
+  dbOverride?: Database;
+}): Promise<PopularMarketplaceLocation[] | null> {
+  const limit = options?.limit ?? 8;
+  const minCities = options?.minCities ?? 3;
+  const run = options?.dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(options.dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const rows = await tx
+      .select({
+        city: properties.city,
+        listingCount: count(),
+      })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
+      .where(and(isNotNull(properties.city), ne(properties.city, "")))
+      .groupBy(properties.city)
+      .orderBy(desc(count()))
+      .limit(limit);
+
+    const locations = rows
+      .map((r) => ({
+        city: r.city!.trim(),
+        listingCount: Number(r.listingCount),
+      }))
+      .filter((r) => r.city.length > 0);
+
+    const distinctCount = locations.length;
+    if (distinctCount < minCities) return null;
+    return locations;
+  });
+}
+
+export async function getLatestPublicListings(
+  limit = 6,
+  dbOverride?: Database,
+): Promise<PublicListingSummary[]> {
+  const run = dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const rows = await tx
+      .select({
+        property: properties,
+        org: organizations,
+        settings: organizationMarketplaceSettings,
+      })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
+      .innerJoin(organizations, eq(organizations.id, properties.organizationId))
+      .orderBy(desc(properties.publishedAt), desc(properties.createdAt))
+      .limit(limit);
+
+    return loadPublicListingSummaries(tx, rows);
+  });
+}
 
 function buildFilters(query: MarketplaceListQuery): SQL | undefined {
   const parsed = mergeMarketplaceFilters(
@@ -164,13 +346,7 @@ export async function searchPublicListings(
     const [countRow] = await tx
       .select({ value: count() })
       .from(properties)
-      .innerJoin(
-        organizationMarketplaceSettings,
-        and(
-          eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
-          eq(organizationMarketplaceSettings.enabled, true),
-        ),
-      )
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
       .where(where);
 
     const total = Number(countRow?.value ?? 0);
@@ -185,65 +361,14 @@ export async function searchPublicListings(
         settings: organizationMarketplaceSettings,
       })
       .from(properties)
-      .innerJoin(
-        organizationMarketplaceSettings,
-        and(
-          eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
-          eq(organizationMarketplaceSettings.enabled, true),
-        ),
-      )
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
       .innerJoin(organizations, eq(organizations.id, properties.organizationId))
       .where(where)
       .orderBy(...sortClause(query))
       .limit(query.pageSize)
       .offset(offset);
 
-    const items: PublicListingSummary[] = [];
-    for (const row of rows) {
-      const mediaRows = await tx
-        .select({ id: propertyMedia.id })
-        .from(propertyMedia)
-        .where(
-          and(
-            eq(propertyMedia.propertyId, row.property.id),
-            eq(propertyMedia.organizationId, row.property.organizationId),
-          ),
-        )
-        .orderBy(desc(propertyMedia.isCover), asc(propertyMedia.sortOrder))
-        .limit(2);
-
-      const cover = mediaRows[0];
-      const second = mediaRows[1];
-      const coverUrl = cover ? `/api/marketplace/media/${row.property.id}/${cover.id}` : null;
-      const peekUrl =
-        second && second.id !== cover?.id
-          ? `/api/marketplace/media/${row.property.id}/${second.id}`
-          : null;
-
-      items.push({
-        id: row.property.id,
-        title: row.property.title,
-        transactionType: row.property.transactionType,
-        price: row.property.price,
-        currency: row.property.currency,
-        city: row.property.city,
-        neighborhood: row.property.neighborhood,
-        propertyType: row.property.propertyType,
-        bedrooms: row.property.bedrooms,
-        bathrooms: row.property.bathrooms,
-        sizeSqm: row.property.sizeSqm,
-        publishedAt: row.property.publishedAt,
-        createdAt: row.property.createdAt,
-        agency: {
-          name: row.settings.showAgencyName ? row.org.name : null,
-          logo: row.settings.showLogo ? row.org.logo : null,
-          showName: row.settings.showAgencyName,
-          showLogo: row.settings.showLogo,
-        },
-        coverImageUrl: coverUrl,
-        peekImageUrl: peekUrl,
-      });
-    }
+    const items = await loadPublicListingSummaries(tx, rows);
 
     return { items, total, page, pageSize: query.pageSize, totalPages };
   });
