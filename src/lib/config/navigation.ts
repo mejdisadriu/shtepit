@@ -261,8 +261,9 @@ export const NAV_GROUPS: NavGroup[] = [
         key: "notifications",
         label: "Notifications",
         icon: Bell,
-        status: "planned",
-        description: "What the system tells you about, and how",
+        status: "available",
+        path: "settings/notifications",
+        description: "WhatsApp alerts and personal notification preferences",
       },
       {
         key: "billing",

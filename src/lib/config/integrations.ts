@@ -68,6 +68,15 @@ const DEFINITIONS: IntegrationDefinition[] = [
     docsHint:
       "Create an API key at console.anthropic.com and set ANTHROPIC_API_KEY. Optional: AI_MODEL, AI_MAX_OUTPUT_TOKENS, AI_MAX_CALLS_PER_USER_PER_MINUTE.",
   },
+  {
+    id: "whatsapp",
+    name: "WhatsApp (Twilio)",
+    purpose:
+      "Sends outbound WhatsApp alerts to agents who opt in (marketplace inquiries, deal updates, task reminders).",
+    variables: ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_WHATSAPP_FROM"],
+    docsHint:
+      "Use Twilio’s WhatsApp sandbox for development (whatsapp:+14155238886). Set TWILIO_WHATSAPP_FROM to your sandbox or approved sender.",
+  },
 ];
 
 function missingVariables(definition: IntegrationDefinition): string[] {
@@ -128,4 +137,8 @@ export function unmetAuthRequirements(): IntegrationStatus[] {
 
 export function isAiConfigured(): boolean {
   return integrationStatus("ai").configured;
+}
+
+export function isWhatsAppConfigured(): boolean {
+  return integrationStatus("whatsapp").configured;
 }

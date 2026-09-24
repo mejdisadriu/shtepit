@@ -12,6 +12,7 @@ import { runInOrgContext, type AppTransaction } from "@/lib/db/tenant";
 import { sendMail } from "@/lib/email/mailer";
 import { getPublicListingForInquiry } from "@/lib/marketplace/queries";
 import { createNotification } from "@/lib/notifications/service";
+import { maybeNotifyAgentWhatsApp } from "@/lib/whatsapp/dispatch";
 import type { MarketplaceInquiryInput } from "@/lib/validation/marketplace";
 
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
@@ -75,7 +76,7 @@ export async function submitMarketplaceInquiry(
     input.message?.trim(),
   ].filter(Boolean);
 
-  const { clientId } = await runInOrgContext(db, listing.organizationId, async (tx) => {
+  const inquiryResult = await runInOrgContext(db, listing.organizationId, async (tx) => {
     const orgTx = tx as AppTransaction;
     const [org] = await orgTx
       .select({ slug: organizations.slug })
@@ -139,11 +140,31 @@ export async function submitMarketplaceInquiry(
           );
         }
       }
+
+      const clientHref =
+        org?.slug && row?.id ? `${env().APP_URL}/${org.slug}/clients/${row.id}` : env().APP_URL;
+
+      return {
+        clientId: row!.id,
+        whatsapp: {
+          userId: listing.listingAgentId,
+          text: `NEXA: New marketplace inquiry from ${input.name} about "${listing.title}". ${clientHref}`,
+        },
+      };
     }
 
-    return { clientId: row!.id };
+    return { clientId: row!.id, whatsapp: null as { userId: string; text: string } | null };
   });
 
+  if (inquiryResult.whatsapp) {
+    await maybeNotifyAgentWhatsApp({
+      userId: inquiryResult.whatsapp.userId,
+      event: "marketplace_inquiry",
+      text: inquiryResult.whatsapp.text,
+      db,
+    });
+  }
+
   await recordAttempt(db, ipHash, input.propertyId);
-  return { ok: true, clientId };
+  return { ok: true, clientId: inquiryResult.clientId };
 }

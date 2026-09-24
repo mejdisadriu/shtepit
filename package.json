@@ -26,6 +26,8 @@
     "verify:ai-workflow": "node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-ai-workflow.test.ts --disable-console-intercept",
     "verify:deals-workflow": "node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-deals-workflow.test.ts --disable-console-intercept",
     "verify:performance-workflow": "node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-performance-workflow.test.ts --disable-console-intercept",
+    "verify:whatsapp-workflow": "node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-whatsapp-workflow.test.ts --disable-console-intercept",
+    "task-reminders:run": "curl -s -X POST http://localhost:3000/api/dev/task-reminders",
     "doctor": "bash scripts/doctor.sh"
   },
   "packageManager": "pnpm@12.5.1",

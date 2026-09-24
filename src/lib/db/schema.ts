@@ -25,12 +25,29 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+/** Stored on users.notification_preferences — all channels default off until opt-in. */
+export type NotificationPreferencesJson = {
+  marketplace_inquiry: boolean;
+  deal_status_change: boolean;
+  task_reminder: boolean;
+};
+
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  whatsappPhone: text("whatsapp_phone"),
+  whatsappConsentAt: timestamp("whatsapp_consent_at", { withTimezone: true }),
+  notificationPreferences: jsonb("notification_preferences")
+    .notNull()
+    .$type<NotificationPreferencesJson>()
+    .default({
+      marketplace_inquiry: false,
+      deal_status_change: false,
+      task_reminder: false,
+    }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -403,6 +420,7 @@ export const tasks = pgTable(
     status: text("status").notNull().default("open"),
     priority: text("priority").notNull().default("normal"),
     dueAt: timestamp("due_at", { withTimezone: true }),
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
     assignedToId: text("assigned_to_id"),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     completedById: text("completed_by_id").references(() => users.id, {

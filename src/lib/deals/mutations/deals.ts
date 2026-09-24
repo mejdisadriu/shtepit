@@ -23,6 +23,9 @@ import { recordAuditEvent } from "@/lib/audit/log";
 import { clients, deals, properties } from "@/lib/db/schema";
 import { withOrgContext, type AppTransaction } from "@/lib/db/tenant";
 import { ConflictError, ForbiddenError, NotFoundError } from "@/lib/errors";
+import { createNotification } from "@/lib/notifications/service";
+import { env } from "@/lib/config/env";
+import { maybeNotifyAgentWhatsApp } from "@/lib/whatsapp/dispatch";
 import { logPropertyActivity } from "@/lib/properties/activity-log";
 import {
   PROPERTY_STATUS_LABELS,
@@ -304,6 +307,8 @@ export async function transitionDealStatus(
     throw new ForbiddenError("This deal is already finished.");
   }
 
+  let notifyPropertyTitle = "Property";
+
   await withOrgContext(context.organization.id, async (tx) => {
     if (toStatus === "closed") {
       await assertNoOtherClosedDeal(tx, context.organization.id, existing.propertyId, dealId);
@@ -406,7 +411,51 @@ export async function transitionDealStatus(
         });
       }
     }
+
+    if (existing.assignedAgentId) {
+      const [propRow] = await tx
+        .select({ title: properties.title })
+        .from(properties)
+        .where(eq(properties.id, existing.propertyId))
+        .limit(1);
+      notifyPropertyTitle = propRow?.title ?? notifyPropertyTitle;
+
+      const notificationType =
+        toStatus === "closed"
+          ? "deal_closed"
+          : toStatus === "cancelled"
+            ? "deal_cancelled"
+            : "deal_status_changed";
+      const notificationTitle =
+        toStatus === "closed"
+          ? "Deal closed"
+          : toStatus === "cancelled"
+            ? "Deal cancelled"
+            : "Deal status updated";
+
+      await createNotification(tx, {
+        organizationId: context.organization.id,
+        userId: existing.assignedAgentId,
+        type: notificationType,
+        title: notificationTitle,
+        body: `${notifyPropertyTitle} → ${DEAL_STATUS_LABELS[toStatus]}`,
+        href: `/${context.organization.slug}/deals/${dealId}`,
+      });
+    }
   });
+
+  if (existing.assignedAgentId) {
+    const dealHref = `${env().APP_URL}/${context.organization.slug}/deals/${dealId}`;
+    try {
+      await maybeNotifyAgentWhatsApp({
+        userId: existing.assignedAgentId,
+        event: "deal_status_change",
+        text: `NEXA: Deal "${notifyPropertyTitle}" is now ${DEAL_STATUS_LABELS[toStatus]}. ${dealHref}`,
+      });
+    } catch (error) {
+      console.warn("[deals] WhatsApp notification skipped:", error);
+    }
+  }
 
   await recordAuditEvent({
     organizationId: context.organization.id,

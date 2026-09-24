@@ -103,6 +103,24 @@ export default async function SettingsPage({
 
       <Card>
         <CardHeader>
+          <CardTitle>Your notifications</CardTitle>
+          <CardDescription>
+            WhatsApp alerts for marketplace inquiries, deal updates, and task reminders — opt-in
+            only.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link
+            href={`/${orgSlug}/settings/notifications`}
+            className="inline-flex text-[13px] font-medium text-brand hover:underline"
+          >
+            Configure notification preferences →
+          </Link>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Not available yet</CardTitle>
           <CardDescription>
             These settings arrive with the features they configure.
@@ -110,10 +128,9 @@ export default async function SettingsPage({
         </CardHeader>
         <CardContent>
           <Alert tone="info">
-            Branding, billing, integrations, notification preferences, and
-            custom domains are not implemented in the foundation release. They
-            are absent rather than disabled, so nothing here implies a setting
-            that does not exist.
+            Branding, billing, integrations, and custom domains are not implemented in the
+            foundation release. They are absent rather than disabled, so nothing here implies a
+            setting that does not exist.
           </Alert>
         </CardContent>
       </Card>

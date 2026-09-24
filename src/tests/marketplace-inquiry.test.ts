@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 
+import { resetEnvCache } from "@/lib/config/env";
 import { submitMarketplaceInquiry } from "@/lib/marketplace/inquiries";
 import {
   clients,
@@ -22,6 +23,15 @@ const AGENT = "user_inquiry_agent";
 const PROP = "00000000-0000-4000-8000-000000000201";
 
 beforeAll(async () => {
+  delete process.env.TWILIO_ACCOUNT_SID;
+  delete process.env.TWILIO_AUTH_TOKEN;
+  delete process.env.TWILIO_WHATSAPP_FROM;
+  delete process.env.SMTP_HOST;
+  delete process.env.SMTP_USER;
+  delete process.env.SMTP_PASS;
+  delete process.env.MAIL_FROM;
+  resetEnvCache();
+
   harness = await createTestDatabase();
   const { db } = harness;
 

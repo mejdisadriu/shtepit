@@ -11,11 +11,23 @@ import { isAppError } from "@/lib/errors";
 import { toFieldErrors, updateOrganizationSchema } from "@/lib/validation/auth";
 import { marketplaceSettingsSchema, toFieldErrors as marketplaceFieldErrors } from "@/lib/validation/marketplace";
 import { upsertMarketplaceSettings } from "@/lib/marketplace/settings";
+import {
+  saveUserNotificationSettings,
+} from "@/lib/notifications/user-settings";
+import {
+  notificationSettingsSchema,
+  toFieldErrors as notificationFieldErrors,
+} from "@/lib/validation/notifications";
+import { ROLE_RANK, type Role } from "@/lib/authz/roles";
 
 import type { SettingsActionState } from "./action-state";
 
 function checkboxEnabled(formData: FormData, name: string): boolean {
   return formData.getAll(name).some((v) => v === "on" || v === "true");
+}
+
+function canEditNotificationSettings(role: Role): boolean {
+  return ROLE_RANK[role] >= ROLE_RANK.agent;
 }
 
 /**
@@ -107,6 +119,51 @@ export async function saveMarketplaceSettings(
         ? "Marketplace enabled for your agency."
         : "Marketplace settings saved.",
     };
+  } catch (error) {
+    if (isAppError(error)) {
+      return { status: "error", message: error.userMessage };
+    }
+    throw error;
+  }
+}
+
+export async function saveNotificationSettings(
+  _previous: SettingsActionState,
+  formData: FormData,
+): Promise<SettingsActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+
+  try {
+    const context = await requireOrg(slug, "organization:read");
+    if (!canEditNotificationSettings(context.role)) {
+      return { status: "error", message: "Your role cannot change notification settings." };
+    }
+
+    const parsed = notificationSettingsSchema.safeParse({
+      whatsappPhone: String(formData.get("whatsappPhone") ?? ""),
+      whatsappConsent: checkboxEnabled(formData, "whatsappConsent"),
+      marketplaceInquiry: checkboxEnabled(formData, "marketplaceInquiry"),
+      dealStatusChange: checkboxEnabled(formData, "dealStatusChange"),
+      taskReminder: checkboxEnabled(formData, "taskReminder"),
+    });
+
+    if (!parsed.success) {
+      return { status: "error", fieldErrors: notificationFieldErrors(parsed.error) };
+    }
+
+    await saveUserNotificationSettings(context.user.id, {
+      whatsappPhone: parsed.data.whatsappPhone?.trim() || null,
+      whatsappConsent: parsed.data.whatsappConsent,
+      preferences: {
+        marketplace_inquiry: parsed.data.marketplaceInquiry,
+        deal_status_change: parsed.data.dealStatusChange,
+        task_reminder: parsed.data.taskReminder,
+      },
+    });
+
+    revalidatePath(`/${slug}/settings/notifications`);
+
+    return { status: "success", message: "Notification settings saved." };
   } catch (error) {
     if (isAppError(error)) {
       return { status: "error", message: error.userMessage };

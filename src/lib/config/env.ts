@@ -55,6 +55,10 @@ const schema = z.object({
   AI_MODEL: z.string().min(1).optional().default("claude-sonnet-4-20250514"),
   AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(256).max(8192).optional().default(2048),
   AI_MAX_CALLS_PER_USER_PER_MINUTE: z.coerce.number().int().min(1).max(120).optional().default(12),
+
+  TWILIO_ACCOUNT_SID: z.string().min(1).optional(),
+  TWILIO_AUTH_TOKEN: z.string().min(1).optional(),
+  TWILIO_WHATSAPP_FROM: z.string().min(1).optional(),
 });
 
 export type ServerEnv = z.infer<typeof schema>;
