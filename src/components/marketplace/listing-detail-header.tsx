@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 
-import { ListingShareButton } from "@/components/marketplace/listing-share";
 import type { PublicListingDetail } from "@/lib/marketplace/queries";
-import { formatListingLocation } from "@/lib/marketplace/listing-detail";
-import {
-  formatPropertyPrice,
-  TRANSACTION_LABELS,
-  type TransactionType,
-} from "@/lib/properties/domain";
+import { formatPropertyPrice } from "@/lib/properties/domain";
+
+function listingSubline(listing: PublicListingDetail): string {
+  return [listing.neighborhood, listing.city].filter(Boolean).join(", ");
+}
 
 export function ListingDetailHeader({
   listing,
@@ -18,39 +16,30 @@ export function ListingDetailHeader({
   hasMap: boolean;
 }) {
   const price = formatPropertyPrice(listing.price, listing.currency) ?? "Price on request";
-  const transaction = TRANSACTION_LABELS[listing.transactionType as TransactionType] ?? listing.transactionType;
-  const location = formatListingLocation(listing);
+  const subline = listingSubline(listing);
 
   return (
-    <header className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <span className="rounded-full bg-brand-subtle px-2.5 py-0.5 text-[12px] font-semibold text-brand">
-          {transaction}
-        </span>
-        <ListingShareButton title={listing.title} />
-      </div>
-
-      <p className="font-display text-[2rem] font-semibold leading-none tracking-[-0.03em] text-brand sm:text-[2.75rem]">
-        {price}
-      </p>
-
-      <div className="space-y-2">
-        <h1 className="text-balance text-xl font-semibold leading-snug text-foreground sm:text-2xl">
+    <header className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+      <div className="min-w-0 flex-1 space-y-2">
+        <h1 className="font-display text-balance text-[1.35rem] font-semibold leading-snug tracking-[-0.02em] text-foreground sm:text-[1.65rem]">
           {listing.title}
         </h1>
-        {location ? (
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-muted-foreground">
+        {subline ? (
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-foreground">
             <MapPin className="size-4 shrink-0 text-brand" aria-hidden />
             {hasMap ? (
               <Link href="#listing-location" className="hover:text-foreground hover:underline">
-                {location}
+                {subline}
               </Link>
             ) : (
-              <span>{location}</span>
+              <span>{subline}</span>
             )}
           </p>
         ) : null}
       </div>
+      <p className="font-display shrink-0 text-[2rem] font-semibold leading-none tracking-[-0.03em] text-brand sm:text-[2.35rem]">
+        {price}
+      </p>
     </header>
   );
 }

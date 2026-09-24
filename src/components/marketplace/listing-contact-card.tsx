@@ -1,79 +1,88 @@
+import { Bell, Calendar, Flag } from "lucide-react";
+
 import { MarketplaceInquiryForm } from "@/components/marketplace/inquiry-form";
+import { ListingComingSoonButton } from "@/components/marketplace/listing-coming-soon-control";
 import type { PublicListingDetail } from "@/lib/marketplace/queries";
 
 export function ListingContactCard({
   listing,
   className = "",
+  showReportBelow = false,
 }: {
   listing: PublicListingDetail;
   className?: string;
+  showReportBelow?: boolean;
 }) {
-  const { agency, contactEmail, contactPhone } = listing;
+  const { agency, contactPhone } = listing;
   const showAgency = agency.showName && agency.name;
   const showPhone = Boolean(contactPhone?.trim());
-  const showEmail = Boolean(contactEmail?.trim());
 
   return (
-    <div
-      className={`space-y-5 rounded-[var(--radius-xl)] border border-border bg-surface p-5 shadow-raised sm:p-6 ${className}`}
-    >
-      <div>
-        <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
-          Contact the agency
-        </h2>
-        <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-          Send a message about this listing. The agency will reply by email or phone when they can.
-        </p>
+    <div className={className}>
+      <div className="space-y-5 rounded-[var(--radius-xl)] border border-border bg-surface p-5 shadow-raised sm:p-6">
+        <div>
+          <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
+            Contact the agency
+          </h2>
+          <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+            Send a message about this listing. The agency will reply by email or phone when they can.
+          </p>
+        </div>
+
+        {showAgency ? (
+          <div className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-border bg-muted/50 p-3">
+            {agency.showLogo && agency.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={agency.logo} alt="" className="size-11 rounded-md border border-border object-cover" />
+            ) : (
+              <span className="flex size-11 items-center justify-center rounded-md bg-brand-subtle font-display text-base font-semibold text-brand">
+                {agency.name!.slice(0, 1).toUpperCase()}
+              </span>
+            )}
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                Listed by
+              </p>
+              <p className="font-display text-[17px] font-semibold text-foreground">{agency.name}</p>
+            </div>
+          </div>
+        ) : null}
+
+        {showPhone ? (
+          <p className="text-[14px] text-muted-foreground">
+            <span className="text-foreground">Phone:</span>{" "}
+            <a href={`tel:${contactPhone!.replace(/\s/g, "")}`} className="font-medium text-brand hover:underline">
+              {contactPhone}
+            </a>
+          </p>
+        ) : null}
+
+        <hr className="border-border" />
+
+        <MarketplaceInquiryForm propertyId={listing.id} variant="contactSidebar" />
+
+        <p className="text-center text-[12px] font-medium uppercase tracking-wide text-muted-foreground">Or</p>
+
+        <div className="space-y-2">
+          <ListingComingSoonButton variant="outline">
+            <Calendar className="size-4" aria-hidden />
+            Request visit
+          </ListingComingSoonButton>
+          <ListingComingSoonButton variant="outline">
+            <Bell className="size-4" aria-hidden />
+            Price alert
+          </ListingComingSoonButton>
+        </div>
       </div>
 
-      {showAgency ? (
-        <div className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-border bg-muted/40 p-3">
-          {agency.showLogo && agency.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={agency.logo} alt="" className="size-12 rounded-lg border border-border object-cover" />
-          ) : (
-            <span className="flex size-12 items-center justify-center rounded-lg bg-brand-subtle font-display text-lg font-semibold text-brand">
-              {agency.name!.slice(0, 1).toUpperCase()}
-            </span>
-          )}
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Listed by</p>
-            <p className="font-display text-lg font-semibold text-foreground">{agency.name}</p>
-          </div>
+      {showReportBelow ? (
+        <div className="mt-3 flex justify-center">
+          <ListingComingSoonButton variant="link">
+            <Flag className="size-3.5" aria-hidden />
+            Report listing
+          </ListingComingSoonButton>
         </div>
       ) : null}
-
-      {(showPhone || showEmail) && !showAgency ? (
-        <div className="space-y-1 text-[14px] text-muted-foreground">
-          {showPhone ? (
-            <p>
-              <span className="text-foreground">Phone:</span>{" "}
-              <a href={`tel:${contactPhone!.replace(/\s/g, "")}`} className="text-brand hover:underline">
-                {contactPhone}
-              </a>
-            </p>
-          ) : null}
-          {showEmail ? (
-            <p>
-              <span className="text-foreground">Email:</span>{" "}
-              <a href={`mailto:${contactEmail}`} className="text-brand hover:underline">
-                {contactEmail}
-              </a>
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
-      {showPhone && showAgency ? (
-        <p className="text-[14px] text-muted-foreground">
-          <span className="text-foreground">Phone:</span>{" "}
-          <a href={`tel:${contactPhone!.replace(/\s/g, "")}`} className="font-medium text-brand hover:underline">
-            {contactPhone}
-          </a>
-        </p>
-      ) : null}
-
-      <MarketplaceInquiryForm propertyId={listing.id} variant="contactSidebar" />
     </div>
   );
 }

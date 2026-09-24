@@ -8,8 +8,9 @@ import { ListingDetailHeader } from "@/components/marketplace/listing-detail-hea
 import { ListingDetailSpecRow } from "@/components/marketplace/listing-detail-spec-row";
 import { ListingFeaturesGrid } from "@/components/marketplace/listing-features-grid";
 import { ListingAmenityTags } from "@/components/marketplace/listing-amenities";
-import { ListingGallery } from "@/components/marketplace/listing-gallery";
+import { ListingGallerySection } from "@/components/marketplace/listing-gallery-section";
 import { ListingLocationMap } from "@/components/marketplace/listing-map";
+import { ListingSectionDivider } from "@/components/marketplace/listing-section-divider";
 import { formatListingUpdatedLine } from "@/lib/marketplace/listing-detail";
 import { getPublicListingById } from "@/lib/marketplace/queries";
 import { AMENITY_LABELS } from "@/lib/properties/domain";
@@ -51,29 +52,39 @@ export default async function MarketplaceListingPage({
   const updatedLine = formatListingUpdatedLine(listing);
 
   return (
-    <div className="space-y-8 pb-4">
-      <nav className="text-[13px] text-muted-foreground">
+    <div className="pb-4">
+      <nav className="mb-5 text-[13px] text-muted-foreground">
         <Link href="/marketplace" className="font-medium text-brand hover:underline">
           ← All listings
         </Link>
       </nav>
 
-      <ListingGallery images={listing.images} title={listing.title} />
+      <ListingGallerySection images={listing.images} title={listing.title} />
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
-        <div className="space-y-10">
-          <ListingDetailHeader listing={listing} hasMap={hasMap} />
-          <ListingDetailSpecRow listing={listing} />
+      <ListingDetailHeader listing={listing} hasMap={hasMap} />
+      <ListingDetailSpecRow listing={listing} />
 
-          <div className="lg:hidden">
-            <ListingContactCard listing={listing} />
-          </div>
+      <div className="mt-8 lg:hidden">
+        <ListingContactCard listing={listing} showReportBelow />
+      </div>
 
-          <ListingFeaturesGrid listing={listing} />
+      <div className="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
+        <div className="space-y-8">
+          {updatedLine ? (
+            <>
+              <ListingSectionDivider />
+              <p className="text-[13px] text-muted-foreground">Listing updated on {updatedLine}</p>
+              <ListingSectionDivider />
+            </>
+          ) : null}
 
           {listing.description?.trim() ? (
             <ListingDescription description={listing.description.trim()} />
           ) : null}
+
+          {listing.description?.trim() ? <ListingSectionDivider /> : null}
+
+          <ListingFeaturesGrid listing={listing} />
 
           {listing.amenities.length > 0 ? (
             <section className="space-y-4">
@@ -94,15 +105,11 @@ export default async function MarketplaceListingPage({
               label={locationLabel || "Property location"}
             />
           ) : null}
-
-          {updatedLine ? (
-            <p className="text-[13px] text-muted-foreground">Listing updated on {updatedLine}</p>
-          ) : null}
         </div>
 
         <aside className="hidden lg:block">
           <div className="sticky top-24">
-            <ListingContactCard listing={listing} />
+            <ListingContactCard listing={listing} showReportBelow />
           </div>
         </aside>
       </div>
