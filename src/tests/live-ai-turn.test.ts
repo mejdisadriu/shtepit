@@ -117,6 +117,7 @@ describe.skipIf(!live)("live AI turn (real tools, scoped org data)", () => {
     ]);
     expect(result.toolTrace.every((t) => t.ok)).toBe(true);
     expect(result.evidence.some((e) => e.kind === "confirmed")).toBe(true);
+    expect(result.ui.blocks.some((b) => b.type === "property_match_cards")).toBe(true);
 
     await client.end();
   });

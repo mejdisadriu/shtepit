@@ -8,6 +8,7 @@ import type {
   ProviderCompletionRequest,
   ProviderCompletionResult,
   ProviderToolCall,
+  ProviderTextStreamRequest,
 } from "@/lib/ai/types";
 import { aiModelId } from "@/lib/ai/config";
 import { env } from "@/lib/config/env";
@@ -123,6 +124,29 @@ export class AnthropicProvider implements AIProvider {
         cause: error,
         message,
       });
+    }
+  }
+
+  async *streamText(request: ProviderTextStreamRequest): AsyncGenerator<string, void, unknown> {
+    const stream = await this.client.messages.stream({
+      model: aiModelId(),
+      max_tokens: request.maxTokens,
+      system: request.system,
+      messages: request.messages
+        .filter(
+          (m): m is Extract<AgentMessage, { role: "user" | "assistant" }> =>
+            m.role === "user" || m.role === "assistant",
+        )
+        .map((m) => ({
+          role: m.role,
+          content: m.content,
+        })),
+    });
+
+    for await (const event of stream) {
+      if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+        yield event.delta.text;
+      }
     }
   }
 }

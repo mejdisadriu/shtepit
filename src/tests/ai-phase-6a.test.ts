@@ -159,7 +159,8 @@ describe("AI pipeline", () => {
       "search_properties",
     ]);
     expect(result.toolTrace.every((t) => t.ok)).toBe(true);
-    expect(result.evidence.some((e) => e.kind === "confirmed")).toBe(true);
+        expect(result.evidence.some((e) => e.kind === "confirmed")).toBe(true);
+        expect(result.ui).toBeDefined();
   });
 
   it("blocks viewers without ai:use", async () => {

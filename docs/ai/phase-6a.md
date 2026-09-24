@@ -26,9 +26,6 @@ User message
 | `search_properties` | `property:read` |
 | `get_property` | `property:read` |
 
-## Phase 6b (not implemented)
+## Phase 6b
 
-- Additional tools (tasks, mutations, matching, marketplace)
-- Command palette integration and UI actions
-- Streaming responses and conversation persistence
-- External rate-limit store and cost accounting dashboards
+See [phase-6b.md](./phase-6b.md) for tools, confirmation, UI blocks, streaming, and verification scripts.

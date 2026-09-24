@@ -1,4 +1,4 @@
-import type { Permission } from "@/lib/authz/permissions";
+import type { AgentUiPayload } from "@/lib/ai/ui-block-types";
 
 export type EvidenceKind = "confirmed" | "inferred" | "unknown";
 
@@ -19,6 +19,7 @@ export type AgentTurnSuccess = {
   summary: string;
   evidence: EvidenceBlock[];
   toolTrace: AgentToolTraceEntry[];
+  ui: AgentUiPayload;
 };
 
 export type AgentTurnError = {
@@ -61,7 +62,14 @@ export type ProviderCompletionResult = {
   toolCalls?: ProviderToolCall[];
 };
 
-export type ToolPermissionRequirement = {
-  /** Data permissions required in addition to `ai:use`. */
-  permissions: Permission[];
+export type StreamEvent =
+  | { type: "phase"; phase: "thinking" | "tool"; tool?: string }
+  | { type: "text_delta"; delta: string }
+  | { type: "result"; result: AgentTurnResult };
+
+export type ProviderTextStreamRequest = {
+  system: string;
+  messages: AgentMessage[];
+  maxTokens: number;
+  signal?: AbortSignal;
 };

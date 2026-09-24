@@ -11,7 +11,11 @@ import { buildAgentSystemContext, routeIntent } from "@/lib/ai/context-builder";
 import { createAIProvider } from "@/lib/ai/provider/index";
 import { assertAiRateLimit } from "@/lib/ai/rate-limit";
 import { buildAgentResponse, mergeToolTrace } from "@/lib/ai/response-builder";
-import type { AgentMessage, AgentTurnResult } from "@/lib/ai/types";
+import type {
+  AgentMessage,
+  AgentTurnResult,
+  StreamEvent,
+} from "@/lib/ai/types";
 import { ensureAiToolsRegistered } from "@/lib/ai/tools/index";
 import { executeTool, toolsForProvider, type ExecutedTool } from "@/lib/ai/tools/executor";
 import { can } from "@/lib/authz/permissions";
@@ -125,6 +129,66 @@ export async function runAgentTurn(
   })));
 
   return success;
+}
+
+export async function* runAgentTurnStream(
+  context: OrgContext,
+  options: RunAgentTurnOptions,
+): AsyncGenerator<StreamEvent, void, unknown> {
+  yield { type: "phase", phase: "thinking" };
+
+  let result: AgentTurnResult;
+  try {
+    result = await runAgentTurn(context, options);
+  } catch (error) {
+    result = isAppError(error)
+      ? {
+          status: "error",
+          code: error.code,
+          message: error.userMessage,
+          toolTrace: [],
+        }
+      : {
+          status: "error",
+          code: "internal",
+          message: toUserMessage(error),
+          toolTrace: [],
+        };
+  }
+
+  if (result.status === "success") {
+    const provider = options.provider ?? createAIProvider();
+    let streamed = false;
+    if (provider.streamText) {
+      try {
+        for await (const delta of provider.streamText({
+          system:
+            "Write a concise summary for the workspace user. Do not invent facts beyond the context.",
+          messages: [
+            {
+              role: "user",
+              content: `${result.summary}\n\nEvidence:\n${result.evidence
+                .slice(0, 4)
+                .map((e) => e.text)
+                .join("\n")}`,
+            },
+          ],
+          maxTokens: Math.min(512, aiMaxOutputTokens()),
+          signal: options.signal,
+        })) {
+          streamed = true;
+          yield { type: "text_delta", delta };
+        }
+      } catch {
+        streamed = false;
+      }
+    }
+    if (!streamed) {
+      yield { type: "text_delta", delta: result.summary };
+    }
+  }
+
+  yield { type: "result", result };
 }
 
 export async function runAgentTurnSafe(

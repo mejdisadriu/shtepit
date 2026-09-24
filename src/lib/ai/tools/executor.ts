@@ -1,6 +1,6 @@
 import "server-only";
 
-import { can } from "@/lib/authz/permissions";
+import { can, canAny } from "@/lib/authz/permissions";
 import { recordAuditEvent } from "@/lib/audit/log";
 import type { ProviderToolDefinition } from "@/lib/ai/types";
 import type {
@@ -9,6 +9,13 @@ import type {
   ToolExecutionResult,
 } from "@/lib/ai/tools/types";
 import { getTool, listRegisteredTools } from "@/lib/ai/tools/registry";
+import {
+  assertPendingForUser,
+  consumePendingAction,
+  createPendingAction,
+  getPendingAction,
+  hashPayload,
+} from "@/lib/ai/confirmation";
 import { AppError, ForbiddenError, isAppError } from "@/lib/errors";
 
 export type ExecutedTool = {
@@ -25,6 +32,12 @@ function assertToolPermissions(
 ): void {
   if (!can(ctx.org.role, "ai:use")) {
     throw new ForbiddenError("You do not have permission to use the AI assistant.");
+  }
+  if (tool.permissionMode === "any") {
+    if (!canAny(ctx.org.role, [...tool.permissions])) {
+      throw new ForbiddenError(`You do not have permission to run ${tool.name}.`);
+    }
+    return;
   }
   for (const permission of tool.permissions) {
     if (!can(ctx.org.role, permission)) {
@@ -96,6 +109,55 @@ export async function executeTool(
   }
 
   try {
+    if (tool.requiresConfirmation && !ctx.confirmedPending) {
+      const preview = tool.preparePreview
+        ? await tool.preparePreview(ctx, parsed.data)
+        : `Confirm ${tool.name}`;
+      const pending = createPendingAction({
+        org: ctx.org,
+        toolName: name,
+        toolInput: parsed.data,
+        preview,
+      });
+      await recordAuditEvent({
+        organizationId: ctx.org.organization.id,
+        actorUserId: ctx.org.user.id,
+        action: "ai.tool_proposed",
+        resourceType: "ai_tool",
+        resourceId: name,
+        metadata: { actionId: pending.id },
+      });
+      const data = {
+        status: "pending_confirmation" as const,
+        actionId: pending.id,
+        toolName: name,
+        preview: pending.preview,
+        expiresAt: new Date(pending.expiresAt).toISOString(),
+      };
+      const validated = tool.outputSchema.safeParse(data);
+      if (!validated.success) {
+        throw new AppError("internal", "Tool returned invalid pending payload.");
+      }
+      const durationMs = Date.now() - started;
+      const trace: ExecutedTool = {
+        name,
+        ok: true,
+        durationMs,
+        output: validated.data,
+      };
+      return { result: { ok: true, data: validated.data }, trace };
+    }
+
+    if (tool.requiresConfirmation && ctx.confirmedPending) {
+      const pending = ctx.confirmedPending;
+      if (pending.toolName !== name) {
+        throw new AppError("forbidden", "Confirmation does not match this tool.");
+      }
+      if (hashPayload(name, parsed.data) !== pending.payloadHash) {
+        throw new AppError("forbidden", "Confirmation payload mismatch.");
+      }
+    }
+
     const data = await tool.execute(ctx, parsed.data);
     const validated = tool.outputSchema.safeParse(data);
     if (!validated.success) {
@@ -155,6 +217,34 @@ async function auditToolCall(
     action: "ai.tool_executed",
     resourceType: "ai_tool",
     resourceId: toolName,
-    metadata: { ok, errorCode, durationMs },
+    metadata: { ok, errorCode, durationMs, confirmed: Boolean(ctx.confirmedPending) },
   });
+}
+
+export async function executeConfirmedPendingAction(
+  org: ToolExecutionContext["org"],
+  actionId: string,
+): Promise<{ result: ToolExecutionResult<unknown>; trace: ExecutedTool }> {
+  const pending = getPendingAction(actionId);
+  if (!pending) {
+    return {
+      result: { ok: false, code: "not_found", message: "Confirmation expired or not found." },
+      trace: {
+        name: "confirm",
+        ok: false,
+        durationMs: 0,
+        errorCode: "not_found",
+      },
+    };
+  }
+  assertPendingForUser(pending, org);
+  const result = await executeTool(
+    { org, confirmedPending: pending },
+    pending.toolName,
+    pending.input,
+  );
+  if (result.result.ok) {
+    consumePendingAction(actionId);
+  }
+  return result;
 }
