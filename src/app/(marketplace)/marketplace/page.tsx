@@ -29,6 +29,7 @@ export default async function MarketplaceBrowsePage({
 
   const result = await searchPublicListings(query);
   const prefill = prefillSavedSearchFromListQuery(query);
+  const prefillKey = marketplaceQueryString(query);
 
   return (
     <div className="space-y-10">
@@ -88,7 +89,7 @@ export default async function MarketplaceBrowsePage({
         </>
       )}
 
-      <MarketplaceSaveSearchSection prefill={prefill} />
+      <MarketplaceSaveSearchSection prefill={prefill} prefillKey={prefillKey || "default"} />
     </div>
   );
 }

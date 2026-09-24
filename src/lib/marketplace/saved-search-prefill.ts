@@ -39,6 +39,22 @@ export function prefillSavedSearchFromListQuery(
     bedroomsMin: query.bedroomsMin ?? parsed.bedroomsMin ?? null,
     bedroomsMax: null,
     preferredLocations: locations,
-    requirements: query.q.trim() || null,
+    requirements: buildRequirementsFromQuery(query, parsed),
   };
+}
+
+function buildRequirementsFromQuery(
+  query: MarketplaceListQuery,
+  parsed: ReturnType<typeof parseMarketplaceQuery>,
+): string | null {
+  const parts: string[] = [];
+  if (query.q.trim()) parts.push(query.q.trim());
+  if (query.bathroomsMin !== undefined) {
+    parts.push(`At least ${query.bathroomsMin} bathroom${query.bathroomsMin === 1 ? "" : "s"}`);
+  }
+  if (parsed.tokens.length > 0 && !query.q.trim()) {
+    parts.push(parsed.tokens.join(" "));
+  }
+  const text = parts.join(". ").trim();
+  return text || null;
 }
