@@ -48,6 +48,7 @@ export default async function ClientDetailPage({
         client={{
           ...client,
           assignedAgentName: client.assignedAgentName,
+          createdByName: client.createdByName,
         }}
         activities={activities}
         notes={notes}

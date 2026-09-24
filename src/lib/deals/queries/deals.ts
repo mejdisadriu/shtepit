@@ -13,6 +13,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import {
   clients,
@@ -185,6 +186,7 @@ export type DealDetail = {
   propertyStatus: string;
   assignedAgentId: string | null;
   assignedAgentName: string | null;
+  createdByName: string | null;
   coAgentId: string | null;
   referralAgentId: string | null;
   notes: string | null;
@@ -198,7 +200,8 @@ export async function getDealById(
   dealId: string,
 ): Promise<DealDetail | null> {
   return withOrgContext(organizationId, async (tx) => {
-    const agent = users;
+    const agent = alias(users, "deal_agent");
+    const creator = alias(users, "deal_creator");
     const [row] = await tx
       .select({
         id: deals.id,
@@ -219,6 +222,7 @@ export async function getDealById(
         propertyStatus: properties.status,
         assignedAgentId: deals.assignedAgentId,
         assignedAgentName: agent.name,
+        createdByName: creator.name,
         coAgentId: deals.coAgentId,
         referralAgentId: deals.referralAgentId,
         notes: deals.notes,
@@ -230,6 +234,7 @@ export async function getDealById(
       .innerJoin(clients, eq(clients.id, deals.clientId))
       .innerJoin(properties, eq(properties.id, deals.propertyId))
       .leftJoin(agent, eq(agent.id, deals.assignedAgentId))
+      .leftJoin(creator, eq(creator.id, deals.createdById))
       .where(and(eq(deals.organizationId, organizationId), eq(deals.id, dealId)))
       .limit(1);
 

@@ -93,6 +93,8 @@ export function PropertyDetailView({
     bathrooms: string | null;
     sizeSqm: string | null;
     marketplaceVisible: boolean;
+    listingAgentName: string | null;
+    createdByName: string | null;
   };
   media: MediaItem[];
   documents: DocItem[];
@@ -121,6 +123,10 @@ export function PropertyDetailView({
             {TRANSACTION_LABELS[property.transactionType as keyof typeof TRANSACTION_LABELS]} ·{" "}
             {formatPropertyPrice(property.price, property.currency) ?? "Price on request"} ·{" "}
             {formatAddress(property) || "Address not set"}
+          </p>
+          <p className="text-[12px] text-muted-foreground">
+            Created by {property.createdByName ?? "Unknown"} · Listing agent{" "}
+            {property.listingAgentName ?? "Unassigned"}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

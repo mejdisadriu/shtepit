@@ -65,6 +65,7 @@ type ClientProfileProps = {
     source: string | null;
     assignedAgentId: string | null;
     assignedAgentName: string | null;
+    createdByName: string | null;
     lastActivityAt: Date;
     createdAt: Date;
   };
@@ -207,6 +208,7 @@ function OverviewTab({
           <CardTitle className="text-base">Summary</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-[13px]">
+          <Row label="Created by">{client.createdByName ?? "Unknown"}</Row>
           <Row label="Assigned">{client.assignedAgentName ?? "Unassigned"}</Row>
           <Row label="Language">{languageLabel(client.preferredLanguage) ?? "—"}</Row>
           <Row label="Urgency">{client.urgency}</Row>

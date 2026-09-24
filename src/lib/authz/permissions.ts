@@ -38,6 +38,8 @@ export const PERMISSIONS = [
   "deal:update_own",
   "deal:delete",
   "deal:close",
+  "performance:read_own",
+  "performance:read_team",
   "ai:use",
 ] as const;
 
@@ -72,6 +74,8 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "deal:update_own",
     "deal:delete",
     "deal:close",
+    "performance:read_own",
+    "performance:read_team",
     "ai:use",
   ],
   admin: [
@@ -101,6 +105,8 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "deal:update_own",
     "deal:delete",
     "deal:close",
+    "performance:read_own",
+    "performance:read_team",
     "ai:use",
   ],
   manager: [
@@ -123,6 +129,8 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "deal:update",
     "deal:update_own",
     "deal:close",
+    "performance:read_own",
+    "performance:read_team",
     "ai:use",
   ],
   agent: [
@@ -137,6 +145,7 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "deal:read",
     "deal:create",
     "deal:update_own",
+    "performance:read_own",
     "ai:use",
   ],
   assistant: ["organization:read", "member:read", "client:read", "property:read", "deal:read"],

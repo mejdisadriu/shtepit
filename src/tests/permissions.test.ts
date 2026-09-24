@@ -108,6 +108,7 @@ describe("permissions", () => {
       "deal:read",
       "deal:create",
       "deal:update_own",
+      "performance:read_own",
       "ai:use",
     ]);
     expect(permissionsFor("viewer")).toEqual([

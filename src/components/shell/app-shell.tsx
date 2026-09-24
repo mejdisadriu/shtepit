@@ -36,7 +36,7 @@ export function AppShell({
           <OrgSwitcher organization={organization} organizations={organizations} />
         </div>
         <div className="flex-1 overflow-y-auto">
-          <SidebarNav orgSlug={organization.slug} />
+          <SidebarNav orgSlug={organization.slug} role={role} />
         </div>
         <div className="border-t border-border px-4 py-3">
           <p className="text-[10px] tracking-[0.1em] text-muted-foreground/70 uppercase">
@@ -69,7 +69,7 @@ export function AppShell({
             </button>
           </div>
           <div className="h-[calc(100dvh-3.5rem)] overflow-y-auto">
-            <SidebarNav orgSlug={organization.slug} onNavigate={closeMobileNav} />
+            <SidebarNav orgSlug={organization.slug} role={role} onNavigate={closeMobileNav} />
           </div>
         </DialogContent>
       </Dialog>

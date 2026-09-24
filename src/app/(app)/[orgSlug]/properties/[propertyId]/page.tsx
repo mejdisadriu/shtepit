@@ -56,6 +56,8 @@ export default async function PropertyDetailPage({
           bathrooms: property.bathrooms,
           sizeSqm: property.sizeSqm,
           marketplaceVisible: property.marketplaceVisible,
+          listingAgentName: property.listingAgentName,
+          createdByName: property.createdByName,
         }}
         media={media}
         documents={documents}

@@ -96,6 +96,10 @@ export function DealDetailPanel(props: DealDetailPanelProps) {
           <p className="mt-1 text-[13px] text-muted-foreground">
             {TRANSACTION_LABELS[deal.transactionType]} · Updated {formatDateTime(deal.updatedAt)}
           </p>
+          <p className="text-[12px] text-muted-foreground">
+            Created by {deal.createdByName ?? "Unknown"} · Assigned agent{" "}
+            {deal.assignedAgentName ?? "Unassigned"}
+          </p>
         </div>
         {canDelete && deal.status !== "closed" ? (
           <Button

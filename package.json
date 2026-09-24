@@ -25,6 +25,7 @@
     "verify:ai-turn": "node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-ai-turn.test.ts --disable-console-intercept",
     "verify:ai-workflow": "node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-ai-workflow.test.ts --disable-console-intercept",
     "verify:deals-workflow": "node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-deals-workflow.test.ts --disable-console-intercept",
+    "verify:performance-workflow": "node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-performance-workflow.test.ts --disable-console-intercept",
     "doctor": "bash scripts/doctor.sh"
   },
   "packageManager": "pnpm@12.5.1",

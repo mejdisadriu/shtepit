@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm";
 
 import { propertyDocuments, propertyMedia, properties, storageObjects, users } from "@/lib/db/schema";
+import { alias } from "drizzle-orm/pg-core";
 import { withOrgContext } from "@/lib/db/tenant";
 import type { PropertyStatus, TransactionType } from "@/lib/properties/domain";
 import type { PropertyListQuery } from "@/lib/validation/properties";
@@ -163,19 +164,22 @@ export async function listProperties(
 }
 
 export async function getPropertyById(organizationId: string, propertyId: string) {
+  const creator = alias(users, "property_creator");
   return withOrgContext(organizationId, async (tx) => {
     const [row] = await tx
       .select({
         property: properties,
         listingAgentName: users.name,
+        createdByName: creator.name,
       })
       .from(properties)
       .leftJoin(users, eq(properties.listingAgentId, users.id))
+      .leftJoin(creator, eq(properties.createdById, creator.id))
       .where(eq(properties.id, propertyId))
       .limit(1);
 
     if (!row) return null;
-    return { ...row.property, listingAgentName: row.listingAgentName };
+    return { ...row.property, listingAgentName: row.listingAgentName, createdByName: row.createdByName };
   });
 }
 

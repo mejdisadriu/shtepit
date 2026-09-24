@@ -1,16 +1,20 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Users } from "lucide-react";
 
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, EmptyState } from "@/components/ui/feedback";
 import { PageHeader, Table, Td, Th, Thead, Tr } from "@/components/ui/misc";
 import { requireOrg } from "@/lib/authz/guards";
 import { can } from "@/lib/authz/permissions";
+import { canReadTeamPerformance } from "@/lib/performance/authorization";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS, ROLES } from "@/lib/authz/roles";
 import { listMembers } from "@/lib/organizations/queries";
 import { formatDate } from "@/lib/utils";
+import { performanceQueryString } from "@/lib/performance/period";
 
 export const metadata: Metadata = { title: "Members" };
 
@@ -23,6 +27,8 @@ export default async function MembersPage({
   const context = await requireOrg(orgSlug, "member:read");
   const members = await listMembers(context.organization.id);
   const mayInvite = can(context.role, "member:invite");
+  const showPerformanceLinks = canReadTeamPerformance(context.role);
+  const showOwnPerformance = can(context.role, "performance:read_own");
 
   return (
     <div className="space-y-8">
@@ -54,6 +60,7 @@ export default async function MembersPage({
                   <Th>Person</Th>
                   <Th>Role</Th>
                   <Th>Joined</Th>
+                  {showPerformanceLinks || showOwnPerformance ? <Th>Performance</Th> : null}
                 </tr>
               </Thead>
               <tbody>
@@ -85,6 +92,25 @@ export default async function MembersPage({
                     <Td className="text-[13px] text-muted-foreground">
                       {formatDate(member.joinedAt)}
                     </Td>
+                    {showPerformanceLinks || showOwnPerformance ? (
+                      <Td>
+                        {showPerformanceLinks ? (
+                          <Button asChild variant="ghost" size="sm">
+                            <Link
+                              href={`/${orgSlug}/performance/agents/${member.userId}${performanceQueryString({})}`}
+                            >
+                              View stats
+                            </Link>
+                          </Button>
+                        ) : member.userId === context.user.id ? (
+                          <Button asChild variant="ghost" size="sm">
+                            <Link href={`/${orgSlug}/performance`}>View stats</Link>
+                          </Button>
+                        ) : (
+                          "—"
+                        )}
+                      </Td>
+                    ) : null}
                   </Tr>
                 ))}
               </tbody>

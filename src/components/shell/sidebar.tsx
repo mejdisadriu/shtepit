@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { NAV_GROUPS, activeItemKey, hrefFor } from "@/lib/config/navigation";
+import { NAV_GROUPS, activeItemKey, hrefFor, isNavItemVisible } from "@/lib/config/navigation";
+import type { Role } from "@/lib/authz/roles";
 import { cn } from "@/lib/utils";
 
 type SidebarNavProps = {
   orgSlug: string;
+  role: Role;
   onNavigate?: () => void;
 };
 
-export function SidebarNav({ orgSlug, onNavigate }: SidebarNavProps) {
+export function SidebarNav({ orgSlug, role, onNavigate }: SidebarNavProps) {
   const pathname = usePathname();
   const active = activeItemKey(orgSlug, pathname);
 
@@ -25,6 +27,7 @@ export function SidebarNav({ orgSlug, onNavigate }: SidebarNavProps) {
 
           <ul className="space-y-0.5">
             {group.items.map((item) => {
+              if (!isNavItemVisible(item, role)) return null;
               const href = hrefFor(orgSlug, item);
               const isActive = active === item.key;
               const Icon = item.icon;

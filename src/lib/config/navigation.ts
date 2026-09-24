@@ -36,6 +36,9 @@ import {
   Workflow,
 } from "lucide-react";
 
+import { can } from "@/lib/authz/permissions";
+import type { Role } from "@/lib/authz/roles";
+
 export type NavStatus = "available" | "planned";
 
 export type NavItem = {
@@ -47,6 +50,8 @@ export type NavItem = {
   path?: string;
   /** Shown in the command palette and as a tooltip. */
   description: string;
+  /** When set, the item is shown only if the viewer's role has the matching performance permission. */
+  audience?: "performance_own" | "performance_team";
 };
 
 export type NavGroup = {
@@ -163,6 +168,24 @@ export const NAV_GROUPS: NavGroup[] = [
         description: "Pricing and demand signals for your area",
       },
       {
+        key: "my-performance",
+        label: "My performance",
+        icon: BarChart3,
+        status: "available",
+        path: "performance",
+        description: "Your listings, clients, and closed deals",
+        audience: "performance_own",
+      },
+      {
+        key: "team-performance",
+        label: "Team performance",
+        icon: BarChart3,
+        status: "available",
+        path: "performance/team",
+        description: "Compare agents side by side",
+        audience: "performance_team",
+      },
+      {
         key: "analytics",
         label: "Analytics",
         icon: BarChart3,
@@ -264,6 +287,12 @@ export const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.item
 export function hrefFor(orgSlug: string, item: NavItem): string | null {
   if (item.status !== "available" || item.path === undefined) return null;
   return item.path ? `/${orgSlug}/${item.path}` : `/${orgSlug}`;
+}
+
+export function isNavItemVisible(item: NavItem, role: Role): boolean {
+  if (item.audience === "performance_own") return can(role, "performance:read_own");
+  if (item.audience === "performance_team") return can(role, "performance:read_team");
+  return true;
 }
 
 /** Longest-prefix match, so /settings/members does not also light up /settings. */

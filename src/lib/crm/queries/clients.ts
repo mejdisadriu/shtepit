@@ -19,6 +19,8 @@ import {
   STAGE_LABELS,
   type Stage,
 } from "@/lib/crm/domain";
+import { alias } from "drizzle-orm/pg-core";
+
 import { clients, users } from "@/lib/db/schema";
 import { withOrgContext } from "@/lib/db/tenant";
 import type { ClientListQuery } from "@/lib/validation/crm";
@@ -225,14 +227,17 @@ export async function leadStageCounts(
 }
 
 export async function getClientById(organizationId: string, clientId: string) {
+  const creator = alias(users, "client_creator");
   return withOrgContext(organizationId, async (tx) => {
     const [row] = await tx
       .select({
         client: clients,
         assignedAgentName: users.name,
+        createdByName: creator.name,
       })
       .from(clients)
       .leftJoin(users, eq(clients.assignedAgentId, users.id))
+      .leftJoin(creator, eq(clients.createdById, creator.id))
       .where(eq(clients.id, clientId))
       .limit(1);
 
@@ -241,6 +246,7 @@ export async function getClientById(organizationId: string, clientId: string) {
     return {
       ...row.client,
       assignedAgentName: row.assignedAgentName,
+      createdByName: row.createdByName,
     };
   });
 }
