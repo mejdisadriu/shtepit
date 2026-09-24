@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
 
   poweredByHeader: false,
 
+  // Property media server actions accept up to 15 MB documents / 8 MB images
+  // (see src/lib/properties/mutations/media.ts); default Next limit is 1 MB.
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "18mb",
+    },
+  },
+
   async headers() {
     return [
       {
