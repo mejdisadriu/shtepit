@@ -33,12 +33,16 @@ import {
 } from "@/lib/deals/domain";
 import type { DealActivityRow } from "@/lib/db/schema";
 import type { DealDetail, DealDocumentView } from "@/lib/deals/queries/deals";
+import type { NotaryAppointmentView } from "@/lib/notary/queries";
 import { TRANSACTION_LABELS } from "@/lib/properties/domain";
 import { formatDate, formatDateTime } from "@/lib/utils";
+
+import { NotaryAppointmentSection } from "./notary-appointment-section";
 
 type DealDetailPanelProps = {
   orgSlug: string;
   deal: DealDetail;
+  appointment: NotaryAppointmentView | null;
   activities: DealActivityRow[];
   documents: DealDocumentView[];
   canEdit: boolean;
@@ -47,7 +51,7 @@ type DealDetailPanelProps = {
 };
 
 export function DealDetailPanel(props: DealDetailPanelProps) {
-  const { orgSlug, deal, activities, documents, canEdit, canClose, canDelete } = props;
+  const { orgSlug, deal, appointment, activities, documents, canEdit, canClose, canDelete } = props;
   const router = useRouter();
   const [confirmClose, setConfirmClose] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -276,6 +280,14 @@ export function DealDetailPanel(props: DealDetailPanelProps) {
           </CardContent>
         </Card>
       ) : null}
+
+      <NotaryAppointmentSection
+        orgSlug={orgSlug}
+        dealId={deal.id}
+        dealStatus={deal.status}
+        appointment={appointment}
+        canEdit={canEdit}
+      />
 
       <Card>
         <CardHeader>

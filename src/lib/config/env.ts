@@ -59,6 +59,8 @@ const schema = z.object({
   TWILIO_ACCOUNT_SID: z.string().min(1).optional(),
   TWILIO_AUTH_TOKEN: z.string().min(1).optional(),
   TWILIO_WHATSAPP_FROM: z.string().min(1).optional(),
+
+  NOTARY_REMINDER_HOURS_BEFORE: z.coerce.number().int().min(1).max(168).optional().default(24),
 });
 
 export type ServerEnv = z.infer<typeof schema>;

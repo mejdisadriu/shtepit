@@ -11,6 +11,7 @@ import {
   listActivitiesForDeal,
   listDocumentsForDeal,
 } from "@/lib/deals/queries/deals";
+import { getNotaryAppointmentByDealId } from "@/lib/notary/queries";
 import { requireOrg } from "@/lib/authz/guards";
 
 export default async function DealDetailPage({
@@ -24,9 +25,10 @@ export default async function DealDetailPage({
   const deal = await getDealById(context.organization.id, dealId);
   if (!deal) notFound();
 
-  const [activities, documents] = await Promise.all([
+  const [activities, documents, appointment] = await Promise.all([
     listActivitiesForDeal(context.organization.id, dealId),
     listDocumentsForDeal(context.organization.id, dealId),
+    getNotaryAppointmentByDealId(context.organization.id, dealId),
   ]);
 
   const access = { assignedAgentId: deal.assignedAgentId, status: deal.status };
@@ -36,6 +38,7 @@ export default async function DealDetailPage({
       <DealDetailPanel
         orgSlug={orgSlug}
         deal={deal}
+        appointment={appointment}
         activities={activities}
         documents={documents}
         canEdit={canUpdateDeal(context.role, context.user.id, access)}

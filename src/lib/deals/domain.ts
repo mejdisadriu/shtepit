@@ -118,6 +118,11 @@ export const DEAL_ACTIVITY_TYPES = [
   "details_updated",
   "document_added",
   "document_removed",
+  "notary_scheduled",
+  "notary_confirmed",
+  "notary_completed",
+  "notary_cancelled",
+  "notary_rescheduled",
 ] as const;
 
 export type DealActivityType = (typeof DEAL_ACTIVITY_TYPES)[number];
@@ -128,4 +133,9 @@ export const DEAL_ACTIVITY_LABELS: Record<DealActivityType, string> = {
   details_updated: "Details updated",
   document_added: "Document added",
   document_removed: "Document removed",
+  notary_scheduled: "Notary scheduled",
+  notary_confirmed: "Notary confirmed",
+  notary_completed: "Notary completed",
+  notary_cancelled: "Notary cancelled",
+  notary_rescheduled: "Notary rescheduled",
 };

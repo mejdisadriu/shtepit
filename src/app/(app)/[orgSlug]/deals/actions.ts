@@ -10,12 +10,24 @@ import {
   updateDeal,
 } from "@/lib/deals/mutations/deals";
 import { uploadDealDocument } from "@/lib/deals/mutations/documents";
+import {
+  cancelNotaryAppointment,
+  completeNotaryAppointment,
+  confirmNotaryAppointment,
+  rescheduleNotaryAppointment,
+  scheduleNotaryAppointment,
+} from "@/lib/notary/mutations";
 import { isAppError } from "@/lib/errors";
 import {
   dealFormSchema,
   dealStatusTransitionSchema,
   dealUpdateSchema,
 } from "@/lib/validation/deals";
+import {
+  notaryAppointmentFormSchema,
+  notaryRescheduleSchema,
+  toFieldErrors as notaryFieldErrors,
+} from "@/lib/validation/notary";
 
 export type DealActionState = {
   status: "idle" | "success" | "error";
@@ -131,6 +143,86 @@ export async function uploadDealDocumentAction(formData: FormData): Promise<Deal
     await uploadDealDocument(context, dealId, label, file);
     revalidateDeals(slug, dealId);
     return { status: "success", message: "Document uploaded." };
+  } catch (error) {
+    if (isAppError(error)) return { status: "error", message: error.userMessage };
+    throw error;
+  }
+}
+
+export async function scheduleNotaryAppointmentAction(formData: FormData): Promise<DealActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+  const dealId = String(formData.get("dealId") ?? "");
+  try {
+    const context = await requireOrg(slug, "deal:read");
+    const parsed = notaryAppointmentFormSchema.safeParse(formObject(formData));
+    if (!parsed.success) {
+      const err = notaryFieldErrors(parsed.error);
+      return { status: "error", message: Object.values(err)[0] ?? "Invalid fields." };
+    }
+    await scheduleNotaryAppointment(context, dealId, parsed.data);
+    revalidateDeals(slug, dealId);
+    return { status: "success", message: "Notary appointment scheduled." };
+  } catch (error) {
+    if (isAppError(error)) return { status: "error", message: error.userMessage };
+    throw error;
+  }
+}
+
+export async function rescheduleNotaryAppointmentAction(formData: FormData): Promise<DealActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+  const dealId = String(formData.get("dealId") ?? "");
+  try {
+    const context = await requireOrg(slug, "deal:read");
+    const parsed = notaryRescheduleSchema.safeParse(formObject(formData));
+    if (!parsed.success) {
+      const err = notaryFieldErrors(parsed.error);
+      return { status: "error", message: Object.values(err)[0] ?? "Invalid fields." };
+    }
+    await rescheduleNotaryAppointment(context, dealId, parsed.data);
+    revalidateDeals(slug, dealId);
+    return { status: "success", message: "Notary appointment rescheduled." };
+  } catch (error) {
+    if (isAppError(error)) return { status: "error", message: error.userMessage };
+    throw error;
+  }
+}
+
+export async function confirmNotaryAppointmentAction(formData: FormData): Promise<DealActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+  const dealId = String(formData.get("dealId") ?? "");
+  try {
+    const context = await requireOrg(slug, "deal:read");
+    await confirmNotaryAppointment(context, dealId);
+    revalidateDeals(slug, dealId);
+    return { status: "success", message: "Appointment marked confirmed." };
+  } catch (error) {
+    if (isAppError(error)) return { status: "error", message: error.userMessage };
+    throw error;
+  }
+}
+
+export async function completeNotaryAppointmentAction(formData: FormData): Promise<DealActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+  const dealId = String(formData.get("dealId") ?? "");
+  try {
+    const context = await requireOrg(slug, "deal:read");
+    await completeNotaryAppointment(context, dealId);
+    revalidateDeals(slug, dealId);
+    return { status: "success", message: "Appointment marked completed." };
+  } catch (error) {
+    if (isAppError(error)) return { status: "error", message: error.userMessage };
+    throw error;
+  }
+}
+
+export async function cancelNotaryAppointmentAction(formData: FormData): Promise<DealActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+  const dealId = String(formData.get("dealId") ?? "");
+  try {
+    const context = await requireOrg(slug, "deal:read");
+    await cancelNotaryAppointment(context, dealId);
+    revalidateDeals(slug, dealId);
+    return { status: "success", message: "Appointment cancelled." };
   } catch (error) {
     if (isAppError(error)) return { status: "error", message: error.userMessage };
     throw error;
