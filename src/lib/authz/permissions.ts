@@ -32,6 +32,12 @@ export const PERMISSIONS = [
   "property:update_own",
   "property:assign",
   "property:delete",
+  "deal:read",
+  "deal:create",
+  "deal:update",
+  "deal:update_own",
+  "deal:delete",
+  "deal:close",
   "ai:use",
 ] as const;
 
@@ -60,6 +66,12 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "property:update_own",
     "property:assign",
     "property:delete",
+    "deal:read",
+    "deal:create",
+    "deal:update",
+    "deal:update_own",
+    "deal:delete",
+    "deal:close",
     "ai:use",
   ],
   admin: [
@@ -83,6 +95,12 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "property:update_own",
     "property:assign",
     "property:delete",
+    "deal:read",
+    "deal:create",
+    "deal:update",
+    "deal:update_own",
+    "deal:delete",
+    "deal:close",
     "ai:use",
   ],
   manager: [
@@ -100,6 +118,11 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "property:update",
     "property:update_own",
     "property:assign",
+    "deal:read",
+    "deal:create",
+    "deal:update",
+    "deal:update_own",
+    "deal:close",
     "ai:use",
   ],
   agent: [
@@ -111,10 +134,13 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "property:read",
     "property:create",
     "property:update_own",
+    "deal:read",
+    "deal:create",
+    "deal:update_own",
     "ai:use",
   ],
-  assistant: ["organization:read", "member:read", "client:read", "property:read"],
-  viewer: ["organization:read", "member:read", "client:read", "property:read"],
+  assistant: ["organization:read", "member:read", "client:read", "property:read", "deal:read"],
+  viewer: ["organization:read", "member:read", "client:read", "property:read", "deal:read"],
 };
 
 const GRANT_SETS = ROLES.reduce(

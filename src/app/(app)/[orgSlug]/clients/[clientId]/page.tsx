@@ -6,6 +6,7 @@ import {
   canDeleteClient,
   canUpdateClient,
 } from "@/lib/crm/authorization";
+import { canCreateDeal } from "@/lib/deals/authorization";
 import { getClientById } from "@/lib/crm/queries/clients";
 import {
   listActivitiesForClient,
@@ -54,6 +55,7 @@ export default async function ClientDetailPage({
         canEdit={canUpdateClient(context.role, context.user.id, access)}
         canDelete={canDeleteClient(context.role)}
         canAssign={canAssignClients(context.role)}
+        canCreateDeal={canCreateDeal(context.role)}
         members={members.map((m) => ({ userId: m.userId, name: m.name }))}
         tab={tab}
         propertyMatches={propertyMatches}

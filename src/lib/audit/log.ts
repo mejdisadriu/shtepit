@@ -28,7 +28,11 @@ export type AuditAction =
   | "client.bulk_deleted"
   | "property.deleted"
   | "ai.tool_executed"
-  | "ai.tool_proposed";
+  | "ai.tool_proposed"
+  | "deal.created"
+  | "deal.updated"
+  | "deal.closed"
+  | "deal.deleted";
 
 export type AuditEvent = {
   organizationId: string;

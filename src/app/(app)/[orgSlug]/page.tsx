@@ -15,6 +15,8 @@ import { PageHeader } from "@/components/ui/misc";
 import { listAuditEvents } from "@/lib/audit/log";
 import { requireOrg } from "@/lib/authz/guards";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/authz/roles";
+import { getDealStatsForCurrentMonth } from "@/lib/deals/queries/deals";
+import { canReadDeals } from "@/lib/deals/authorization";
 import { NAV_GROUPS } from "@/lib/config/navigation";
 import {
   countMembers,
@@ -30,10 +32,13 @@ export default async function OverviewPage({
   const { orgSlug } = await params;
   const context = await requireOrg(orgSlug);
 
-  const [members, pendingInvitations, auditEvents] = await Promise.all([
+  const [members, pendingInvitations, auditEvents, dealStats] = await Promise.all([
     countMembers(context.organization.id),
     countPendingInvitations(context.organization.id),
     listAuditEvents(context.organization.id, 6),
+    canReadDeals(context.role)
+      ? getDealStatsForCurrentMonth(context.organization.id)
+      : Promise.resolve(null),
   ]);
 
   const plannedCount = NAV_GROUPS.flatMap((group) => group.items).filter(
@@ -47,10 +52,21 @@ export default async function OverviewPage({
         description={`You are signed in as ${ROLE_LABELS[context.role]}. ${ROLE_DESCRIPTIONS[context.role]}`}
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Members" value={members} />
         <Stat label="Pending invitations" value={pendingInvitations} />
-        <Stat label="Modules in development" value={plannedCount} />
+        {dealStats ? (
+          <>
+            <Stat label="Deals closed this month" value={dealStats.closedCount} />
+            <Stat
+              label="Commission this month"
+              value={0}
+              valueLabel={`${dealStats.commissionTotal} (mixed currencies, no FX)`}
+            />
+          </>
+        ) : (
+          <Stat label="Modules in development" value={plannedCount} />
+        )}
       </div>
 
       <Card>
@@ -150,7 +166,15 @@ export default async function OverviewPage({
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({
+  label,
+  value,
+  valueLabel,
+}: {
+  label: string;
+  value: number;
+  valueLabel?: string;
+}) {
   return (
     <Card>
       <CardContent className="pt-5">
@@ -158,7 +182,7 @@ function Stat({ label, value }: { label: string; value: number }) {
           {label}
         </p>
         <p className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] tabular-nums">
-          {value}
+          {valueLabel ?? value}
         </p>
       </CardContent>
     </Card>

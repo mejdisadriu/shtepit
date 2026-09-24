@@ -74,6 +74,7 @@ type ClientProfileProps = {
   canEdit: boolean;
   canDelete: boolean;
   canAssign: boolean;
+  canCreateDeal?: boolean;
   members: { userId: string; name: string }[];
   tab: string;
   propertyMatches: MatchListItem[];
@@ -110,6 +111,12 @@ export function ClientProfile(props: ClientProfileProps) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {props.canCreateDeal &&
+          (client.stage === "won" || client.stage === "offer" || client.stage === "viewing") ? (
+            <Button asChild variant="primary" size="sm">
+              <Link href={`/${orgSlug}/deals/new?clientId=${client.id}`}>Create deal</Link>
+            </Button>
+          ) : null}
           {props.canDelete ? (
             <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)}>
               Delete

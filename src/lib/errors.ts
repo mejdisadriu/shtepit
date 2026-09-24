@@ -96,6 +96,13 @@ export class NotFoundError extends AppError {
   }
 }
 
+export class ConflictError extends AppError {
+  constructor(userMessage: string) {
+    super("conflict", userMessage);
+    this.name = "ConflictError";
+  }
+}
+
 export function isAppError(error: unknown): error is AppError {
   return error instanceof AppError;
 }

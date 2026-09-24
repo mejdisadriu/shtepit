@@ -10,6 +10,7 @@ import { listActivitiesForClient } from "@/lib/crm/queries/timeline";
 import { getPropertyById } from "@/lib/properties/queries/properties";
 import { formatPropertyPrice } from "@/lib/properties/domain";
 import { countMatches } from "@/lib/matching/queries";
+import { getDealStatsForCurrentMonth } from "@/lib/deals/queries/deals";
 import { registerTool } from "@/lib/ai/tools/registry";
 import { uuidField } from "@/lib/ai/tools/schemas";
 import { STAGE_LABELS, type Stage } from "@/lib/crm/domain";
@@ -153,7 +154,7 @@ export function registerGenerateTools(): void {
     permissions: ["organization:read"],
     async execute(ctx) {
       const orgId = ctx.org.organization.id;
-      const [clientCount, propertyCount, openTasks, matchCount] = await Promise.all([
+      const [clientCount, propertyCount, openTasks, matchCount, dealStats] = await Promise.all([
         withOrgContext(orgId, async (tx) => {
           const [row] = await tx.select({ value: count() }).from(clients);
           return row?.value ?? 0;
@@ -170,6 +171,7 @@ export function registerGenerateTools(): void {
           return row?.value ?? 0;
         }),
         countMatches(orgId),
+        getDealStatsForCurrentMonth(orgId),
       ]);
       const draft = [
         `${ctx.org.organization.name} workspace snapshot`,
@@ -177,11 +179,13 @@ export function registerGenerateTools(): void {
         `Listings: ${propertyCount}`,
         `Open tasks: ${openTasks}`,
         `Stored matches: ${matchCount}`,
+        `Deals closed this month: ${dealStats.closedCount}`,
+        `Commission this month (raw sum): ${dealStats.currencyNote} ${dealStats.commissionTotal}`,
       ].join("\n");
       return {
         draft,
         kind: "business" as const,
-        groundedOn: ["clients", "properties", "tasks", "matches"],
+        groundedOn: ["clients", "properties", "tasks", "matches", "deals"],
       };
     },
   });

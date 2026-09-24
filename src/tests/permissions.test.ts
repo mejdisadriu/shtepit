@@ -105,6 +105,9 @@ describe("permissions", () => {
       "property:read",
       "property:create",
       "property:update_own",
+      "deal:read",
+      "deal:create",
+      "deal:update_own",
       "ai:use",
     ]);
     expect(permissionsFor("viewer")).toEqual([
@@ -112,6 +115,7 @@ describe("permissions", () => {
       "member:read",
       "client:read",
       "property:read",
+      "deal:read",
     ]);
     expect(canAny("agent", ["organization:update", "client:delete"])).toBe(false);
   });

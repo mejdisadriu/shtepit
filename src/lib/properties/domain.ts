@@ -101,6 +101,10 @@ export const PROPERTY_ACTIVITY_TYPES = [
   "document_added",
   "document_removed",
   "price_changed",
+  "deal_created",
+  "deal_closed",
+  "deal_cancelled",
+  "deal_status_changed",
 ] as const;
 
 export type PropertyActivityType = (typeof PROPERTY_ACTIVITY_TYPES)[number];
@@ -116,4 +120,8 @@ export const PROPERTY_ACTIVITY_LABELS: Record<PropertyActivityType, string> = {
   document_added: "Document added",
   document_removed: "Document removed",
   price_changed: "Price changed",
+  deal_created: "Deal created",
+  deal_closed: "Deal closed",
+  deal_cancelled: "Deal cancelled",
+  deal_status_changed: "Deal status changed",
 };

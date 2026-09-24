@@ -13,6 +13,7 @@
 import {
   bigint,
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -544,6 +545,87 @@ export const propertyDocuments = pgTable(
   ],
 );
 
+export const deals = pgTable(
+  "deals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    clientId: uuid("client_id").notNull(),
+    propertyId: uuid("property_id").notNull(),
+    status: text("status").notNull().default("draft"),
+    transactionType: text("transaction_type").notNull().default("sale"),
+    agreedPrice: numeric("agreed_price", { precision: 14, scale: 2 }),
+    currency: text("currency").notNull().default("EUR"),
+    commissionType: text("commission_type").notNull().default("percentage"),
+    commissionValue: numeric("commission_value", { precision: 14, scale: 4 }),
+    commissionAmount: numeric("commission_amount", { precision: 14, scale: 2 }),
+    expectedCloseDate: date("expected_close_date"),
+    actualCloseDate: date("actual_close_date"),
+    assignedAgentId: text("assigned_agent_id"),
+    coAgentId: text("co_agent_id"),
+    referralAgentId: text("referral_agent_id"),
+    notes: text("notes"),
+    cancellationReason: text("cancellation_reason"),
+    createdById: text("created_by_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("deals_org_id_unique").on(table.organizationId, table.id),
+    index("deals_org_status_idx").on(table.organizationId, table.status),
+    index("deals_org_agent_idx").on(table.organizationId, table.assignedAgentId),
+    index("deals_org_updated_idx").on(table.organizationId, table.updatedAt),
+    index("deals_org_expected_close_idx").on(table.organizationId, table.expectedCloseDate),
+    index("deals_org_actual_close_idx").on(table.organizationId, table.actualCloseDate),
+  ],
+);
+
+export const dealDocuments = pgTable(
+  "deal_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    dealId: uuid("deal_id").notNull(),
+    storageObjectId: uuid("storage_object_id").notNull(),
+    label: text("label").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("deal_documents_deal_idx").on(table.organizationId, table.dealId)],
+);
+
+export const dealActivities = pgTable(
+  "deal_activities",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    dealId: uuid("deal_id").notNull(),
+    type: text("type").notNull(),
+    summary: text("summary").notNull(),
+    detail: text("detail"),
+    metadata: jsonb("metadata").notNull().default({}),
+    actorUserId: text("actor_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("deal_activities_deal_time_idx").on(
+      table.organizationId,
+      table.dealId,
+      table.occurredAt,
+    ),
+  ],
+);
+
 export const propertyClientMatches = pgTable(
   "property_client_matches",
   {
@@ -653,6 +735,9 @@ export const schema = {
   propertyMedia,
   propertyDocuments,
   propertyActivities,
+  deals,
+  dealDocuments,
+  dealActivities,
   propertyClientMatches,
 };
 
@@ -667,4 +752,7 @@ export type StorageObjectRow = typeof storageObjects.$inferSelect;
 export type PropertyMediaRow = typeof propertyMedia.$inferSelect;
 export type PropertyDocumentRow = typeof propertyDocuments.$inferSelect;
 export type PropertyActivityRow = typeof propertyActivities.$inferSelect;
+export type DealRow = typeof deals.$inferSelect;
+export type DealDocumentRow = typeof dealDocuments.$inferSelect;
+export type DealActivityRow = typeof dealActivities.$inferSelect;
 export type PropertyClientMatchRow = typeof propertyClientMatches.$inferSelect;

@@ -4,19 +4,24 @@ import { Button } from "@/components/ui/button";
 import { queryString } from "@/lib/crm/list-params";
 import type { ClientListQuery } from "@/lib/validation/crm";
 
-export function ListPagination({
+export function ListPagination<T extends { page: number }>({
   orgSlug,
   basePath,
   query,
   totalPages,
   total,
+  buildQueryString,
 }: {
   orgSlug: string;
-  basePath: "leads" | "clients";
-  query: ClientListQuery;
+  basePath: "leads" | "clients" | "deals";
+  query: T;
   totalPages: number;
   total: number;
+  buildQueryString?: (query: T) => string;
 }) {
+  const qs =
+    buildQueryString ??
+    ((q: T) => queryString(q as unknown as ClientListQuery));
   const prev = query.page > 1 ? query.page - 1 : null;
   const next = query.page < totalPages ? query.page + 1 : null;
 
@@ -30,7 +35,7 @@ export function ListPagination({
           <Link
             href={
               prev
-                ? `/${orgSlug}/${basePath}${queryString({ ...query, page: prev })}`
+                ? `/${orgSlug}/${basePath}${qs({ ...query, page: prev } as T)}`
                 : "#"
             }
             aria-disabled={!prev}
@@ -42,7 +47,7 @@ export function ListPagination({
           <Link
             href={
               next
-                ? `/${orgSlug}/${basePath}${queryString({ ...query, page: next })}`
+                ? `/${orgSlug}/${basePath}${qs({ ...query, page: next } as T)}`
                 : "#"
             }
             aria-disabled={!next}

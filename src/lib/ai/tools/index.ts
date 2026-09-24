@@ -10,6 +10,7 @@ import {
   registerFindPropertyMatchesTool,
   registerGetClientTool,
 } from "@/lib/ai/tools/read-tools";
+import { registerGetDealTool, registerSearchDealsTool } from "@/lib/ai/tools/deal-tools";
 
 let bootstrapped = false;
 
@@ -22,6 +23,8 @@ export function ensureAiToolsRegistered(): void {
   registerGetClientTool();
   registerFindClientMatchesTool();
   registerFindPropertyMatchesTool();
+  registerGetDealTool();
+  registerSearchDealsTool();
   registerMutatingTools();
   registerGenerateTools();
   bootstrapped = true;

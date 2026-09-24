@@ -69,13 +69,16 @@ describe("schema and migrations agree", () => {
           "property_documents",
           "property_activities",
           "property_client_matches",
+          "deals",
+          "deal_documents",
+          "deal_activities",
           "organization_marketplace_settings",
           "notifications",
         ],
       ],
     );
 
-    expect(result.rows).toHaveLength(17);
+    expect(result.rows).toHaveLength(20);
     for (const row of result.rows) {
       expect(
         row.relrowsecurity,

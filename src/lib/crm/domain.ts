@@ -298,6 +298,10 @@ export const ACTIVITY_TYPES = [
   "meeting",
   "viewing",
   "marketplace_inquiry",
+  "deal_created",
+  "deal_status_changed",
+  "deal_closed",
+  "deal_cancelled",
 ] as const;
 
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
@@ -320,6 +324,10 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   meeting: "Meeting",
   viewing: "Viewing",
   marketplace_inquiry: "Marketplace inquiry",
+  deal_created: "Deal created",
+  deal_status_changed: "Deal status changed",
+  deal_closed: "Deal closed",
+  deal_cancelled: "Deal cancelled",
 };
 
 /* -------------------------------------------------------------------------
