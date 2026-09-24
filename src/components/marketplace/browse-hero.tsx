@@ -1,5 +1,6 @@
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
 import type { PublicMarketplaceStats } from "@/lib/marketplace/queries";
+import { MarketplaceScrollReveal } from "@/components/marketplace/marketplace-scroll-reveal";
 import {
   PROPERTY_TYPES,
   PROPERTY_TYPE_LABELS,
@@ -36,16 +37,18 @@ export function MarketplaceBrowseHero({
       <div className="hero-glow pointer-events-none absolute inset-0 opacity-50" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-brand">
-            NEXA Marketplace
+          <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-brand">
+            Shtepit.com
           </p>
           <h1 className="font-display mt-3 text-balance text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-[3rem]">
             Find a home you&apos;ll love
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-relaxed text-muted-foreground">
-            Search curated sale and rent listings from trusted local agencies — with alerts when
-            something new matches you.
-          </p>
+          <MarketplaceScrollReveal>
+            <p className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-relaxed text-muted-foreground">
+              Search curated sale and rent listings from trusted local agencies — with alerts when
+              something new matches you.
+            </p>
+          </MarketplaceScrollReveal>
 
           <form
             method="get"
@@ -106,7 +109,7 @@ export function MarketplaceBrowseHero({
                 </select>
                 <button
                   type="submit"
-                  className="brand-glow-button min-h-14 shrink-0 bg-brand px-6 text-[15px] font-semibold text-brand-foreground transition hover:bg-brand-hover sm:px-8"
+                  className="brand-glow-button min-h-14 shrink-0 rounded-full bg-brand px-6 text-[15px] font-semibold text-brand-foreground hover:bg-brand-hover sm:px-8"
                 >
                   Search
                 </button>

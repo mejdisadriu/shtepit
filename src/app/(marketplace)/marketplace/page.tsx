@@ -12,6 +12,7 @@ import { MarketplacePopularSearches } from "@/components/marketplace/browse-popu
 import { MarketplaceResultsToolbar } from "@/components/marketplace/results-toolbar";
 import { MarketplaceResultsViewSessionSync } from "@/components/marketplace/results-view-session-sync";
 import { MarketplaceSaveSearchSection } from "@/components/marketplace/save-search-section";
+import { MarketplaceScrollReveal } from "@/components/marketplace/marketplace-scroll-reveal";
 import { prefillSavedSearchFromListQuery } from "@/lib/marketplace/saved-search-prefill";
 import {
   getLatestPublicListings,
@@ -23,7 +24,7 @@ import { marketplaceListQuerySchema, marketplaceQueryString } from "@/lib/valida
 
 export const metadata: Metadata = {
   title: "Find a home",
-  description: "Browse active listings from participating agencies on NEXA Marketplace.",
+  description: "Browse homes for sale and rent on Shtepit.com — curated listings from local agencies.",
   robots: { index: true, follow: true },
 };
 
@@ -76,7 +77,9 @@ export default async function MarketplaceBrowsePage({
 
       {popular ? <MarketplacePopularSearches locations={popular} /> : null}
 
-      <MarketplaceLatestListings items={latest} />
+      <MarketplaceScrollReveal>
+        <MarketplaceLatestListings items={latest} />
+      </MarketplaceScrollReveal>
 
       <section id="search-results" className="scroll-mt-24 space-y-6">
         <div>
@@ -151,7 +154,9 @@ export default async function MarketplaceBrowsePage({
         )}
       </section>
 
-      <MarketplaceSaveSearchSection prefill={prefill} prefillKey={prefillKey || "default"} />
+      <MarketplaceScrollReveal delayMs={80}>
+        <MarketplaceSaveSearchSection prefill={prefill} prefillKey={prefillKey || "default"} />
+      </MarketplaceScrollReveal>
     </div>
   );
 }

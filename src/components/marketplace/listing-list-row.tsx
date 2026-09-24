@@ -12,6 +12,7 @@ import {
 
 import { ListingListRowActions } from "@/components/marketplace/listing-list-row-actions";
 import { ListingListRowPhotos } from "@/components/marketplace/listing-list-row-photos";
+import { ListingSpecBadgeList } from "@/components/marketplace/listing-spec-badge";
 import type { PublicListingSummary } from "@/lib/marketplace/queries";
 import {
   buildListRowPrimarySpecs,
@@ -26,13 +27,9 @@ const PRIMARY_ICONS: Record<string, LucideIcon> = {
   floor: Layers,
 };
 
-const SECONDARY_ICONS: Record<string, LucideIcon> = {
-  parking: Car,
-  furnished: Sofa,
-};
-
 function secondaryIcon(key: string): LucideIcon {
-  if (key in SECONDARY_ICONS) return SECONDARY_ICONS[key]!;
+  if (key === "parking") return Car;
+  if (key === "furnished") return Sofa;
   if (key.startsWith("amenity-elevator")) return ArrowUpFromDot;
   if (key.startsWith("amenity-")) return Sun;
   return Sun;
@@ -41,29 +38,6 @@ function secondaryIcon(key: string): LucideIcon {
 function listingLocation(item: PublicListingSummary): string | null {
   const line = [item.neighborhood, item.city].filter(Boolean).join(", ");
   return line || null;
-}
-
-function SpecRow({
-  items,
-  iconForKey,
-}: {
-  items: { key: string; label: string }[];
-  iconForKey: (key: string) => LucideIcon;
-}) {
-  if (items.length === 0) return null;
-  return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
-      {items.map(({ key, label }) => {
-        const Icon = iconForKey(key);
-        return (
-          <li key={key} className="inline-flex items-center gap-1.5 text-[13px] text-foreground">
-            <Icon className="size-4 shrink-0 text-brand" aria-hidden />
-            {label}
-          </li>
-        );
-      })}
-    </ul>
-  );
 }
 
 export function MarketplaceListingListRow({ item }: { item: PublicListingSummary }) {
@@ -79,7 +53,7 @@ export function MarketplaceListingListRow({ item }: { item: PublicListingSummary
 
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
         <div className="flex flex-wrap items-start justify-between gap-3 gap-y-2">
-          <p className="font-display text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-brand sm:text-[1.65rem]">
+          <p className="font-display text-[1.5rem] font-semibold leading-none text-brand sm:text-[1.65rem]">
             {price}
           </p>
           {showAgency ? (
@@ -106,9 +80,12 @@ export function MarketplaceListingListRow({ item }: { item: PublicListingSummary
           {location ? <p className="mt-0.5 text-[13px] text-muted-foreground">{location}</p> : null}
         </div>
 
-        <SpecRow items={primarySpecs} iconForKey={(key) => PRIMARY_ICONS[key] ?? BedDouble} />
+        <ListingSpecBadgeList
+          items={primarySpecs}
+          iconForKey={(key) => PRIMARY_ICONS[key] ?? BedDouble}
+        />
 
-        <SpecRow
+        <ListingSpecBadgeList
           items={secondarySpecs}
           iconForKey={(key) => {
             if (key.startsWith("amenity-")) {

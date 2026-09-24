@@ -15,6 +15,14 @@ const AMENITY_ICONS: Record<string, string> = {
   wheelchair_access: "A11y",
 };
 
+function AmenityGlyph({ amenityKey }: { amenityKey: string }) {
+  return (
+    <span className="inline-flex size-3.5 shrink-0 items-center justify-center text-[10px] font-semibold" aria-hidden>
+      {AMENITY_ICONS[amenityKey] ?? "•"}
+    </span>
+  );
+}
+
 export function ListingAmenityTags({
   amenities,
   labels,
@@ -25,16 +33,13 @@ export function ListingAmenityTags({
   if (amenities.length === 0) return null;
 
   return (
-    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <ul className="flex flex-wrap gap-2">
       {amenities.map((key) => (
-        <li
-          key={key}
-          className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-surface px-3 py-2.5 text-[13px] text-foreground"
-        >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-sm" aria-hidden>
-            {AMENITY_ICONS[key] ?? "•"}
+        <li key={key}>
+          <span className="listing-spec-badge listing-spec-badge--amenity">
+            <AmenityGlyph amenityKey={key} />
+            {labels[key] ?? key}
           </span>
-          <span>{labels[key] ?? key}</span>
         </li>
       ))}
     </ul>

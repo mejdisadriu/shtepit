@@ -155,7 +155,7 @@ export function SaveMarketplaceSearchForm({
         loading={pending}
         className={
           variant === "marketplace"
-            ? "w-full bg-accent text-accent-foreground hover:bg-accent-hover sm:w-auto"
+            ? "w-full rounded-full bg-brand text-brand-foreground hover:bg-brand-hover sm:w-auto"
             : undefined
         }
       >

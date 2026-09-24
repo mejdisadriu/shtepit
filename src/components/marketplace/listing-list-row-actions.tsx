@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 
 const pillClass =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 text-[13px] font-semibold text-foreground transition hover:border-brand/50 hover:bg-brand-subtle/40";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 text-[13px] font-semibold text-foreground hover:border-brand/40 hover:bg-brand-subtle/50";
 
 export function ListingListRowActions({ propertyId }: { propertyId: string }) {
   const [inquiryOpen, setInquiryOpen] = useState(false);
