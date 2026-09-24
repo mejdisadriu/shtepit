@@ -6,7 +6,7 @@ import { openMarketplaceSaveSearch } from "@/components/marketplace/open-save-se
 
 export function MarketplaceEmptyNotifyCta() {
   return (
-    <div className="overflow-hidden rounded-[var(--radius-xl)] border border-brand/30 bg-brand text-brand-foreground shadow-raised">
+    <div className="overflow-hidden rounded-[var(--radius-xl)] border border-brand/40 bg-brand text-brand-foreground shadow-peek">
       <div className="px-6 py-8 text-center sm:px-10 sm:py-10">
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-foreground/15">
           <Bell className="size-6" aria-hidden />
@@ -21,7 +21,7 @@ export function MarketplaceEmptyNotifyCta() {
         <button
           type="button"
           onClick={openMarketplaceSaveSearch}
-          className="mt-8 inline-flex min-h-[3.25rem] w-full max-w-md items-center justify-center rounded-[var(--radius-lg)] bg-brand-foreground px-8 text-[16px] font-bold tracking-[-0.01em] text-brand shadow-overlay transition hover:brightness-105 sm:w-auto sm:min-w-[18rem]"
+          className="brand-glow-button mt-8 inline-flex min-h-[3.25rem] w-full max-w-md items-center justify-center rounded-[var(--radius-lg)] bg-brand-foreground px-8 text-[16px] font-bold tracking-[-0.01em] text-brand transition hover:brightness-105 sm:w-auto sm:min-w-[18rem]"
         >
           Notify me when a match appears
         </button>

@@ -1,14 +1,16 @@
 /*
- * Public marketplace tokens — warm stone surfaces, umber/copper accent.
+ * Public marketplace tokens — warm stone / espresso + copper accent.
  * Scoped to `.marketplace-theme` so the CRM dashboard keeps evergreen tokens.
  */
 .marketplace-theme {
+  color-scheme: light;
+
   --background: oklch(0.985 0.008 85);
   --surface: oklch(0.995 0.006 88);
   --surface-raised: oklch(1 0.004 90);
   --foreground: oklch(0.26 0.025 55);
   --muted: oklch(0.955 0.012 85);
-  --muted-foreground: oklch(0.5 0.022 55);
+  --muted-foreground: oklch(0.48 0.022 55);
   --subtle: oklch(0.94 0.014 82);
   --border: oklch(0.9 0.012 82);
   --border-strong: oklch(0.82 0.018 70);
@@ -17,29 +19,155 @@
   --brand-hover: oklch(0.42 0.095 42);
   --brand-foreground: oklch(0.99 0.004 90);
   --brand-subtle: oklch(0.94 0.035 65);
+  --brand-glow: oklch(0.55 0.12 45 / 0.35);
   --ring: oklch(0.55 0.1 45);
+  --hero-glow-a: oklch(0.94 0.035 65 / 0.55);
+  --hero-glow-b: oklch(0.92 0.02 85 / 0.45);
+
+  --shadow-subtle: 0 1px 2px 0 oklch(0.26 0.025 55 / 0.05);
+  --shadow-raised:
+    0 2px 4px 0 oklch(0.26 0.025 55 / 0.06),
+    0 12px 28px -10px oklch(0.26 0.025 55 / 0.12);
+  --shadow-peek:
+    0 4px 8px 0 oklch(0.26 0.025 55 / 0.08),
+    0 20px 40px -16px oklch(0.48 0.09 45 / 0.18);
 
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --peek-rim: oklch(0.55 0.11 45 / 0.55);
 }
 
 .dark .marketplace-theme {
-  --background: oklch(0.2 0.015 55);
-  --surface: oklch(0.24 0.018 52);
-  --surface-raised: oklch(0.28 0.02 50);
-  --foreground: oklch(0.96 0.008 85);
-  --muted: oklch(0.3 0.018 52);
-  --muted-foreground: oklch(0.72 0.02 75);
-  --subtle: oklch(0.26 0.016 52);
-  --border: oklch(0.34 0.018 52);
-  --border-strong: oklch(0.42 0.022 50);
-  --input: oklch(0.26 0.016 52);
-  --brand: oklch(0.72 0.1 55);
-  --brand-hover: oklch(0.78 0.105 58);
-  --brand-foreground: oklch(0.18 0.02 55);
-  --brand-subtle: oklch(0.32 0.04 50);
-  --ring: oklch(0.72 0.1 55);
+  color-scheme: dark;
+
+  --background: oklch(0.17 0.018 58);
+  --surface: oklch(0.21 0.022 55);
+  --surface-raised: oklch(0.245 0.024 52);
+  --foreground: oklch(0.95 0.012 85);
+  --muted: oklch(0.26 0.02 55);
+  --muted-foreground: oklch(0.7 0.025 78);
+  --subtle: oklch(0.23 0.02 55);
+  --border: oklch(0.32 0.022 52);
+  --border-strong: oklch(0.4 0.028 50);
+  --input: oklch(0.24 0.02 55);
+  --brand: oklch(0.74 0.11 52);
+  --brand-hover: oklch(0.8 0.115 55);
+  --brand-foreground: oklch(0.16 0.022 55);
+  --brand-subtle: oklch(0.3 0.045 48);
+  --brand-glow: oklch(0.72 0.14 52 / 0.45);
+  --ring: oklch(0.74 0.11 52);
+  --hero-glow-a: oklch(0.32 0.05 48 / 0.7);
+  --hero-glow-b: oklch(0.22 0.03 55 / 0.5);
+
+  --shadow-subtle: 0 1px 2px 0 oklch(0 0 0 / 0.35);
+  --shadow-raised:
+    0 2px 4px 0 oklch(0 0 0 / 0.4),
+    0 16px 36px -12px oklch(0 0 0 / 0.55);
+  --shadow-peek:
+    0 4px 12px 0 oklch(0 0 0 / 0.45),
+    0 24px 48px -16px oklch(0.72 0.14 52 / 0.25);
+
+  --peek-rim: oklch(0.74 0.12 52 / 0.65);
 }
 
 .marketplace-theme .font-display {
   font-family: var(--font-display);
+}
+
+.marketplace-theme .shadow-subtle {
+  box-shadow: var(--shadow-subtle);
+}
+
+.marketplace-theme .shadow-raised {
+  box-shadow: var(--shadow-raised);
+}
+
+.marketplace-theme .shadow-peek {
+  box-shadow: var(--shadow-peek);
+}
+
+.marketplace-theme .hero-glow {
+  background:
+    radial-gradient(ellipse 80% 60% at 100% 0%, var(--hero-glow-a) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 0% 100%, var(--hero-glow-b) 0%, transparent 50%);
+}
+
+.marketplace-theme .brand-glow-button {
+  box-shadow:
+    0 0 0 1px var(--brand-glow),
+    0 8px 24px -6px var(--brand-glow);
+}
+
+/* Listing card peek — hover/focus with second photo */
+.marketplace-card-peek {
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+
+@media (hover: hover) {
+  .marketplace-card-peek:hover,
+  .marketplace-card-peek:focus-within {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-peek);
+    border-color: var(--border-strong);
+  }
+
+  .marketplace-card-peek:hover .marketplace-peek-rim,
+  .marketplace-card-peek:focus-within .marketplace-peek-rim {
+    opacity: 1;
+  }
+
+  .marketplace-card-peek:hover .marketplace-peek-cover,
+  .marketplace-card-peek:focus-within .marketplace-peek-cover {
+    opacity: 0;
+  }
+
+  .marketplace-card-peek:hover .marketplace-peek-second,
+  .marketplace-card-peek:focus-within .marketplace-peek-second {
+    opacity: 1;
+  }
+
+  .marketplace-card-peek:hover .marketplace-peek-zoom,
+  .marketplace-card-peek:focus-within .marketplace-peek-zoom {
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketplace-card-peek,
+  .marketplace-peek-cover,
+  .marketplace-peek-second,
+  .marketplace-peek-zoom {
+    transition: none !important;
+  }
+
+  .marketplace-card-peek:hover,
+  .marketplace-card-peek:focus-within {
+    transform: none;
+  }
+}
+
+.marketplace-peek-rim {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  box-shadow: inset 0 0 0 2px var(--peek-rim);
+  transition: opacity 280ms ease;
+}
+
+.marketplace-peek-cover,
+.marketplace-peek-second {
+  transition: opacity 380ms ease;
+}
+
+.marketplace-peek-second {
+  opacity: 0;
+}
+
+.marketplace-peek-zoom {
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
 }

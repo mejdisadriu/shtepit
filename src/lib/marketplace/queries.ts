@@ -46,6 +46,8 @@ export type PublicListingSummary = {
     showLogo: boolean;
   };
   coverImageUrl: string | null;
+  /** Second listing photo for card hover peek, when available. */
+  peekImageUrl: string | null;
 };
 
 export type PublicListingDetail = PublicListingSummary & {
@@ -198,7 +200,7 @@ export async function searchPublicListings(
 
     const items: PublicListingSummary[] = [];
     for (const row of rows) {
-      const [cover] = await tx
+      const mediaRows = await tx
         .select({ id: propertyMedia.id })
         .from(propertyMedia)
         .where(
@@ -208,7 +210,15 @@ export async function searchPublicListings(
           ),
         )
         .orderBy(desc(propertyMedia.isCover), asc(propertyMedia.sortOrder))
-        .limit(1);
+        .limit(2);
+
+      const cover = mediaRows[0];
+      const second = mediaRows[1];
+      const coverUrl = cover ? `/api/marketplace/media/${row.property.id}/${cover.id}` : null;
+      const peekUrl =
+        second && second.id !== cover?.id
+          ? `/api/marketplace/media/${row.property.id}/${second.id}`
+          : null;
 
       items.push({
         id: row.property.id,
@@ -230,7 +240,8 @@ export async function searchPublicListings(
           showName: row.settings.showAgencyName,
           showLogo: row.settings.showLogo,
         },
-        coverImageUrl: cover ? `/api/marketplace/media/${row.property.id}/${cover.id}` : null,
+        coverImageUrl: coverUrl,
+        peekImageUrl: peekUrl,
       });
     }
 
@@ -319,6 +330,10 @@ export async function getPublicListingById(
       coverImageUrl: media[0]
         ? `/api/marketplace/media/${row.property.id}/${media[0].id}`
         : null,
+      peekImageUrl:
+        media[1] && media[0] && media[1].id !== media[0].id
+          ? `/api/marketplace/media/${row.property.id}/${media[1].id}`
+          : null,
       images: media.map((m) => ({
         id: m.id,
         url: `/api/marketplace/media/${row.property.id}/${m.id}`,

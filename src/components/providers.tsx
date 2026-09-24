@@ -10,6 +10,7 @@ export function Providers({ children }: { children: ReactNode }) {
       attribute="class"
       defaultTheme="system"
       enableSystem
+      storageKey="nexa-theme"
       disableTransitionOnChange
     >
       {children}
