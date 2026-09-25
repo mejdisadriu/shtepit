@@ -123,24 +123,19 @@ describe.skipIf(!live)("live CRM match WhatsApp workflow", () => {
 
     const outboxBefore = await countDevWhatsAppOutboxLines();
 
-    await regenerateMatchesForProperty(org!.id, propertyRow!.id);
-
-    const before = {
-      status: "active",
-      marketplaceVisible: false,
-      orgMarketplaceEnabled: true,
-    };
-    const after = {
-      status: "active",
-      marketplaceVisible: true,
-      orgMarketplaceEnabled: true,
-    };
-
     await maybeNotifySavedSearchAlertsOnEligibilityChange(
       org!.id,
       propertyRow!.id,
-      before,
-      after,
+      {
+        status: "active",
+        marketplaceVisible: false,
+        orgMarketplaceEnabled: true,
+      },
+      {
+        status: "active",
+        marketplaceVisible: true,
+        orgMarketplaceEnabled: true,
+      },
       db,
     );
 

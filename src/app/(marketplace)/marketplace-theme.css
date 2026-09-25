@@ -39,7 +39,8 @@
     0 4px 12px 0 rgb(0 0 0 / 0.06),
     0 24px 48px -20px rgb(0 0 0 / 0.12);
 
-  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
   --duration-hover: 180ms;
@@ -114,6 +115,18 @@
   --ring: #0d9488;
   --hero-glow-a: rgb(13 148 136 / 0.14);
   --peek-rim: rgb(13 148 136 / 0.55);
+}
+
+/* Sell mode — rose (agency listing intent) */
+.marketplace-theme[data-marketplace-mode="sell"] {
+  --brand: #e11d48;
+  --brand-hover: #be123c;
+  --brand-foreground: #ffffff;
+  --brand-subtle: #ffe4e6;
+  --brand-glow: rgb(225 29 72 / 0.35);
+  --ring: #e11d48;
+  --hero-glow-a: rgb(225 29 72 / 0.14);
+  --peek-rim: rgb(225 29 72 / 0.55);
 }
 
 .marketplace-theme.dark {
@@ -201,6 +214,17 @@
   --ring: #2dd4bf;
   --hero-glow-a: rgb(45 212 191 / 0.16);
   --peek-rim: rgb(45 212 191 / 0.55);
+}
+
+.marketplace-theme.dark[data-marketplace-mode="sell"] {
+  --brand: #fb7185;
+  --brand-hover: #fda4af;
+  --brand-foreground: #0c0a09;
+  --brand-subtle: #4c0519;
+  --brand-glow: rgb(251 113 133 / 0.38);
+  --ring: #fb7185;
+  --hero-glow-a: rgb(251 113 133 / 0.16);
+  --peek-rim: rgb(251 113 133 / 0.55);
 }
 
 .marketplace-theme .font-display {

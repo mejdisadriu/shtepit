@@ -13,6 +13,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 import {
   accentModeToSurfaceMode,
+  clearSellIntentInSession,
+  pathnameUsesSellSurfaceMode,
+  MARKETPLACE_MODE_CHANGED_EVENT,
+  readSellIntentFromSession,
   transactionTypeToAccentMode,
   type MarketplaceAccentMode,
 } from "@/lib/marketplace/marketplace-mode";
@@ -58,6 +62,8 @@ function resolveAccentMode(
   urlTransactionType: string | null,
   listingTransactionType: string | null,
 ): MarketplaceAccentMode {
+  const browseTransaction = urlTransactionType ?? listingTransactionType;
+
   if (pathname.startsWith("/marketplace/") && pathname !== "/marketplace") {
     if (listingTransactionType) {
       return transactionTypeToAccentMode(listingTransactionType);
@@ -65,7 +71,16 @@ function resolveAccentMode(
     return "default";
   }
   if (pathname === "/marketplace") {
+    if (browseTransaction === "rent" || browseTransaction === "sale") {
+      return transactionTypeToAccentMode(browseTransaction);
+    }
+    if (readSellIntentFromSession()) {
+      return "sell";
+    }
     return transactionTypeToAccentMode(urlTransactionType);
+  }
+  if (pathnameUsesSellSurfaceMode(pathname) && readSellIntentFromSession()) {
+    return "sell";
   }
   return "default";
 }
@@ -77,13 +92,32 @@ export function MarketplaceAccentSync() {
   const overrideCtx = useContext(MarketplaceAccentOverrideContext);
   const urlTransactionType = searchParams.get("transactionType");
   const listingTransactionType = overrideCtx?.listingTransactionType ?? null;
+  const [modeTick, setModeTick] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setModeTick((n) => n + 1);
+    window.addEventListener("storage", refresh);
+    window.addEventListener("focus", refresh);
+    window.addEventListener(MARKETPLACE_MODE_CHANGED_EVENT, refresh);
+    return () => {
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener(MARKETPLACE_MODE_CHANGED_EVENT, refresh);
+    };
+  }, []);
 
   useEffect(() => {
     const root = rootRef?.current;
     if (!root) return;
     const mode = resolveAccentMode(pathname, urlTransactionType, listingTransactionType);
     root.setAttribute("data-marketplace-mode", accentModeToSurfaceMode(mode));
-  }, [rootRef, pathname, urlTransactionType, listingTransactionType]);
+  }, [rootRef, pathname, urlTransactionType, listingTransactionType, modeTick]);
+
+  useEffect(() => {
+    if (pathname.startsWith("/marketplace") && urlTransactionType) {
+      clearSellIntentInSession();
+    }
+  }, [pathname, urlTransactionType]);
 
   return null;
 }

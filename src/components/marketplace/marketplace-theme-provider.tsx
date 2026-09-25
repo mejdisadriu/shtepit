@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { marketplaceFont } from "@/app/(marketplace)/marketplace-fonts";
 import {
   MarketplaceAccentOverrideProvider,
   MarketplaceRootRefProvider,
@@ -98,7 +99,7 @@ export function MarketplaceThemeProvider({ children }: { children: ReactNode }) 
           <div
             ref={rootRef}
             data-marketplace-mode="rent"
-            className={`marketplace-theme spatial-root min-h-dvh bg-background font-sans text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
+            className={`${marketplaceFont.variable} marketplace-theme spatial-root min-h-dvh bg-background font-sans text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
           >
             <SpatialLightRoot rootRef={rootRef}>{children}</SpatialLightRoot>
           </div>
