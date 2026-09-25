@@ -4,11 +4,9 @@
  *   NODE_ENV=development pnpm verify:notary-workflow
  */
 import { and, eq, inArray, notInArray } from "drizzle-orm";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createDeal, transitionDealStatus } from "@/lib/deals/mutations/deals";
 import {
@@ -31,12 +29,18 @@ import {
   schema,
   users,
 } from "@/lib/db/schema";
+import {
+  countDevWhatsAppOutboxLines,
+  readNewDevWhatsAppOutboxEntries,
+} from "@/tests/helpers/live-dev-outbox";
+import { useLiveDevOutboxEnv } from "@/tests/helpers/live-test-env";
 
 const ORG_SLUG = process.env.VERIFY_NOTARY_ORG ?? "kosova-estate";
 const live = Boolean(process.env.DATABASE_URL);
 
 describe.skipIf(!live)("live notary workflow (Phase 10)", () => {
   it("schedules, reminds, and cancels with outbox output", async () => {
+    useLiveDevOutboxEnv();
     const sqlClient = postgres(process.env.DATABASE_URL!, { max: 1 });
     const db = drizzle(sqlClient, { schema }) as unknown as Database;
 
@@ -216,6 +220,7 @@ describe.skipIf(!live)("live notary workflow (Phase 10)", () => {
     await db.delete(notaryAppointments).where(eq(notaryAppointments.dealId, deal.id));
 
     const scheduleAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const outboxBeforeSchedule = await countDevWhatsAppOutboxLines();
 
     await scheduleNotaryAppointment(context, deal.id, {
       notaryName: "Live Verify Notary",
@@ -224,42 +229,32 @@ describe.skipIf(!live)("live notary workflow (Phase 10)", () => {
       notes: "Phase 10 live verify",
     });
 
-    const waPath = path.join(process.cwd(), ".data", "dev-whatsapp-outbox.jsonl");
-    const mailPath = path.join(process.cwd(), ".data", "dev-outbox.jsonl");
-    const waAfterSchedule = await readFile(waPath, "utf8");
-    const scheduleLines = waAfterSchedule.trim().split("\n").slice(-2);
-    console.log("--- schedule whatsapp ---", scheduleLines.join("\n"));
+    const afterSchedule = await readNewDevWhatsAppOutboxEntries(outboxBeforeSchedule);
+    console.log("--- schedule whatsapp ---", afterSchedule.map((e) => e.text).join("\n"));
 
     process.env.NOTARY_REMINDER_HOURS_BEFORE = "24";
     const reminderResult = await processNotaryAppointmentReminders({ graceMinutes: 90 });
     console.log("--- reminder run ---", reminderResult);
-    const waAfterReminder = await readFile(waPath, "utf8");
-    console.log("--- last whatsapp line ---", waAfterReminder.trim().split("\n").pop());
 
+    const outboxBeforeReschedule = await countDevWhatsAppOutboxLines();
     await rescheduleNotaryAppointment(context, deal.id, {
       notaryName: "Live Verify Notary",
       notaryAddress: "New Address 2",
       appointmentAt: new Date(Date.now() + 30 * 60 * 60 * 1000),
       notes: "Rescheduled",
     });
-    const waAfterReschedule = await readFile(waPath, "utf8");
-    console.log("--- reschedule whatsapp ---", waAfterReschedule.trim().split("\n").pop());
+    const afterReschedule = await readNewDevWhatsAppOutboxEntries(outboxBeforeReschedule);
+    console.log("--- reschedule whatsapp ---", afterReschedule.at(-1)?.text);
 
+    const outboxBeforeCancel = await countDevWhatsAppOutboxLines();
     await cancelNotaryAppointment(context, deal.id);
-    const waAfterCancel = await readFile(waPath, "utf8");
-    console.log("--- cancel whatsapp ---", waAfterCancel.trim().split("\n").pop());
+    const afterCancel = await readNewDevWhatsAppOutboxEntries(outboxBeforeCancel);
+    console.log("--- cancel whatsapp ---", afterCancel.at(-1)?.text);
 
-    let mailTail = "";
-    try {
-      mailTail = (await readFile(mailPath, "utf8")).trim().split("\n").pop() ?? "";
-      console.log("--- last email outbox ---", mailTail);
-    } catch {
-      // no email outbox
-    }
-
-    expect(waAfterSchedule).toContain("Live Verify Notary");
-    expect(waAfterCancel).toContain("cancelled");
+    expect(afterSchedule.some((e) => e.text.includes("Live Verify Notary"))).toBe(true);
+    expect(afterCancel.some((e) => e.text.includes("cancelled"))).toBe(true);
 
     await sqlClient.end();
+    vi.unstubAllEnvs();
   });
 });

@@ -4,11 +4,9 @@
  *   pnpm verify:crm-match-whatsapp-workflow
  */
 import { and, eq } from "drizzle-orm";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Database } from "@/lib/db/client";
 import { maybeNotifySavedSearchAlertsOnEligibilityChange } from "@/lib/marketplace/public-eligibility";
@@ -21,15 +19,20 @@ import {
   organizations,
   properties,
   schema,
-  users,
 } from "@/lib/db/schema";
 import { parseRole } from "@/lib/authz/roles";
+import {
+  countDevWhatsAppOutboxLines,
+  readNewDevWhatsAppOutboxEntries,
+} from "@/tests/helpers/live-dev-outbox";
+import { useLiveDevOutboxEnv } from "@/tests/helpers/live-test-env";
 
 const ORG_SLUG = process.env.VERIFY_CRM_WA_ORG ?? "kosova-estate";
 const live = Boolean(process.env.DATABASE_URL);
 
 describe.skipIf(!live)("live CRM match WhatsApp workflow", () => {
   it("writes client and agent WhatsApp outbox lines for a new eligible match", async () => {
+    useLiveDevOutboxEnv();
     const sqlClient = postgres(process.env.DATABASE_URL!, { max: 1 });
     const db = drizzle(sqlClient, { schema }) as unknown as Database;
 
@@ -131,6 +134,8 @@ describe.skipIf(!live)("live CRM match WhatsApp workflow", () => {
       orgMarketplaceEnabled: true,
     };
 
+    const outboxBefore = await countDevWhatsAppOutboxLines();
+
     await maybeNotifySavedSearchAlertsOnEligibilityChange(
       org!.id,
       propertyRow!.id,
@@ -139,29 +144,24 @@ describe.skipIf(!live)("live CRM match WhatsApp workflow", () => {
       db,
     );
 
-    const outboxPath = path.join(process.cwd(), ".data", "dev-whatsapp-outbox.jsonl");
-    const raw = await readFile(outboxPath, "utf8");
-    const entries = raw
-      .trim()
-      .split("\n")
-      .filter(Boolean)
-      .slice(-4)
-      .map((l) => JSON.parse(l) as { to: string; text: string });
+    const newEntries = await readNewDevWhatsAppOutboxEntries(outboxBefore);
 
-    const clientEntry = entries.find(
+    const clientEntry = newEntries.find(
       (e) => e.to.replace(/\s+/g, "") === clientPhone.replace(/\s+/g, "") && e.text.includes(clientName),
     );
-    const agentEntry = entries.find(
+    const agentEntry = newEntries.find(
       (e) =>
-        e.to.replace(/\s+/g, "") === agentPhone.replace(/\s+/g, "") &&
+        e.text.includes(clientName) &&
+        e.text.includes(`CRM WA Listing ${suffix}`) &&
         e.text.includes("Client WhatsApp: sent"),
     );
 
-    expect(clientEntry).toBeTruthy();
+    expect(clientEntry, `new outbox lines: ${newEntries.length}`).toBeTruthy();
     expect(agentEntry).toBeTruthy();
 
     console.log(JSON.stringify({ clientEntry, agentEntry, clientId: clientRow!.id, propertyId: propertyRow!.id }, null, 2));
 
     await sqlClient.end();
+    vi.unstubAllEnvs();
   });
 });

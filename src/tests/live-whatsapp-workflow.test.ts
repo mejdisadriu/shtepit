@@ -4,16 +4,19 @@
  *   pnpm verify:whatsapp-workflow
  */
 import { and, eq } from "drizzle-orm";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Database } from "@/lib/db/client";
 import { submitMarketplaceInquiry } from "@/lib/marketplace/inquiries";
 import { saveUserNotificationSettings } from "@/lib/notifications/user-settings";
 import { parseRole } from "@/lib/authz/roles";
+import {
+  countDevWhatsAppOutboxLines,
+  readNewDevWhatsAppOutboxEntries,
+} from "@/tests/helpers/live-dev-outbox";
+import { useLiveDevOutboxEnv } from "@/tests/helpers/live-test-env";
 import {
   memberships,
   organizationMarketplaceSettings,
@@ -28,6 +31,7 @@ const live = Boolean(process.env.DATABASE_URL);
 
 describe.skipIf(!live)("live WhatsApp workflow (Phase 9)", () => {
   it("marketplace inquiry writes dev WhatsApp outbox for opted-in listing agent", async () => {
+    useLiveDevOutboxEnv();
     const sqlClient = postgres(process.env.DATABASE_URL!, { max: 1 });
     const db = drizzle(sqlClient, { schema }) as unknown as Database;
 
@@ -66,19 +70,16 @@ describe.skipIf(!live)("live WhatsApp workflow (Phase 9)", () => {
       .limit(1);
     expect(listing).toBeTruthy();
 
-    if (!listing!.listingAgentId) {
-      await db
-        .update(properties)
-        .set({ listingAgentId: agentMember!.userId, status: "active", publishedAt: new Date() })
-        .where(eq(properties.id, listing!.id));
-    } else {
-      await db
-        .update(properties)
-        .set({ status: "active", publishedAt: new Date() })
-        .where(eq(properties.id, listing!.id));
-    }
+    const listingAgentId = agentMember!.userId;
 
-    const listingAgentId = listing!.listingAgentId ?? agentMember!.userId;
+    await db
+      .update(properties)
+      .set({
+        listingAgentId,
+        status: "active",
+        publishedAt: new Date(),
+      })
+      .where(eq(properties.id, listing!.id));
 
     await db
       .insert(organizationMarketplaceSettings)
@@ -103,6 +104,8 @@ describe.skipIf(!live)("live WhatsApp workflow (Phase 9)", () => {
     const uniqueSuffix = Date.now();
     const buyerName = `WA Verify ${uniqueSuffix}`;
 
+    const outboxBefore = await countDevWhatsAppOutboxLines();
+
     const result = await submitMarketplaceInquiry(
       {
         propertyId: listing!.id,
@@ -121,21 +124,18 @@ describe.skipIf(!live)("live WhatsApp workflow (Phase 9)", () => {
     }
     expect(result.ok, result.ok ? "" : JSON.stringify(result)).toBe(true);
 
-    const outboxPath = path.join(process.cwd(), ".data", "dev-whatsapp-outbox.jsonl");
-    const raw = await readFile(outboxPath, "utf8");
-    const lines = raw.trim().split("\n").filter(Boolean);
-    const entry = JSON.parse(lines[lines.length - 1]!) as {
-      to: string;
-      text: string;
-      recordedAt: string;
-    };
-
-    expect(entry.to.replace(/\s+/g, "")).toBe(testPhone.replace(/\s+/g, ""));
-    expect(entry.text).toContain(buyerName);
-    expect(entry.text).toContain(listing!.title);
+    const newEntries = await readNewDevWhatsAppOutboxEntries(outboxBefore);
+    const entry = newEntries.find(
+      (e) =>
+        e.to.replace(/\s+/g, "") === testPhone.replace(/\s+/g, "") &&
+        e.text.includes(buyerName),
+    );
+    expect(entry, `new outbox lines: ${newEntries.length}`).toBeTruthy();
+    expect(entry!.text).toContain(listing!.title);
 
     console.log(JSON.stringify({ outboxEntry: entry }, null, 2));
 
     await sqlClient.end();
+    vi.unstubAllEnvs();
   });
 });

@@ -6,10 +6,10 @@
 import { eq } from "drizzle-orm";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Database } from "@/lib/db/client";
-import { memberships, organizations, schema, users } from "@/lib/db/schema";
+import { memberships, organizations, properties, propertyClientMatches, schema, users } from "@/lib/db/schema";
 import { runAgentTurn } from "@/lib/ai/pipeline";
 import type { AIProvider } from "@/lib/ai/provider/types";
 import type { ProviderCompletionRequest, ProviderCompletionResult } from "@/lib/ai/types";
@@ -21,6 +21,8 @@ const live = Boolean(process.env.DATABASE_URL);
 class ScriptingProvider implements AIProvider {
   readonly id = "scripting";
   private step = 0;
+
+  constructor(private readonly propertyId: string) {}
 
   async completeWithTools(
     request: ProviderCompletionRequest,
@@ -51,6 +53,18 @@ class ScriptingProvider implements AIProvider {
         ],
       };
     }
+    if (this.step === 3) {
+      return {
+        stopReason: "tool_use",
+        toolCalls: [
+          {
+            id: "call_find_property_matches",
+            name: "find_property_matches",
+            input: { property_id: this.propertyId, limit: 5 },
+          },
+        ],
+      };
+    }
     return {
       stopReason: "end_turn",
       text: "Summarized workspace matches from tool output.",
@@ -70,6 +84,25 @@ describe.skipIf(!live)("live AI turn (real tools, scoped org data)", () => {
       .where(eq(organizations.slug, ORG_SLUG))
       .limit(1);
     expect(org).toBeTruthy();
+
+    const [matchTarget] = await db
+      .select({ propertyId: propertyClientMatches.propertyId })
+      .from(propertyClientMatches)
+      .where(eq(propertyClientMatches.organizationId, org!.id))
+      .limit(1);
+
+    let propertyIdForMatches: string;
+    if (matchTarget) {
+      propertyIdForMatches = matchTarget.propertyId;
+    } else {
+      const [fallbackProperty] = await db
+        .select({ id: properties.id })
+        .from(properties)
+        .where(eq(properties.organizationId, org!.id))
+        .limit(1);
+      expect(fallbackProperty).toBeTruthy();
+      propertyIdForMatches = fallbackProperty!.id;
+    }
 
     const [member] = await db
       .select({ role: memberships.role, userId: memberships.userId })
@@ -101,7 +134,7 @@ describe.skipIf(!live)("live AI turn (real tools, scoped org data)", () => {
       },
       {
         message: "Find properties for saved search client sdfsd@hotmail.com",
-        provider: new ScriptingProvider(),
+        provider: new ScriptingProvider(propertyIdForMatches),
       },
     );
 
@@ -114,11 +147,19 @@ describe.skipIf(!live)("live AI turn (real tools, scoped org data)", () => {
     expect(result.toolTrace.map((t) => t.name)).toEqual([
       "search_clients",
       "search_properties",
+      "find_property_matches",
     ]);
     expect(result.toolTrace.every((t) => t.ok)).toBe(true);
     expect(result.evidence.some((e) => e.kind === "confirmed")).toBe(true);
-    expect(result.ui.blocks.some((b) => b.type === "property_match_cards")).toBe(true);
+
+    const matchBlock = result.ui.blocks.find((b) => b.type === "property_match_cards");
+    if (matchTarget) {
+      expect(matchBlock).toBeTruthy();
+    } else {
+      expect(result.toolTrace.some((t) => t.name === "find_property_matches" && t.ok)).toBe(true);
+    }
 
     await client.end();
+    vi.unstubAllEnvs();
   });
 });

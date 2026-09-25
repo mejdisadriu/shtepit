@@ -23,7 +23,7 @@ function outboxPath(): string {
 }
 
 export function isDevWhatsAppOutboxEnabled(): boolean {
-  return env().NODE_ENV === "development";
+  return env().NODE_ENV !== "production";
 }
 
 export async function recordDevWhatsAppOutbox(
