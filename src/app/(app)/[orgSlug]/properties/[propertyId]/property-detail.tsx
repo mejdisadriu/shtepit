@@ -27,7 +27,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MatchList } from "@/components/matching/match-card";
+import { ViewingsSection } from "@/components/viewings/viewings-section";
 import type { MatchListItem } from "@/lib/matching/match-list-item";
+import type { ViewingListItem } from "@/lib/viewings/queries";
 import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Label } from "@/components/ui/field";
 import {
@@ -76,6 +78,15 @@ export function PropertyDetailView({
   canDelete,
   clientMatches,
   orgMarketplaceEnabled,
+  viewings,
+  viewingMembers,
+  canScheduleViewing,
+  canAssignViewingAgent,
+  canDeleteViewing,
+  canUpdateAnyViewing,
+  canUpdateOwnViewing,
+  currentUserId,
+  clientsForViewing,
 }: {
   orgSlug: string;
   property: {
@@ -105,6 +116,15 @@ export function PropertyDetailView({
   canDelete: boolean;
   clientMatches: MatchListItem[];
   orgMarketplaceEnabled: boolean;
+  viewings: ViewingListItem[];
+  viewingMembers: { userId: string; name: string }[];
+  canScheduleViewing: boolean;
+  canAssignViewingAgent: boolean;
+  canDeleteViewing: boolean;
+  canUpdateAnyViewing: boolean;
+  canUpdateOwnViewing: boolean;
+  currentUserId: string;
+  clientsForViewing: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -353,6 +373,23 @@ export function PropertyDetailView({
           emptyDescription="Adjust the listing or client requirements to generate pairings."
         />
       </section>
+
+      <ViewingsSection
+        orgSlug={orgSlug}
+        viewings={viewings}
+        canCreate={canScheduleViewing}
+        canEdit={(v) =>
+          canUpdateAnyViewing || (canUpdateOwnViewing && v.assignedAgentId === currentUserId)
+        }
+        canDelete={canDeleteViewing}
+        scheduleDefaults={{
+          propertyId: property.id,
+          assignedAgentId: currentUserId,
+        }}
+        members={viewingMembers}
+        canAssignOtherAgents={canAssignViewingAgent}
+        scheduleClients={clientsForViewing}
+      />
 
       <EmptyState
         icon={Handshake}

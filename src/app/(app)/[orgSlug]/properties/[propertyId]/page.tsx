@@ -13,10 +13,21 @@ import {
   listPropertyMedia,
 } from "@/lib/properties/queries/properties";
 import { listMatchesForProperty } from "@/lib/matching/queries";
+import { listClients } from "@/lib/crm/queries/clients";
+import { clientListQuerySchema } from "@/lib/validation/crm";
 import { requireOrg } from "@/lib/authz/guards";
 import { integrationStatus } from "@/lib/config/integrations";
 import { getMarketplaceSettings } from "@/lib/marketplace/settings";
 import { isStorageReady } from "@/lib/storage";
+import {
+  canCreateViewing,
+  canDeleteViewing,
+  canFilterViewingsByAnyAgent,
+  canUpdateAnyViewing,
+  canUpdateViewing,
+} from "@/lib/viewings/authorization";
+import { listViewingsForProperty } from "@/lib/viewings/queries";
+import { listMembers } from "@/lib/organizations/queries";
 
 export default async function PropertyDetailPage({
   params,
@@ -29,12 +40,19 @@ export default async function PropertyDetailPage({
   const property = await getPropertyById(context.organization.id, propertyId);
   if (!property) notFound();
 
-  const [media, documents, activities, clientMatches, marketplaceSettings] = await Promise.all([
+  const [media, documents, activities, clientMatches, marketplaceSettings, viewings, members, clientsResult] =
+    await Promise.all([
     listPropertyMedia(context.organization.id, propertyId),
     listPropertyDocuments(context.organization.id, propertyId),
     listPropertyActivities(context.organization.id, propertyId),
     listMatchesForProperty(context.organization.id, propertyId),
     getMarketplaceSettings(context.organization.id),
+    listViewingsForProperty(context.organization.id, context.role, context.user.id, propertyId),
+    listMembers(context.organization.id),
+    listClients(
+      context.organization.id,
+      clientListQuerySchema.parse({ sort: "name", dir: "asc", pageSize: 100 }),
+    ),
   ]);
 
   return (
@@ -74,6 +92,17 @@ export default async function PropertyDetailPage({
         canDelete={canDeleteProperty(context.role)}
         clientMatches={clientMatches}
         orgMarketplaceEnabled={marketplaceSettings.enabled}
+        viewings={viewings}
+        viewingMembers={members.map((m) => ({ userId: m.userId, name: m.name }))}
+        canScheduleViewing={canCreateViewing(context.role)}
+        canAssignViewingAgent={canFilterViewingsByAnyAgent(context.role)}
+        canDeleteViewing={canDeleteViewing(context.role)}
+        canUpdateAnyViewing={canUpdateAnyViewing(context.role)}
+        canUpdateOwnViewing={canUpdateViewing(context.role, context.user.id, {
+          assignedAgentId: context.user.id,
+        })}
+        currentUserId={context.user.id}
+        clientsForViewing={clientsResult.items.map((c) => ({ id: c.id, name: c.name }))}
       />
     </div>
   );

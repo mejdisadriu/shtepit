@@ -108,6 +108,9 @@ describe("permissions", () => {
       "deal:read",
       "deal:create",
       "deal:update_own",
+      "viewing:read",
+      "viewing:create",
+      "viewing:update_own",
       "performance:read_own",
       "ai:use",
     ]);
@@ -117,6 +120,7 @@ describe("permissions", () => {
       "client:read",
       "property:read",
       "deal:read",
+      "viewing:read",
     ]);
     expect(canAny("agent", ["organization:update", "client:delete"])).toBe(false);
   });

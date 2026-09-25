@@ -39,7 +39,9 @@ import {
 } from "@/lib/crm/domain";
 import type { ActivityRow, NoteRow, TaskRow } from "@/lib/db/schema";
 import { MatchList } from "@/components/matching/match-card";
+import { ViewingsSection } from "@/components/viewings/viewings-section";
 import type { MatchListItem } from "@/lib/matching/match-list-item";
+import type { ViewingListItem } from "@/lib/viewings/queries";
 import { TRANSACTION_LABELS } from "@/lib/properties/domain";
 import { cn, formatDate, formatDateTime } from "@/lib/utils";
 
@@ -81,6 +83,14 @@ type ClientProfileProps = {
   members: { userId: string; name: string }[];
   tab: string;
   propertyMatches: MatchListItem[];
+  viewings: ViewingListItem[];
+  canScheduleViewing: boolean;
+  canAssignViewingAgent: boolean;
+  canDeleteViewing: boolean;
+  canUpdateAnyViewing: boolean;
+  canUpdateOwnViewing: boolean;
+  currentUserId: string;
+  defaultPropertyIdForViewing?: string | null;
 };
 
 const TABS = [
@@ -90,6 +100,7 @@ const TABS = [
   { id: "tasks", label: "Tasks" },
   { id: "notes", label: "Notes" },
   { id: "properties", label: "Properties" },
+  { id: "viewings", label: "Viewings" },
 ] as const;
 
 export function ClientProfile(props: ClientProfileProps) {
@@ -152,6 +163,29 @@ export function ClientProfile(props: ClientProfileProps) {
       {tab === "notes" ? <NotesTab {...props} /> : null}
       {tab === "properties" ? (
         <PropertiesTab orgSlug={orgSlug} matches={props.propertyMatches} />
+      ) : null}
+      {tab === "viewings" ? (
+        <ViewingsSection
+          orgSlug={orgSlug}
+          viewings={props.viewings}
+          canCreate={props.canScheduleViewing}
+          canEdit={(v) =>
+            props.canUpdateAnyViewing ||
+            (props.canUpdateOwnViewing && v.assignedAgentId === props.currentUserId)
+          }
+          canDelete={props.canDeleteViewing}
+          scheduleDefaults={{
+            clientId: client.id,
+            propertyId: props.defaultPropertyIdForViewing ?? undefined,
+            assignedAgentId: client.assignedAgentId ?? props.currentUserId,
+          }}
+          members={props.members}
+          canAssignOtherAgents={props.canAssignViewingAgent}
+          scheduleProperties={props.propertyMatches.map((m) => ({
+            id: m.property.id,
+            title: m.property.title,
+          }))}
+        />
       ) : null}
 
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>

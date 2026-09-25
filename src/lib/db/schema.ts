@@ -646,6 +646,39 @@ export const dealActivities = pgTable(
   ],
 );
 
+export const viewings = pgTable(
+  "viewings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    clientId: uuid("client_id").notNull(),
+    propertyId: uuid("property_id").notNull(),
+    assignedAgentId: text("assigned_agent_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    durationMinutes: integer("duration_minutes").notNull().default(30),
+    status: text("status").notNull().default("scheduled"),
+    notes: text("notes"),
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+    createdById: text("created_by_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("viewings_org_starts_at_idx").on(table.organizationId, table.startsAt),
+    index("viewings_org_agent_starts_idx").on(
+      table.organizationId,
+      table.assignedAgentId,
+      table.startsAt,
+    ),
+  ],
+);
+
 export const notaryAppointments = pgTable(
   "notary_appointments",
   {
@@ -812,6 +845,7 @@ export const schema = {
   dealDocuments,
   dealActivities,
   notaryAppointments,
+  viewings,
   crmClientMatchAlerts,
   propertyClientMatches,
 };
@@ -831,4 +865,5 @@ export type DealRow = typeof deals.$inferSelect;
 export type DealDocumentRow = typeof dealDocuments.$inferSelect;
 export type DealActivityRow = typeof dealActivities.$inferSelect;
 export type NotaryAppointmentRow = typeof notaryAppointments.$inferSelect;
+export type ViewingRow = typeof viewings.$inferSelect;
 export type PropertyClientMatchRow = typeof propertyClientMatches.$inferSelect;

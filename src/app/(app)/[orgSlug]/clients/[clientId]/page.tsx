@@ -16,27 +16,36 @@ import {
 import { listMatchesForClient } from "@/lib/matching/queries";
 import { requireOrg } from "@/lib/authz/guards";
 import { listMembers } from "@/lib/organizations/queries";
+import {
+  canCreateViewing,
+  canDeleteViewing,
+  canFilterViewingsByAnyAgent,
+  canUpdateAnyViewing,
+  canUpdateViewing,
+} from "@/lib/viewings/authorization";
+import { listViewingsForClient } from "@/lib/viewings/queries";
 
 export default async function ClientDetailPage({
   params,
   searchParams,
 }: {
   params: Promise<{ orgSlug: string; clientId: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; propertyId?: string }>;
 }) {
   const { orgSlug, clientId } = await params;
-  const { tab = "overview" } = await searchParams;
+  const { tab = "overview", propertyId: defaultPropertyIdForViewing } = await searchParams;
   const context = await requireOrg(orgSlug, "client:read");
 
   const client = await getClientById(context.organization.id, clientId);
   if (!client) notFound();
 
-  const [activities, notes, tasks, members, propertyMatches] = await Promise.all([
+  const [activities, notes, tasks, members, propertyMatches, viewings] = await Promise.all([
     listActivitiesForClient(context.organization.id, clientId),
     listNotesForClient(context.organization.id, clientId),
     listTasksForClient(context.organization.id, clientId),
     listMembers(context.organization.id),
     listMatchesForClient(context.organization.id, clientId),
+    listViewingsForClient(context.organization.id, context.role, context.user.id, clientId),
   ]);
 
   const access = { assignedAgentId: client.assignedAgentId };
@@ -60,6 +69,16 @@ export default async function ClientDetailPage({
         members={members.map((m) => ({ userId: m.userId, name: m.name }))}
         tab={tab}
         propertyMatches={propertyMatches}
+        viewings={viewings}
+        canScheduleViewing={canCreateViewing(context.role)}
+        canAssignViewingAgent={canFilterViewingsByAnyAgent(context.role)}
+        canDeleteViewing={canDeleteViewing(context.role)}
+        canUpdateAnyViewing={canUpdateAnyViewing(context.role)}
+        canUpdateOwnViewing={canUpdateViewing(context.role, context.user.id, {
+          assignedAgentId: context.user.id,
+        })}
+        currentUserId={context.user.id}
+        defaultPropertyIdForViewing={defaultPropertyIdForViewing ?? null}
       />
     </div>
   );

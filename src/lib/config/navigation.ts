@@ -144,7 +144,8 @@ export const NAV_GROUPS: NavGroup[] = [
         key: "calendar",
         label: "Calendar & viewings",
         icon: CalendarDays,
-        status: "planned",
+        status: "available",
+        path: "calendar",
         description: "Appointments, viewings, and follow-ups",
       },
       {
