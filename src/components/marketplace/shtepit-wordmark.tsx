@@ -1,4 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
+
+const LOGO_ALT = "Shtepit.com — më shumë se vetëm prona";
 
 export function ShtepitWordmark({
   compact = false,
@@ -8,37 +11,22 @@ export function ShtepitWordmark({
   asLink?: boolean;
 }) {
   const inner = (
-    <span className="inline-flex min-w-0 items-center gap-2">
-      <span
-        className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground"
-        aria-hidden
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-current">
-          <path
-            d="M4 11 12 4l8 7v9H4v-9Z"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinejoin="round"
-          />
-          <path d="M9 20v-5h6v5" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
-        </svg>
-      </span>
-      <span className={`flex min-w-0 flex-col ${compact ? "gap-0" : "gap-0.5"}`}>
-        <span className="truncate text-[17px] font-semibold leading-none tracking-[-0.03em]">
-          <span className="text-brand">Shtepit</span>
-          <span className="text-foreground">.com</span>
-        </span>
-        {!compact ? (
-          <span className="hidden text-[11px] text-muted-foreground sm:block">Homes across Kosovo</span>
-        ) : null}
-      </span>
+    <span className="inline-flex min-w-0 items-center">
+      <Image
+        src="/shtepit-logo.png"
+        alt={LOGO_ALT}
+        width={512}
+        height={337}
+        className={compact ? "h-7 w-auto max-w-[9.5rem]" : "h-8 w-auto max-w-[10.5rem] sm:h-9 sm:max-w-[11.5rem]"}
+        sizes="(max-width: 640px) 168px, 184px"
+      />
     </span>
   );
 
   if (!asLink) return inner;
 
   return (
-    <Link href="/marketplace" className="group min-w-0">
+    <Link href="/marketplace" className="group min-w-0 shrink-0">
       {inner}
     </Link>
   );

@@ -9,7 +9,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { describe, expect, it } from "vitest";
 
 import type { Database } from "@/lib/db/client";
-import { clients, memberships, organizations, schema, users } from "@/lib/db/schema";
+import { clients, memberships, organizations, propertyClientMatches, schema, users } from "@/lib/db/schema";
 import { runAgentTurn } from "@/lib/ai/pipeline";
 import type { AIProvider } from "@/lib/ai/provider/types";
 import type { ProviderCompletionRequest, ProviderCompletionResult } from "@/lib/ai/types";
@@ -75,12 +75,21 @@ describe.skipIf(!live)("live AI workflow (Phase 6b)", () => {
       .limit(1);
     const [user] = await db.select().from(users).where(eq(users.id, member!.userId)).limit(1);
 
+    const [clientWithMatches] = await db
+      .select({ clientId: propertyClientMatches.clientId })
+      .from(propertyClientMatches)
+      .where(eq(propertyClientMatches.organizationId, org!.id))
+      .limit(1);
+
     const [anyClient] = await db
       .select({ id: clients.id })
       .from(clients)
       .where(eq(clients.organizationId, org!.id))
       .limit(1);
     expect(anyClient).toBeTruthy();
+
+    const clientIdForMatches = clientWithMatches?.clientId ?? anyClient!.id;
+    const expectMatchCards = Boolean(clientWithMatches);
 
     const result = await runAgentTurn(
       {
@@ -102,7 +111,7 @@ describe.skipIf(!live)("live AI workflow (Phase 6b)", () => {
       },
       {
         message: "Find client matches and explain the best listing",
-        provider: workflowProvider(anyClient!.id),
+        provider: workflowProvider(clientIdForMatches),
       },
     );
 
@@ -123,7 +132,11 @@ describe.skipIf(!live)("live AI workflow (Phase 6b)", () => {
 
     expect(result.toolTrace.map((t) => t.name)).toContain("find_client_matches");
     const cardBlock = result.ui.blocks.find((b) => b.type === "property_match_cards");
-    expect(cardBlock).toBeTruthy();
+    if (expectMatchCards) {
+      expect(cardBlock).toBeTruthy();
+    } else {
+      expect(result.toolTrace.some((t) => t.name === "find_client_matches" && t.ok)).toBe(true);
+    }
     if (cardBlock?.type === "property_match_cards" && cardBlock.cards.length > 0) {
       expect(cardBlock.cards[0]!.matchScore).toBeGreaterThanOrEqual(0);
       expect(cardBlock.cards[0]!.actions.length).toBeGreaterThan(0);

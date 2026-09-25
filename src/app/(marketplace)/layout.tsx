@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 
 import { MarketplaceAccentSync } from "@/components/marketplace/marketplace-accent";
+import { MarketplaceIntroSplash } from "@/components/marketplace/marketplace-intro-splash";
 import { MarketplaceCopyright } from "@/components/marketplace/marketplace-footer";
 import { MarketplaceThemeProvider } from "@/components/marketplace/marketplace-theme-provider";
 import { MarketplaceSiteHeader } from "@/components/marketplace/spatial/marketplace-site-header";
@@ -27,6 +28,9 @@ export default function MarketplaceLayout({ children }: { children: ReactNode })
         <MarketplaceAccentSync />
       </Suspense>
       <div className="spatial-page-bg" aria-hidden />
+      <Suspense fallback={null}>
+        <MarketplaceIntroSplash />
+      </Suspense>
       <Suspense fallback={<HeaderFallback />}>
         <MarketplaceSiteHeader />
       </Suspense>
