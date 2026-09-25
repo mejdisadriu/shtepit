@@ -45,6 +45,7 @@ export const PERMISSIONS = [
   "viewing:delete",
   "performance:read_own",
   "performance:read_team",
+  "market_intelligence:read",
   "ai:use",
 ] as const;
 
@@ -86,6 +87,7 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "viewing:delete",
     "performance:read_own",
     "performance:read_team",
+    "market_intelligence:read",
     "ai:use",
   ],
   admin: [
@@ -122,6 +124,7 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "viewing:delete",
     "performance:read_own",
     "performance:read_team",
+    "market_intelligence:read",
     "ai:use",
   ],
   manager: [
@@ -150,6 +153,7 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "viewing:update_own",
     "performance:read_own",
     "performance:read_team",
+    "market_intelligence:read",
     "ai:use",
   ],
   agent: [
@@ -168,6 +172,7 @@ const ROLE_GRANTS: Record<Role, readonly Permission[]> = {
     "viewing:create",
     "viewing:update_own",
     "performance:read_own",
+    "market_intelligence:read",
     "ai:use",
   ],
   assistant: [

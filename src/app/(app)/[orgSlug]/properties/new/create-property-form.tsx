@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { createPropertyAction } from "@/app/(app)/[orgSlug]/properties/actions";
 import { initialPropertyActionState } from "@/app/(app)/[orgSlug]/properties/action-state";
+import { PriceInsightFormWatcher } from "@/components/market-intelligence/price-insight-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Label } from "@/components/ui/field";
@@ -39,12 +40,13 @@ export function CreatePropertyForm({ orgSlug }: { orgSlug: string }) {
   }, [orgSlug, router, state]);
 
   return (
-    <Card className="max-w-3xl border-border/80">
+    <div className="grid gap-6 lg:grid-cols-3">
+      <Card className="max-w-3xl border-border/80 lg:col-span-2">
       <CardHeader>
         <CardTitle>New listing</CardTitle>
       </CardHeader>
       <CardContent>
-        <form action={action} className="space-y-6">
+        <form id="create-property-form" action={action} className="space-y-6">
           <input type="hidden" name="orgSlug" value={orgSlug} />
 
           <Field label="Title" error={state.fieldErrors?.title} required>
@@ -183,5 +185,9 @@ export function CreatePropertyForm({ orgSlug }: { orgSlug: string }) {
         </form>
       </CardContent>
     </Card>
+      <div className="lg:col-span-1">
+        <PriceInsightFormWatcher orgSlug={orgSlug} formId="create-property-form" />
+      </div>
+    </div>
   );
 }

@@ -50,8 +50,8 @@ export type NavItem = {
   path?: string;
   /** Shown in the command palette and as a tooltip. */
   description: string;
-  /** When set, the item is shown only if the viewer's role has the matching performance permission. */
-  audience?: "performance_own" | "performance_team";
+  /** When set, the item is shown only if the viewer's role has the matching permission. */
+  audience?: "performance_own" | "performance_team" | "market_intelligence";
 };
 
 export type NavGroup = {
@@ -165,8 +165,10 @@ export const NAV_GROUPS: NavGroup[] = [
         key: "market",
         label: "Market intelligence",
         icon: TrendingUp,
-        status: "planned",
+        status: "available",
+        path: "market-intelligence",
         description: "Pricing and demand signals for your area",
+        audience: "market_intelligence",
       },
       {
         key: "my-performance",
@@ -294,6 +296,7 @@ export function hrefFor(orgSlug: string, item: NavItem): string | null {
 export function isNavItemVisible(item: NavItem, role: Role): boolean {
   if (item.audience === "performance_own") return can(role, "performance:read_own");
   if (item.audience === "performance_team") return can(role, "performance:read_team");
+  if (item.audience === "market_intelligence") return can(role, "market_intelligence:read");
   return true;
 }
 

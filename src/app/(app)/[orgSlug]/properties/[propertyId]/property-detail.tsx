@@ -28,6 +28,8 @@ import {
 } from "@/components/ui/dialog";
 import { MatchList } from "@/components/matching/match-card";
 import { ViewingsSection } from "@/components/viewings/viewings-section";
+import { PriceInsightPanelStatic } from "@/components/market-intelligence/price-insight-panel";
+import type { PriceInsightResult } from "@/lib/market-intelligence/domain";
 import type { MatchListItem } from "@/lib/matching/match-list-item";
 import type { ViewingListItem } from "@/lib/viewings/queries";
 import { Alert, EmptyState } from "@/components/ui/feedback";
@@ -87,6 +89,7 @@ export function PropertyDetailView({
   canUpdateOwnViewing,
   currentUserId,
   clientsForViewing,
+  priceInsight,
 }: {
   orgSlug: string;
   property: {
@@ -99,6 +102,7 @@ export function PropertyDetailView({
     addressLine1: string | null;
     city: string | null;
     neighborhood: string | null;
+    propertyType: string | null;
     description: string | null;
     bedrooms: number | null;
     bathrooms: string | null;
@@ -125,6 +129,7 @@ export function PropertyDetailView({
   canUpdateOwnViewing: boolean;
   currentUserId: string;
   clientsForViewing: { id: string; name: string }[];
+  priceInsight: PriceInsightResult | null;
 }) {
   const router = useRouter();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -232,6 +237,10 @@ export function PropertyDetailView({
           </Link>
           . Saved-search alerts require that setting too.
         </Alert>
+      ) : null}
+
+      {priceInsight ? (
+        <PriceInsightPanelStatic insight={priceInsight} />
       ) : null}
 
       <section className="space-y-3">

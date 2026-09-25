@@ -112,6 +112,7 @@ describe("permissions", () => {
       "viewing:create",
       "viewing:update_own",
       "performance:read_own",
+      "market_intelligence:read",
       "ai:use",
     ]);
     expect(permissionsFor("viewer")).toEqual([

@@ -28,6 +28,7 @@ import {
 } from "@/lib/viewings/authorization";
 import { listViewingsForProperty } from "@/lib/viewings/queries";
 import { listMembers } from "@/lib/organizations/queries";
+import { getPriceInsight } from "@/lib/market-intelligence/comparables";
 
 export default async function PropertyDetailPage({
   params,
@@ -55,6 +56,19 @@ export default async function PropertyDetailPage({
     ),
   ]);
 
+  const priceInsight =
+    property.city && property.propertyType && property.transactionType
+      ? await getPriceInsight({
+          city: property.city,
+          propertyType: property.propertyType,
+          transactionType: property.transactionType,
+          currency: property.currency,
+          neighborhood: property.neighborhood,
+          price: property.price,
+          excludePropertyId: property.id,
+        })
+      : null;
+
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
       <PropertyDetailView
@@ -69,6 +83,7 @@ export default async function PropertyDetailPage({
           addressLine1: property.addressLine1,
           city: property.city,
           neighborhood: property.neighborhood,
+          propertyType: property.propertyType,
           description: property.description,
           bedrooms: property.bedrooms,
           bathrooms: property.bathrooms,
@@ -103,6 +118,7 @@ export default async function PropertyDetailPage({
         })}
         currentUserId={context.user.id}
         clientsForViewing={clientsResult.items.map((c) => ({ id: c.id, name: c.name }))}
+        priceInsight={priceInsight}
       />
     </div>
   );
