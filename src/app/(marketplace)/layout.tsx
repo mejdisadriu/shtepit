@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 function HeaderFallback() {
-  return <header className="spatial-site-header sticky top-0 z-40 h-[4.25rem]" aria-hidden />;
+  return <header className="spatial-site-header sticky top-0 z-40 h-[5rem]" aria-hidden />;
 }
 
 export default function MarketplaceLayout({ children }: { children: ReactNode }) {

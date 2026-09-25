@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { transactionTypeToAccentMode } from "@/lib/marketplace/marketplace-mode";
+import { accentModeToSurfaceMode, transactionTypeToAccentMode } from "@/lib/marketplace/marketplace-mode";
 
 describe("transactionTypeToAccentMode", () => {
   it("maps rent and sale", () => {
@@ -12,5 +12,14 @@ describe("transactionTypeToAccentMode", () => {
     expect(transactionTypeToAccentMode(null)).toBe("default");
     expect(transactionTypeToAccentMode(undefined)).toBe("default");
     expect(transactionTypeToAccentMode("")).toBe("default");
+  });
+});
+
+describe("accentModeToSurfaceMode", () => {
+  it("maps accent modes to DOM surface modes", () => {
+    expect(accentModeToSurfaceMode("default")).toBe("rent");
+    expect(accentModeToSurfaceMode("rent")).toBe("rent");
+    expect(accentModeToSurfaceMode("sale")).toBe("sale");
+    expect(accentModeToSurfaceMode("auction")).toBe("auction");
   });
 });

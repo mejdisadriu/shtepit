@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   createContext,
@@ -14,6 +13,7 @@ import {
 } from "react";
 
 import { useReducedMotion } from "@/components/marketplace/spatial/use-reduced-motion";
+import { ShtepitWordmark } from "@/components/marketplace/shtepit-wordmark";
 
 /** Bump when intro timing/schema changes so returning users see an updated intro once. */
 export const MARKETPLACE_INTRO_SESSION_KEY = "shtepit-marketplace-intro-v2";
@@ -151,16 +151,15 @@ export function MarketplaceIntroProvider({ children }: { children: ReactNode }) 
           aria-hidden
         >
           <div className="marketplace-intro-splash__spotlight" aria-hidden />
-          <Image
-            src="/shtepit-logo.png"
-            alt=""
-            width={512}
-            height={337}
-            priority
-            className={`marketplace-intro-splash__logo relative z-[1] h-auto w-[min(78vw,22rem)] max-w-full${
-              phase === "logo" || phase === "hold" ? " marketplace-intro-splash__logo--visible" : ""
-            }`}
-          />
+          <div
+            className={
+              phase === "logo" || phase === "hold"
+                ? "marketplace-intro-splash__logo-wrap marketplace-intro-splash__logo-wrap--visible"
+                : "marketplace-intro-splash__logo-wrap"
+            }
+          >
+            <ShtepitWordmark variant="splash" asLink={false} />
+          </div>
         </div>
       ) : null}
     </MarketplaceIntroContext.Provider>

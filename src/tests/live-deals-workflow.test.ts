@@ -13,7 +13,7 @@ import { ensureAiToolsRegistered } from "@/lib/ai/tools/index";
 import { executeTool } from "@/lib/ai/tools/executor";
 import { createDeal, transitionDealStatus } from "@/lib/deals/mutations/deals";
 import { getDealById } from "@/lib/deals/queries/deals";
-import { clients, memberships, organizations, properties, schema, users } from "@/lib/db/schema";
+import { clients, deals, memberships, organizations, properties, schema, users } from "@/lib/db/schema";
 import type { OrgContext } from "@/lib/authz/guards";
 import { parseRole } from "@/lib/authz/roles";
 
@@ -62,7 +62,7 @@ describe.skipIf(!live)("live deals workflow (Phase 7)", () => {
       .from(clients)
       .where(eq(clients.organizationId, org!.id))
       .limit(1);
-    const [property] = await db
+    const propertyRows = await db
       .select({ id: properties.id, transactionType: properties.transactionType, status: properties.status })
       .from(properties)
       .where(
@@ -71,7 +71,20 @@ describe.skipIf(!live)("live deals workflow (Phase 7)", () => {
           inArray(properties.status, ["active", "reserved", "draft"]),
         ),
       )
-      .limit(1);
+      .limit(40);
+
+    let property: (typeof propertyRows)[number] | undefined;
+    for (const row of propertyRows) {
+      const [closedDeal] = await db
+        .select({ id: deals.id })
+        .from(deals)
+        .where(and(eq(deals.propertyId, row.id), eq(deals.status, "closed")))
+        .limit(1);
+      if (!closedDeal) {
+        property = row;
+        break;
+      }
+    }
 
     expect(client).toBeTruthy();
     expect(property).toBeTruthy();

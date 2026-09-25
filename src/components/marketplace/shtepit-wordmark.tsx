@@ -4,22 +4,38 @@ import Link from "next/link";
 const LOGO_ALT = "Shtepit.com — më shumë se vetëm prona";
 
 export function ShtepitWordmark({
-  compact = false,
+  variant = "header",
   asLink = true,
 }: {
+  /** @deprecated use variant */
   compact?: boolean;
+  variant?: "header" | "splash" | "compact";
   asLink?: boolean;
 }) {
+  const sizeClass =
+    variant === "splash"
+      ? "h-[min(22vw,7.5rem)] w-auto max-w-[min(88vw,26rem)] sm:h-28 sm:max-w-[28rem]"
+      : variant === "compact"
+        ? "h-8 w-auto max-w-[10rem] sm:h-9 sm:max-w-[11rem]"
+        : "h-10 w-auto max-w-[12.5rem] sm:h-12 sm:max-w-[14.5rem]";
+
   const inner = (
-    <span className="inline-flex min-w-0 items-center">
+    <span className="shtepit-logo-live inline-flex min-w-0 items-center">
+      <span className="shtepit-logo-live__glow" aria-hidden />
       <Image
         src="/shtepit-logo.png"
         alt={LOGO_ALT}
         width={512}
         height={337}
-        className={compact ? "h-7 w-auto max-w-[9.5rem]" : "h-8 w-auto max-w-[10.5rem] sm:h-9 sm:max-w-[11.5rem]"}
-        sizes="(max-width: 640px) 168px, 184px"
+        priority={variant === "splash"}
+        className={`relative z-[1] ${sizeClass}`}
+        sizes={
+          variant === "splash"
+            ? "(max-width: 640px) 320px, 448px"
+            : "(max-width: 640px) 200px, 232px"
+        }
       />
+      <span className="shtepit-logo-live__shine" aria-hidden />
     </span>
   );
 

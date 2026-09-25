@@ -97,7 +97,7 @@ export function MarketplaceThemeProvider({ children }: { children: ReactNode }) 
         <MarketplaceAccentOverrideProvider>
           <div
             ref={rootRef}
-            data-marketplace-mode="default"
+            data-marketplace-mode="rent"
             className={`marketplace-theme spatial-root min-h-dvh bg-background font-sans text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
           >
             <SpatialLightRoot rootRef={rootRef}>{children}</SpatialLightRoot>

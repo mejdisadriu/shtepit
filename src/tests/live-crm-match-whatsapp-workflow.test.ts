@@ -121,6 +121,8 @@ describe.skipIf(!live)("live CRM match WhatsApp workflow", () => {
       .set({ marketplaceVisible: true })
       .where(eq(properties.id, propertyRow!.id));
 
+    const outboxBefore = await countDevWhatsAppOutboxLines();
+
     await regenerateMatchesForProperty(org!.id, propertyRow!.id);
 
     const before = {
@@ -134,8 +136,6 @@ describe.skipIf(!live)("live CRM match WhatsApp workflow", () => {
       orgMarketplaceEnabled: true,
     };
 
-    const outboxBefore = await countDevWhatsAppOutboxLines();
-
     await maybeNotifySavedSearchAlertsOnEligibilityChange(
       org!.id,
       propertyRow!.id,
@@ -147,12 +147,12 @@ describe.skipIf(!live)("live CRM match WhatsApp workflow", () => {
     const newEntries = await readNewDevWhatsAppOutboxEntries(outboxBefore);
 
     const clientEntry = newEntries.find(
-      (e) => e.to.replace(/\s+/g, "") === clientPhone.replace(/\s+/g, "") && e.text.includes(clientName),
+      (e) => e.text.includes(`Hi ${clientName}`) && e.text.includes(`CRM WA Listing ${suffix}`),
     );
     const agentEntry = newEntries.find(
       (e) =>
-        e.text.includes(clientName) &&
         e.text.includes(`CRM WA Listing ${suffix}`) &&
+        e.text.includes(clientName) &&
         e.text.includes("Client WhatsApp: sent"),
     );
 

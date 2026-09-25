@@ -2,6 +2,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { eq } from "drizzle-orm";
 import { readFile, unlink } from "node:fs/promises";
 import path from "node:path";
+import {
+  countDevWhatsAppOutboxLines,
+  readNewDevWhatsAppOutboxEntries,
+} from "@/tests/helpers/live-dev-outbox";
 
 import { resetEnvCache } from "@/lib/config/env";
 import { submitMarketplaceInquiry } from "@/lib/marketplace/inquiries";
@@ -199,6 +203,8 @@ describe("WhatsApp dispatch (Phase 9)", () => {
     delete process.env.TWILIO_AUTH_TOKEN;
     delete process.env.TWILIO_WHATSAPP_FROM;
 
+    const outboxBefore = await countDevWhatsAppOutboxLines();
+
     const delivery = await sendWhatsAppMessage({
       to: "+38344999888",
       text: "Dev outbox probe",
@@ -206,12 +212,10 @@ describe("WhatsApp dispatch (Phase 9)", () => {
 
     expect(delivery).toEqual({ delivered: false, reason: "not_configured" });
 
-    const raw = await readFile(outboxPath, "utf8");
-    const line = raw.trim().split("\n").pop();
-    expect(line).toBeTruthy();
-    const entry = JSON.parse(line!) as { to: string; text: string };
-    expect(entry.to).toBe("+38344999888");
-    expect(entry.text).toBe("Dev outbox probe");
+    const newEntries = await readNewDevWhatsAppOutboxEntries(outboxBefore);
+    const entry = newEntries.find((e) => e.text === "Dev outbox probe");
+    expect(entry).toBeTruthy();
+    expect(entry!.to).toBe("+38344999888");
 
     vi.unstubAllEnvs();
     resetEnvCache();

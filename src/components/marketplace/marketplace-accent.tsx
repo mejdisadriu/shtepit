@@ -12,6 +12,7 @@ import {
 import { usePathname, useSearchParams } from "next/navigation";
 
 import {
+  accentModeToSurfaceMode,
   transactionTypeToAccentMode,
   type MarketplaceAccentMode,
 } from "@/lib/marketplace/marketplace-mode";
@@ -81,10 +82,16 @@ export function MarketplaceAccentSync() {
     const root = rootRef?.current;
     if (!root) return;
     const mode = resolveAccentMode(pathname, urlTransactionType, listingTransactionType);
-    root.setAttribute("data-marketplace-mode", mode);
+    root.setAttribute("data-marketplace-mode", accentModeToSurfaceMode(mode));
   }, [rootRef, pathname, urlTransactionType, listingTransactionType]);
 
   return null;
+}
+
+/** Listing transaction type when viewing a property detail page (for nav highlight). */
+export function useMarketplaceListingTransactionType(): string | null {
+  const ctx = useContext(MarketplaceAccentOverrideContext);
+  return ctx?.listingTransactionType ?? null;
 }
 
 /** Sets buy/rent accent on listing detail from the listing record (not URL). */
