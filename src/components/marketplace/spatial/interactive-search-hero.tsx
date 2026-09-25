@@ -65,7 +65,7 @@ export function InteractiveSearchHero({
       <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <p className="spatial-type-label text-brand">Shtepit.com</p>
-          <h1 className="font-display mt-4 text-balance text-[2.35rem] font-semibold leading-[1.05] tracking-[-0.04em] text-foreground sm:text-[3.25rem]">
+          <h1 className="spatial-hero__title font-display mt-4 text-balance text-[2.35rem] leading-[1.05] tracking-[-0.04em] text-foreground sm:text-[3.25rem]">
             Where do you want to live?
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-relaxed text-muted-foreground">
