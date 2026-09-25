@@ -25,7 +25,7 @@ export function ListingDetailHeader({
           {listing.title}
         </h1>
         {subline ? (
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-foreground">
+          <p className="spatial-type-location flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-foreground">
             <MapPin className="size-4 shrink-0 text-brand" aria-hidden />
             {hasMap ? (
               <Link href="#listing-location" className="hover:text-foreground hover:underline">
@@ -37,7 +37,7 @@ export function ListingDetailHeader({
           </p>
         ) : null}
       </div>
-      <p className="font-display shrink-0 text-[2rem] font-semibold leading-none tracking-[-0.03em] text-brand sm:text-[2.35rem]">
+      <p className="spatial-detail-price spatial-type-price font-display shrink-0 text-[2rem] font-semibold leading-none tracking-[-0.03em] text-brand sm:text-[2.35rem]">
         {price}
       </p>
     </header>

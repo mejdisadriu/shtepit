@@ -5,9 +5,12 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+
+import { SpatialLightRoot } from "@/components/marketplace/spatial/spatial-light-context";
 
 export const MARKETPLACE_THEME_STORAGE_KEY = "nexa-marketplace-theme";
 
@@ -56,6 +59,7 @@ function useIsClient() {
 
 export function MarketplaceThemeProvider({ children }: { children: ReactNode }) {
   const mounted = useIsClient();
+  const rootRef = useRef<HTMLDivElement>(null);
   const preference = useSyncExternalStore(
     subscribePreference,
     readStoredPreference,
@@ -86,9 +90,10 @@ export function MarketplaceThemeProvider({ children }: { children: ReactNode }) 
   return (
     <MarketplaceThemeContext.Provider value={value}>
       <div
-        className={`marketplace-theme min-h-dvh bg-background font-sans text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
+        ref={rootRef}
+        className={`marketplace-theme spatial-root min-h-dvh bg-background font-sans text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
       >
-        {children}
+        <SpatialLightRoot rootRef={rootRef}>{children}</SpatialLightRoot>
       </div>
     </MarketplaceThemeContext.Provider>
   );

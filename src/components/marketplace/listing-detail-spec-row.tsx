@@ -56,7 +56,8 @@ export function ListingDetailSpecRow({ listing }: { listing: PublicListingDetail
   if (primaryItems.length === 0 && amenityItems.length === 0) return null;
 
   return (
-    <div className="mt-6 space-y-3 border-y border-border py-4">
+    <div className="mt-6 space-y-3 border-y border-border/70 py-4">
+      <p className="spatial-type-label">Property data</p>
       <ListingSpecBadgeList
         items={primaryItems}
         iconForKey={(key) => {

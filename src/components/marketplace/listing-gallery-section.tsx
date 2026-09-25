@@ -33,7 +33,7 @@ function GalleryPills({
         type="button"
         disabled={photosDisabled}
         onClick={onOpenPhotos}
-        className={`inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 text-[13px] font-medium transition ${
+        className={`inline-flex items-center gap-2 rounded-full border border-border/70 bg-[var(--glass-bg-strong)] px-3.5 py-2 text-[13px] font-medium backdrop-blur-md transition ${
           photosDisabled
             ? "cursor-not-allowed text-muted-foreground opacity-55"
             : "text-foreground hover:border-border-strong"
@@ -57,9 +57,11 @@ function GalleryPills({
 export function ListingGallerySection({
   images,
   title,
+  propertyId,
 }: {
   images: GalleryImage[];
   title: string;
+  propertyId: string;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -84,6 +86,7 @@ export function ListingGallerySection({
   }, [images.length]);
 
   const multiLayout = images.length >= 2;
+  const viewName = `listing-${propertyId}`;
 
   return (
     <>
@@ -95,7 +98,8 @@ export function ListingGallerySection({
         <div className="grid min-h-[16rem] gap-2 sm:min-h-[20rem] lg:grid-cols-[7fr_3fr] lg:min-h-[22rem]">
           <button
             type="button"
-            className="relative min-h-[12rem] overflow-hidden rounded-[var(--radius-xl)] border border-border bg-muted text-left lg:min-h-0 lg:h-full"
+            className="listing-gallery-hero relative min-h-[12rem] overflow-hidden rounded-[var(--radius-xl)] border border-border bg-muted text-left lg:min-h-0 lg:h-full"
+            style={{ viewTransitionName: viewName }}
             onClick={() => openLightbox(activeIndex)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -149,7 +153,8 @@ export function ListingGallerySection({
       ) : (
         <button
           type="button"
-          className="relative block w-full overflow-hidden rounded-[var(--radius-xl)] border border-border bg-muted text-left"
+          className="listing-gallery-hero relative block w-full overflow-hidden rounded-[var(--radius-xl)] border border-border bg-muted text-left"
+          style={{ viewTransitionName: viewName }}
           onClick={() => openLightbox(0)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}

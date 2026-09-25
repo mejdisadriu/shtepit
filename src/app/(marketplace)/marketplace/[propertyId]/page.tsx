@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ListingContactCard } from "@/components/marketplace/listing-contact-card";
+import { ListingDetailContinuity } from "@/components/marketplace/spatial/listing-detail-continuity";
 import { ListingDescription } from "@/components/marketplace/listing-description";
 import { ListingDetailHeader } from "@/components/marketplace/listing-detail-header";
 import { ListingDetailSpecRow } from "@/components/marketplace/listing-detail-spec-row";
@@ -52,14 +53,15 @@ export default async function MarketplaceListingPage({
   const updatedLine = formatListingUpdatedLine(listing);
 
   return (
-    <div className="pb-4">
+    <ListingDetailContinuity listingId={listing.id}>
+    <div className="pb-4 listing-detail-stage">
       <nav className="mb-5 text-[13px] text-muted-foreground">
         <Link href="/marketplace" className="font-medium text-brand hover:underline">
           ← All listings
         </Link>
       </nav>
 
-      <ListingGallerySection images={listing.images} title={listing.title} />
+      <ListingGallerySection images={listing.images} title={listing.title} propertyId={listing.id} />
 
       <ListingDetailHeader listing={listing} hasMap={hasMap} />
       <ListingDetailSpecRow listing={listing} />
@@ -103,6 +105,11 @@ export default async function MarketplaceListingPage({
               latitude={listing.latitude!}
               longitude={listing.longitude!}
               label={locationLabel || "Property location"}
+              price={listing.price}
+              currency={listing.currency}
+              coverUrl={listing.images[0]?.url ?? null}
+              title={listing.title}
+              propertyId={listing.id}
             />
           ) : null}
         </div>
@@ -114,5 +121,6 @@ export default async function MarketplaceListingPage({
         </aside>
       </div>
     </div>
+    </ListingDetailContinuity>
   );
 }

@@ -1,11 +1,23 @@
+import { GlassMapFrame } from "@/components/marketplace/spatial/glass-map-frame";
+
 export function ListingLocationMap({
   latitude,
   longitude,
   label,
+  price = null,
+  currency = "EUR",
+  coverUrl = null,
+  title,
+  propertyId,
 }: {
   latitude: string;
   longitude: string;
   label: string;
+  price?: string | null;
+  currency?: string;
+  coverUrl?: string | null;
+  title?: string;
+  propertyId?: string;
 }) {
   const lat = Number(latitude);
   const lon = Number(longitude);
@@ -17,26 +29,15 @@ export function ListingLocationMap({
   const mapsHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}`;
 
   return (
-    <section id="listing-location" className="scroll-mt-24 space-y-3">
-      <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">Location</h2>
-      <p className="text-[14px] text-muted-foreground">{label}</p>
-      <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border">
-        <iframe
-          title={`Map showing ${label}`}
-          src={embedSrc}
-          className="aspect-[16/10] w-full border-0"
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
-      </div>
-      <a
-        href={mapsHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-block text-[13px] font-medium text-brand hover:underline"
-      >
-        Open in OpenStreetMap
-      </a>
-    </section>
+    <GlassMapFrame
+      label={label}
+      price={price}
+      currency={currency}
+      embedSrc={embedSrc}
+      mapsHref={mapsHref}
+      coverUrl={coverUrl}
+      title={title}
+      propertyId={propertyId}
+    />
   );
 }

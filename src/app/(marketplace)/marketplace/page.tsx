@@ -7,7 +7,7 @@ import { MarketplaceBrowseQuickActions } from "@/components/marketplace/browse-q
 import { MarketplaceEmptyResults } from "@/components/marketplace/empty-results";
 import { MarketplaceLatestListings } from "@/components/marketplace/browse-latest-listings";
 import { MarketplaceListingListRow } from "@/components/marketplace/listing-list-row";
-import { MarketplaceListingCard } from "@/components/marketplace/listing-card";
+import { MarketplaceResultsCatalog } from "@/components/marketplace/spatial/marketplace-results-catalog";
 import { MarketplacePopularSearches } from "@/components/marketplace/browse-popular-searches";
 import { MarketplaceResultsToolbar } from "@/components/marketplace/results-toolbar";
 import { MarketplaceResultsViewSessionSync } from "@/components/marketplace/results-view-session-sync";
@@ -111,13 +111,10 @@ export default async function MarketplaceBrowsePage({
                 ))}
               </ul>
             ) : (
-              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {result.items.map((item) => (
-                  <li key={item.id}>
-                    <MarketplaceListingCard item={item} />
-                  </li>
-                ))}
-              </ul>
+              <MarketplaceResultsCatalog
+                items={result.items}
+                areaLabel={query.city?.trim() || query.q.trim() || null}
+              />
             )}
 
             {result.totalPages > 1 ? (

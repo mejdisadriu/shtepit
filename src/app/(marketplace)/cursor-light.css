@@ -1,0 +1,148 @@
+/* Apple-inspired sky-blue cursor light field — marketplace scoped */
+
+.marketplace-theme {
+  --cl-blue: 41 151 255;
+  --cl-blue-soft: 100 181 255;
+  --cl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cl-border-idle: color-mix(in srgb, var(--border) 88%, transparent);
+  --cl-border-active: rgb(var(--cl-blue) / 0.18);
+}
+
+.cursor-light-field {
+  position: relative;
+  isolation: isolate;
+  --cl-x: 50%;
+  --cl-y: 50%;
+  --cl-proximity: 0;
+  --cl-hover: 0;
+  --cl-strength: calc(var(--cl-proximity) * 0.72 + var(--cl-hover) * 0.28);
+  border-color: color-mix(
+    in srgb,
+    var(--cl-border-active) calc(var(--cl-strength) * 100%),
+    var(--cl-border-idle)
+  );
+  background-color: color-mix(
+    in srgb,
+    rgb(var(--cl-blue-soft) / 0.06) calc(var(--cl-strength) * 100%),
+    transparent
+  );
+  box-shadow:
+    var(--depth-shadow, var(--depth-3-shadow)),
+    0 calc(8px + var(--cl-strength) * 10px) calc(24px + var(--cl-strength) * 12px)
+      calc(-18px + var(--cl-strength) * -6px) rgb(var(--cl-blue) / calc(0.04 + var(--cl-strength) * 0.08));
+  transform: translateZ(0)
+    scale(calc(1 + var(--cl-strength) * 0.012));
+  transition:
+    border-color 320ms var(--cl-ease),
+    background-color 380ms var(--cl-ease),
+    box-shadow 420ms var(--cl-ease),
+    transform 420ms var(--cl-ease),
+    filter 320ms var(--cl-ease);
+  filter: contrast(calc(1 + var(--cl-strength) * 0.015));
+}
+
+.cursor-light-field::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  opacity: calc(var(--cl-strength) * 0.95);
+  background: radial-gradient(
+    circle at var(--cl-x) var(--cl-y),
+    rgb(var(--cl-blue) / 0.14),
+    rgb(var(--cl-blue) / 0.05) 25%,
+    transparent 60%
+  );
+  transition: opacity 280ms var(--cl-ease);
+}
+
+.cursor-light-field::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / calc(0.22 + var(--cl-strength) * 0.18));
+}
+
+.cursor-light-field--inset::before {
+  opacity: calc(var(--cl-strength) * 0.85);
+}
+
+.cursor-light-field--no-scale {
+  transform: none;
+}
+
+.cursor-light-field--no-scale.cursor-light-field {
+  transform: translateZ(0);
+}
+
+.magnetic-control.cursor-light-field {
+  transform: translateZ(0);
+}
+
+.magnetic-control.cursor-light-field[style*="transform"] {
+  /* magnetic inline transform preserved; glow/border still from vars */
+}
+
+.cursor-light-field:hover .lucide,
+.cursor-light-field:focus-visible .lucide {
+  color: color-mix(in srgb, rgb(var(--cl-blue)) calc(30% + var(--cl-strength) * 40%), currentColor);
+  transform: translateY(calc(var(--cl-hover) * -1px));
+  transition:
+    color 280ms var(--cl-ease),
+    transform 320ms var(--cl-ease);
+}
+
+.cursor-light-field:active {
+  transform: translateZ(0) scale(calc(1 + var(--cl-strength) * 0.004));
+  transition-duration: 120ms;
+}
+
+.cursor-light-field--reduced {
+  transform: none;
+  filter: none;
+}
+
+.cursor-light-field--reduced::before {
+  display: none;
+}
+
+.marketplace-theme.dark .cursor-light-field {
+  --cl-border-idle: color-mix(in srgb, var(--glass-border) 90%, var(--border));
+  background-color: color-mix(
+    in srgb,
+    rgb(var(--cl-blue) / 0.08) calc(var(--cl-strength) * 100%),
+    transparent
+  );
+}
+
+@media (hover: none) {
+  .cursor-light-field::before {
+    display: none;
+  }
+
+  .cursor-light-field {
+    transform: none;
+    filter: none;
+  }
+
+  .cursor-light-field:active {
+    border-color: var(--cl-border-active);
+    background-color: rgb(var(--cl-blue) / 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-light-field {
+    transition: border-color 180ms ease, background-color 180ms ease;
+    transform: none;
+  }
+
+  .cursor-light-field::before {
+    display: none;
+  }
+}

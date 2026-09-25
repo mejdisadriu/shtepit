@@ -47,9 +47,9 @@ export function ListingListRowPhotos({
 
   return (
     <div className="w-full sm:w-[30%] sm:max-w-[16rem] sm:shrink-0">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-md)] bg-muted">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-lg)] bg-muted liquid-glass-depth-2 shadow-[var(--depth-3-shadow)] ring-1 ring-[var(--glass-border)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mainUrl} alt={title} className="size-full object-cover" />
+        <img src={mainUrl} alt={title} className="size-full object-cover transition duration-500 ease-out hover:scale-[1.02]" />
         {imageCount > 1 ? (
           <span className="absolute bottom-2 right-2 rounded-full bg-foreground/75 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-background backdrop-blur-sm">
             {activeIndex + 1}/{imageCount}

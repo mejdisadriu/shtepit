@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { LayoutGrid, List } from "lucide-react";
 
+import { LiquidGlassSurface } from "@/components/marketplace/spatial/liquid-glass-surface";
+import { CursorLightField } from "@/components/marketplace/spatial/cursor-light-field";
 import {
   MARKETPLACE_RESULTS_VIEW_STORAGE_KEY,
   marketplaceQueryString,
@@ -34,7 +36,13 @@ export function MarketplaceResultsToolbar({
   }
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+    <CursorLightField noScale className="rounded-[var(--radius-xl)]">
+      <LiquidGlassSurface
+        elevated
+        depth={3}
+        material="frosted"
+        className="spatial-toolbar flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+      >
       <p className="text-[15px] text-muted-foreground">
         <span className="font-semibold text-foreground">{total}</span> {total === 1 ? "home" : "homes"}
       </p>
@@ -122,6 +130,7 @@ export function MarketplaceResultsToolbar({
           </button>
         </div>
       </div>
-    </div>
+    </LiquidGlassSurface>
+    </CursorLightField>
   );
 }

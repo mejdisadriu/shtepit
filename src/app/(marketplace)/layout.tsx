@@ -1,12 +1,12 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { MarketplaceCopyright } from "@/components/marketplace/marketplace-footer";
 import { MarketplaceThemeProvider } from "@/components/marketplace/marketplace-theme-provider";
-import { ShtepitWordmark } from "@/components/marketplace/shtepit-wordmark";
-import { MarketplaceThemeToggle } from "@/components/marketplace/theme-toggle";
+import { MarketplaceSiteHeader } from "@/components/marketplace/spatial/marketplace-site-header";
 import "./marketplace-theme.css";
+import "./spatial.css";
+import "./cursor-light.css";
 
 export const metadata: Metadata = {
   title: {
@@ -15,25 +15,21 @@ export const metadata: Metadata = {
   },
 };
 
+function HeaderFallback() {
+  return <header className="spatial-site-header sticky top-0 z-40 h-[4.25rem]" aria-hidden />;
+}
+
 export default function MarketplaceLayout({ children }: { children: ReactNode }) {
   return (
     <MarketplaceThemeProvider>
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <ShtepitWordmark />
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <MarketplaceThemeToggle />
-            <Link
-              href="/sign-in"
-              className="rounded-full border border-border bg-surface px-3 py-2 text-[12px] font-medium text-foreground hover:border-border-strong sm:px-4 sm:text-[13px]"
-            >
-              Agency sign in
-            </Link>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</main>
-      <footer className="border-t border-border bg-surface">
+      <div className="spatial-page-bg" aria-hidden />
+      <Suspense fallback={<HeaderFallback />}>
+        <MarketplaceSiteHeader />
+      </Suspense>
+      <main className="relative z-[1] mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        {children}
+      </main>
+      <footer className="spatial-site-footer relative z-[1] border-t border-border/60">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p className="text-[13px] text-muted-foreground">Listings from participating real estate agencies.</p>
           <MarketplaceCopyright />

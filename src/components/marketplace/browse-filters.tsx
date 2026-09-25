@@ -1,9 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { SlidersHorizontal, X } from "lucide-react";
 
+import { ReactiveField } from "@/components/marketplace/spatial/reactive-field";
+import {
+  SearchControlMachine,
+  useSearchControlMachine,
+} from "@/components/marketplace/spatial/search-control-machine";
+import { LiquidGlassSurface } from "@/components/marketplace/spatial/liquid-glass-surface";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +24,101 @@ import { marketplaceQueryString } from "@/lib/validation/marketplace";
 
 const inputClass =
   "h-10 w-full rounded-[var(--radius-md)] border border-border bg-input px-3 text-sm text-foreground";
+
+const inputInnerClass =
+  "h-10 w-full border-0 bg-transparent px-3 text-sm text-foreground focus:outline-none";
+
+function InstrumentField({
+  controlId,
+  accent,
+  label,
+  children,
+}: {
+  controlId: string;
+  accent: "price" | "bedrooms" | "location" | "propertyType";
+  label: string;
+  children: ReactNode;
+}) {
+  const { isDimmed } = useSearchControlMachine();
+  return (
+    <div className="space-y-1.5">
+      <span className="spatial-type-label">{label}</span>
+      <ReactiveField
+        controlId={controlId}
+        accent={accent}
+        variant="machine"
+        dimmed={isDimmed(controlId)}
+        className="rounded-[var(--radius-md)]"
+      >
+        {children}
+      </ReactiveField>
+    </div>
+  );
+}
+
+function SpatialNumberField({
+  accent,
+  controlId,
+  id,
+  name,
+  label,
+  defaultValue,
+  min,
+  step,
+}: {
+  accent: "price" | "bedrooms";
+  controlId: string;
+  id: string;
+  name: string;
+  label: string;
+  defaultValue?: string | number;
+  min?: number;
+  step?: number;
+}) {
+  return (
+    <InstrumentField controlId={controlId} accent={accent} label={label}>
+      <input
+        id={id}
+        name={name}
+        type="number"
+        min={min}
+        step={step}
+        className={inputInnerClass}
+        defaultValue={defaultValue ?? ""}
+      />
+    </InstrumentField>
+  );
+}
+
+function SpatialTextField({
+  accent,
+  controlId,
+  id,
+  name,
+  label,
+  defaultValue,
+  placeholder,
+}: {
+  accent: "location";
+  controlId: string;
+  id: string;
+  name: string;
+  label: string;
+  defaultValue?: string;
+  placeholder?: string;
+}) {
+  return (
+    <InstrumentField controlId={controlId} accent={accent} label={label}>
+      <input
+        id={id}
+        name={name}
+        className={inputInnerClass}
+        defaultValue={defaultValue ?? ""}
+        placeholder={placeholder}
+      />
+    </InstrumentField>
+  );
+}
 
 function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPrefix: string }) {
   return (
@@ -62,47 +163,35 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor={`${idPrefix}-minPrice`} className="text-[12px] font-medium text-muted-foreground">
-            Min price (EUR)
-          </label>
-          <input
-            id={`${idPrefix}-minPrice`}
-            name="minPrice"
-            type="number"
-            min={0}
-            className={inputClass}
-            defaultValue={query.minPrice ?? ""}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor={`${idPrefix}-maxPrice`} className="text-[12px] font-medium text-muted-foreground">
-            Max price (EUR)
-          </label>
-          <input
-            id={`${idPrefix}-maxPrice`}
-            name="maxPrice"
-            type="number"
-            min={0}
-            className={inputClass}
-            defaultValue={query.maxPrice ?? ""}
-          />
-        </div>
+        <SpatialNumberField
+          accent="price"
+          controlId="minPrice"
+          id={`${idPrefix}-minPrice`}
+          name="minPrice"
+          label="Min price (EUR)"
+          min={0}
+          defaultValue={query.minPrice ?? ""}
+        />
+        <SpatialNumberField
+          accent="price"
+          controlId="maxPrice"
+          id={`${idPrefix}-maxPrice`}
+          name="maxPrice"
+          label="Max price (EUR)"
+          min={0}
+          defaultValue={query.maxPrice ?? ""}
+        />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor={`${idPrefix}-beds`} className="text-[12px] font-medium text-muted-foreground">
-            Min bedrooms
-          </label>
-          <input
-            id={`${idPrefix}-beds`}
-            name="bedroomsMin"
-            type="number"
-            min={0}
-            className={inputClass}
-            defaultValue={query.bedroomsMin ?? ""}
-          />
-        </div>
+        <SpatialNumberField
+          accent="bedrooms"
+          controlId="bedrooms"
+          id={`${idPrefix}-beds`}
+          name="bedroomsMin"
+          label="Min bedrooms"
+          min={0}
+          defaultValue={query.bedroomsMin ?? ""}
+        />
         <div className="space-y-1.5">
           <label htmlFor={`${idPrefix}-baths`} className="text-[12px] font-medium text-muted-foreground">
             Min bathrooms
@@ -118,18 +207,15 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
           />
         </div>
       </div>
-      <div className="space-y-1.5">
-        <label htmlFor={`${idPrefix}-city`} className="text-[12px] font-medium text-muted-foreground">
-          City or area
-        </label>
-        <input
-          id={`${idPrefix}-city`}
-          name="city"
-          className={inputClass}
-          defaultValue={query.city ?? ""}
-          placeholder="e.g. Pristina"
-        />
-      </div>
+      <SpatialTextField
+        accent="location"
+        controlId="city"
+        id={`${idPrefix}-city`}
+        name="city"
+        label="City or area"
+        defaultValue={query.city ?? ""}
+        placeholder="e.g. Pristina"
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor={`${idPrefix}-sort`} className="text-[12px] font-medium text-muted-foreground">
@@ -255,7 +341,7 @@ export function MarketplaceBrowseFilters({ query }: { query: MarketplaceListQuer
               Filters &amp; sort
             </button>
           </DialogTrigger>
-          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+          <DialogContent className="max-h-[90dvh] overflow-y-auto border-border/60 bg-surface/95 backdrop-blur-xl sm:max-w-lg">
             <DialogTitle className="font-display text-xl">Refine search</DialogTitle>
             <DialogDescription className="text-[13px] text-muted-foreground">
               Adjust filters and apply — results update instantly.
@@ -274,6 +360,65 @@ export function MarketplaceBrowseFilters({ query }: { query: MarketplaceListQuer
       </div>
 
       <ActiveFilterChips query={query} />
+
+      <SearchControlMachine label="Filter instruments" className="mt-1">
+        <LiquidGlassSurface material="frosted" depth={2} className="filter-instrument-rail p-3 sm:p-4">
+          <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <input type="hidden" name="q" value={query.q} />
+            {query.transactionType ? (
+              <input type="hidden" name="transactionType" value={query.transactionType} />
+            ) : null}
+            {query.propertyType ? (
+              <input type="hidden" name="propertyType" value={query.propertyType} />
+            ) : null}
+            {query.view !== "grid" ? <input type="hidden" name="view" value={query.view} /> : null}
+            <SpatialNumberField
+              accent="price"
+              controlId="minPrice"
+              id="rail-minPrice"
+              name="minPrice"
+              label="Min price"
+              min={0}
+              defaultValue={query.minPrice ?? ""}
+            />
+            <SpatialNumberField
+              accent="price"
+              controlId="maxPrice"
+              id="rail-maxPrice"
+              name="maxPrice"
+              label="Max price"
+              min={0}
+              defaultValue={query.maxPrice ?? ""}
+            />
+            <SpatialNumberField
+              accent="bedrooms"
+              controlId="bedrooms"
+              id="rail-beds"
+              name="bedroomsMin"
+              label="Bedrooms"
+              min={0}
+              defaultValue={query.bedroomsMin ?? ""}
+            />
+            <SpatialTextField
+              accent="location"
+              controlId="city"
+              id="rail-city"
+              name="city"
+              label="Area"
+              defaultValue={query.city ?? ""}
+              placeholder="City"
+            />
+            <div className="sm:col-span-2 lg:col-span-4">
+              <button
+                type="submit"
+                className="magnetic-control brand-glow-button h-10 w-full rounded-full text-[13px] font-semibold sm:w-auto sm:px-6"
+              >
+                Apply instruments
+              </button>
+            </div>
+          </form>
+        </LiquidGlassSurface>
+      </SearchControlMachine>
     </div>
   );
 }

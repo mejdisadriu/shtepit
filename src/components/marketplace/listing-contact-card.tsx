@@ -19,7 +19,10 @@ export function ListingContactCard({
 
   return (
     <div className={className}>
-      <div className="space-y-5 rounded-[var(--radius-xl)] border border-border bg-surface p-5 shadow-raised sm:p-6">
+      <div className="space-y-5 rounded-[var(--radius-xl)] p-5 sm:p-6 liquid-glass liquid-glass-material-architectural liquid-glass-depth-4 liquid-glass--solid relative">
+        <div className="liquid-glass__edge" aria-hidden />
+        <div className="liquid-glass__reflection" aria-hidden />
+        <div className="liquid-glass__sheen" aria-hidden />
         <div>
           <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
             Contact the agency

@@ -13,6 +13,7 @@ import {
 import { ListingListRowActions } from "@/components/marketplace/listing-list-row-actions";
 import { ListingListRowPhotos } from "@/components/marketplace/listing-list-row-photos";
 import { ListingSpecBadgeList } from "@/components/marketplace/listing-spec-badge";
+import { ListingListRowSpatialShell } from "@/components/marketplace/spatial/listing-list-row-spatial";
 import type { PublicListingSummary } from "@/lib/marketplace/queries";
 import {
   buildListRowPrimarySpecs,
@@ -48,12 +49,16 @@ export function MarketplaceListingListRow({ item }: { item: PublicListingSummary
   const secondarySpecs = buildListRowSecondarySpecs(item);
 
   return (
-    <article className="flex flex-col gap-4 py-6 sm:flex-row sm:gap-6">
-      <ListingListRowPhotos thumbUrls={item.thumbUrls} imageCount={item.imageCount} title={item.title} />
+    <ListingListRowSpatialShell>
+      <div className="liquid-glass liquid-glass-depth-3 liquid-glass--solid relative flex flex-col gap-4 py-6 sm:flex-row sm:gap-6">
+        <div className="liquid-glass__edge" aria-hidden />
+        <div className="liquid-glass__reflection" aria-hidden />
+        <div className="liquid-glass__sheen" aria-hidden />
+        <ListingListRowPhotos thumbUrls={item.thumbUrls} imageCount={item.imageCount} title={item.title} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
         <div className="flex flex-wrap items-start justify-between gap-3 gap-y-2">
-          <p className="font-display text-[1.5rem] font-semibold leading-none text-brand sm:text-[1.65rem]">
+          <p className="font-display text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-brand tabular-nums sm:text-[1.65rem]">
             {price}
           </p>
           {showAgency ? (
@@ -105,6 +110,7 @@ export function MarketplaceListingListRow({ item }: { item: PublicListingSummary
 
         <ListingListRowActions propertyId={item.id} />
       </div>
-    </article>
+      </div>
+    </ListingListRowSpatialShell>
   );
 }
