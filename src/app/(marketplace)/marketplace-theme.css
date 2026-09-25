@@ -15,6 +15,7 @@
   --border: #e5e5ea;
   --border-strong: #d1d1d6;
   --input: #ffffff;
+  /* Rent / default accent (orange) */
   --brand: #e85d04;
   --brand-hover: #d15400;
   --brand-foreground: #ffffff;
@@ -23,6 +24,10 @@
   --ring: #e85d04;
   --hero-glow-a: rgb(232 93 4 / 0.08);
   --hero-glow-b: rgb(0 0 0 / 0.02);
+  /* Auction nav (tab-only until section ships) */
+  --auction-accent: #0f766e;
+  --auction-accent-subtle: #ccfbf1;
+  --auction-accent-foreground: #115e59;
 
   --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.04);
   --shadow-raised:
@@ -58,6 +63,31 @@
   --badge-amenity-fg: #5a3f66;
   --badge-meta-bg: #f2f2f7;
   --badge-meta-fg: #3a3a3c;
+
+  transition:
+    color var(--duration-hover) var(--ease-in-out),
+    background-color var(--duration-hover) var(--ease-in-out),
+    border-color var(--duration-hover) var(--ease-in-out),
+    --brand 300ms var(--ease-in-out),
+    --brand-hover 300ms var(--ease-in-out),
+    --brand-foreground 300ms var(--ease-in-out),
+    --brand-subtle 300ms var(--ease-in-out),
+    --brand-glow 300ms var(--ease-in-out),
+    --ring 300ms var(--ease-in-out),
+    --hero-glow-a 300ms var(--ease-in-out),
+    --peek-rim 300ms var(--ease-in-out);
+}
+
+/* Buy mode — purple accent */
+.marketplace-theme[data-marketplace-mode="sale"] {
+  --brand: #7c3aed;
+  --brand-hover: #6d28d9;
+  --brand-foreground: #ffffff;
+  --brand-subtle: #f3e8ff;
+  --brand-glow: rgb(124 58 237 / 0.22);
+  --ring: #7c3aed;
+  --hero-glow-a: rgb(124 58 237 / 0.08);
+  --peek-rim: rgb(124 58 237 / 0.45);
 }
 
 .marketplace-theme.dark {
@@ -73,6 +103,7 @@
   --border: #38383a;
   --border-strong: #48484a;
   --input: #1c1c1e;
+  /* Rent / default accent (orange) */
   --brand: #ff7a1a;
   --brand-hover: #ff8f3d;
   --brand-foreground: #000000;
@@ -81,6 +112,9 @@
   --ring: #ff7a1a;
   --hero-glow-a: rgb(255 122 26 / 0.1);
   --hero-glow-b: rgb(0 0 0 / 0.5);
+  --auction-accent: #14b8a6;
+  --auction-accent-subtle: #042f2e;
+  --auction-accent-foreground: #5eead4;
 
   --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.4);
   --shadow-raised:
@@ -108,6 +142,17 @@
   --badge-amenity-fg: #d4b0e8;
   --badge-meta-bg: rgb(58 58 60 / 0.35);
   --badge-meta-fg: #d1d1d6;
+}
+
+.marketplace-theme.dark[data-marketplace-mode="sale"] {
+  --brand: #8b5cf6;
+  --brand-hover: #a78bfa;
+  --brand-foreground: #0a0a0a;
+  --brand-subtle: #2e1065;
+  --brand-glow: rgb(139 92 246 / 0.28);
+  --ring: #8b5cf6;
+  --hero-glow-a: rgb(139 92 246 / 0.1);
+  --peek-rim: rgb(139 92 246 / 0.5);
 }
 
 .marketplace-theme .font-display {

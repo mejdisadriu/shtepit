@@ -96,21 +96,23 @@ export function PriceInsightPanelLive({
     [city, propertyType, transactionType, currency, neighborhood, price, excludePropertyId],
   );
 
+  const missingFieldsInsight = useMemo((): PriceInsightResult | null => {
+    if (city.trim() && propertyType.trim() && transactionType.trim()) return null;
+    return {
+      ready: false,
+      missingFields: ["city", "propertyType", "transactionType"].filter((f) => {
+        if (f === "city") return !city.trim();
+        if (f === "propertyType") return !propertyType.trim();
+        return !transactionType.trim();
+      }),
+      currency: currency || "EUR",
+      city: null,
+      neighborhood: null,
+    };
+  }, [city, propertyType, transactionType, currency]);
+
   useEffect(() => {
-    if (!city.trim() || !propertyType.trim() || !transactionType.trim()) {
-      setInsight({
-        ready: false,
-        missingFields: ["city", "propertyType", "transactionType"].filter((f) => {
-          if (f === "city") return !city.trim();
-          if (f === "propertyType") return !propertyType.trim();
-          return !transactionType.trim();
-        }),
-        currency: currency || "EUR",
-        city: null,
-        neighborhood: null,
-      });
-      return;
-    }
+    if (missingFieldsInsight) return;
 
     const handle = window.setTimeout(() => {
       startTransition(async () => {
@@ -128,9 +130,11 @@ export function PriceInsightPanelLive({
     }, 350);
 
     return () => window.clearTimeout(handle);
-  }, [orgSlug, key, city, propertyType, transactionType, currency, neighborhood, price, excludePropertyId]);
+  }, [orgSlug, key, city, propertyType, transactionType, currency, neighborhood, price, excludePropertyId, missingFieldsInsight]);
 
-  if (!insight) {
+  const displayedInsight = missingFieldsInsight ?? insight;
+
+  if (!displayedInsight) {
     return (
       <Card className="border-border/80">
         <CardHeader className="pb-2">
@@ -143,7 +147,7 @@ export function PriceInsightPanelLive({
     );
   }
 
-  return <PriceInsightPanelBody insight={insight} loading={pending} />;
+  return <PriceInsightPanelBody insight={displayedInsight} loading={pending} />;
 }
 
 function PriceInsightPanelBody({

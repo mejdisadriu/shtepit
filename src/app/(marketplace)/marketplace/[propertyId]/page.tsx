@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ListingContactCard } from "@/components/marketplace/listing-contact-card";
+import { MarketplaceListingAccent } from "@/components/marketplace/marketplace-accent";
 import { ListingDetailContinuity } from "@/components/marketplace/spatial/listing-detail-continuity";
 import { ListingDescription } from "@/components/marketplace/listing-description";
 import { ListingDetailHeader } from "@/components/marketplace/listing-detail-header";
@@ -54,6 +55,7 @@ export default async function MarketplaceListingPage({
 
   return (
     <ListingDetailContinuity listingId={listing.id}>
+    <MarketplaceListingAccent transactionType={listing.transactionType} />
     <div className="pb-4 listing-detail-stage">
       <nav className="mb-5 text-[13px] text-muted-foreground">
         <Link href="/marketplace" className="font-medium text-brand hover:underline">

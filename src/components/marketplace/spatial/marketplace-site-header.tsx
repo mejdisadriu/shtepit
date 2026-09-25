@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+import { notifyComingSoon } from "@/components/marketplace/listing-coming-soon-control";
 import { MagneticButton } from "@/components/marketplace/spatial/magnetic-button";
 import { ShtepitWordmark } from "@/components/marketplace/shtepit-wordmark";
 import { MarketplaceThemeToggle } from "@/components/marketplace/theme-toggle";
@@ -12,6 +13,24 @@ import { cn } from "@/lib/utils";
 
 const RENT_HREF = `/marketplace${marketplaceQueryString(marketplaceListQuerySchema.parse({ transactionType: "rent" }))}`;
 const SALE_HREF = `/marketplace${marketplaceQueryString(marketplaceListQuerySchema.parse({ transactionType: "sale" }))}`;
+
+function AuctionNavTab() {
+  return (
+    <button
+      type="button"
+      aria-disabled="true"
+      className={cn(
+        "spatial-nav-link inline-flex cursor-not-allowed items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium text-muted-foreground opacity-55",
+      )}
+      onClick={() => notifyComingSoon()}
+    >
+      Auction
+      <span className="rounded-full border border-[color-mix(in_srgb,var(--auction-accent)_40%,var(--border))] bg-[var(--auction-accent-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--auction-accent-foreground)]">
+        Coming soon
+      </span>
+    </button>
+  );
+}
 
 export function MarketplaceSiteHeader() {
   const pathname = usePathname();
@@ -26,7 +45,6 @@ export function MarketplaceSiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const transaction = searchParams.get("transactionType");
-  const onBrowse = pathname === "/marketplace" && !transaction;
   const onRent = pathname === "/marketplace" && transaction === "rent";
   const onSale = pathname === "/marketplace" && transaction === "sale";
 
@@ -36,15 +54,6 @@ export function MarketplaceSiteHeader() {
         <div className="flex min-w-0 items-center gap-6 sm:gap-8">
           <ShtepitWordmark />
           <nav className="hidden items-center gap-1 md:flex" aria-label="Marketplace">
-            <Link
-              href="/marketplace"
-              className={cn(
-                "spatial-nav-link rounded-full px-3.5 py-2 text-[13px] font-medium transition",
-                onBrowse ? "spatial-nav-link--active text-foreground" : "text-muted-foreground",
-              )}
-            >
-              Browse
-            </Link>
             <Link
               href={RENT_HREF}
               className={cn(
@@ -63,6 +72,7 @@ export function MarketplaceSiteHeader() {
             >
               Buy
             </Link>
+            <AuctionNavTab />
           </nav>
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
