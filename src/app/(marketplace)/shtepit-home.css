@@ -24,9 +24,11 @@
 
 /* —— Header —— */
 .shtepit-site-header {
-  transition: padding 300ms ease-out;
-  padding-inline: 0.35rem;
-  padding-bottom: 0.35rem;
+  transition:
+    box-shadow 300ms ease-out,
+    background 300ms ease-out;
+  padding: 0;
+  margin: 0;
 }
 
 .shtepit-site-header__shell,
@@ -43,10 +45,9 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.55rem;
-  padding: 0.65rem 0.7rem 0.72rem;
-  padding-top: 0.72rem;
-  padding-right: 3.35rem;
-  border-radius: 26px;
+  padding: 0.55rem clamp(0.65rem, 2vw, 1.25rem) 0.62rem;
+  padding-right: 3.15rem;
+  border-radius: 0;
   border: 1.5px solid color-mix(in srgb, rgb(30 58 138) 48%, rgb(8 12 24));
   background:
     linear-gradient(
@@ -152,11 +153,11 @@
   right: 0.62rem;
   z-index: 3;
   display: inline-flex;
-  padding: 0.12rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in oklch, #111111 18%, transparent);
-  background: rgb(255 255 255 / 0.82);
-  box-shadow: 0 4px 14px -6px rgb(20 15 10 / 0.12);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .shtepit-site-header__location-only {
@@ -167,9 +168,11 @@
 .shtepit-site-header__mobile-bar {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.35rem;
   min-width: 0;
   width: 100%;
+  min-height: 2.35rem;
   padding-right: 2.35rem;
 }
 
@@ -228,9 +231,9 @@
 @media (max-width: 767px) {
   .shtepit-site-header__plate {
     gap: 0.35rem;
-    padding: 0.5rem 0.55rem 0.55rem;
+    padding: 0.45rem 0.55rem 0.5rem;
     padding-right: 2.65rem;
-    border-radius: 20px;
+    border-radius: 0;
   }
 
   .shtepit-site-header__theme-corner {
@@ -264,8 +267,12 @@
   grid-template-columns: minmax(0, max-content) minmax(0, 1fr) minmax(0, max-content);
   align-items: center;
   gap: 0.55rem;
-  padding-top: 0.15rem;
-  border-top: 1px solid rgb(96 165 250 / 0.14);
+  padding-top: 0;
+  border-top: none;
+}
+
+.shtepit-site-header__row--nav-only {
+  padding-top: 0.05rem;
 }
 
 .shtepit-site-header__modes {
@@ -472,7 +479,7 @@
 
 @media (min-width: 640px) {
   .shtepit-site-header {
-    padding-inline: 0.65rem;
+    padding-inline: 0;
   }
 }
 
@@ -997,38 +1004,36 @@
 }
 
 .shtepit-header-mode--text-only .shtepit-header-mode__ctl {
-  min-width: 6.15rem;
-  min-height: 2.35rem;
+  min-width: 0;
+  min-height: 2.1rem;
   height: auto;
-  padding: 0.24rem 0.95rem;
+  padding: 0.22rem 0.7rem;
   font-size: 12px;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    0 0 18px var(--mode-cta-glow),
-    0 0 36px color-mix(in srgb, var(--mode-cta-glow) 55%, transparent),
-    0 6px 16px rgb(0 0 0 / 0.28);
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 3px 10px rgb(0 0 0 / 0.28);
 }
 
 .shtepit-header-mode--text-only .shtepit-mode-cta-led__halo {
-  inset: -6px -10px;
-  box-shadow:
-    0 0 22px 8px var(--mode-cta-glow),
-    0 0 44px 16px color-mix(in srgb, var(--mode-cta-glow) 45%, transparent),
-    0 8px 22px rgb(0 0 0 / 0.22);
+  display: none;
 }
 
 .shtepit-hero-mode--text-only .shtepit-hero-mode__ctl {
-  min-width: 10.25rem;
-  min-height: 3.35rem;
-  height: auto;
-  padding: 0.52rem 2rem;
-  font-size: 16px;
+  min-width: 0;
+  flex: 1 1 0;
+  min-height: 2.75rem;
+  padding: 0.42rem 0.85rem;
+  font-size: 14px;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    inset 0 -1px 0 rgb(0 0 0 / 0.12),
-    0 0 28px var(--mode-cta-glow),
-    0 0 52px color-mix(in srgb, var(--mode-cta-glow) 50%, transparent),
-    0 10px 28px rgb(0 0 0 / 0.35);
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 4px 14px rgb(0 0 0 / 0.35);
+}
+
+.shtepit-hero--cinematic .shtepit-hero-mode--text-only .shtepit-hero-mode__ctl {
+  border-width: 1.5px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 6px 18px rgb(0 0 0 / 0.32);
 }
 
 .shtepit-mode-cta-led__halo {
@@ -1982,6 +1987,7 @@
   min-height: min(52svh, 480px);
   overflow: hidden;
   isolation: isolate;
+  border-radius: clamp(1.35rem, 4vw, 2rem);
 }
 
 .shtepit-hero--smooth-blue.shtepit-hero--landscape {
@@ -2068,27 +2074,7 @@
 }
 
 .shtepit-hero--cosmos .shtepit-hero__sky::after {
-  content: "";
-  position: absolute;
-  inset: -8% -4% -10% 28%;
-  pointer-events: none;
-  background: url("/shtepit-hero-kosovo-night.jpg") 100% 32% / auto 115% no-repeat;
-  opacity: 0.82;
-  mix-blend-mode: screen;
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgb(0 0 0 / 0.35) 18%,
-    #000 42%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgb(0 0 0 / 0.35) 18%,
-    #000 42%,
-    #000 100%
-  );
+  display: none;
 }
 
 .shtepit-hero--cosmos .shtepit-hero__stars--far,
@@ -2106,10 +2092,13 @@
   display: block;
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, rgb(0 0 0 / 0.22) 0%, transparent 14%),
-    radial-gradient(ellipse 100% 65% at 50% -8%, rgb(59 130 246 / 0.11), transparent 55%);
-  box-shadow: inset 0 28px 44px -26px rgb(0 0 0 / 0.4);
+  background: linear-gradient(
+    168deg,
+    #0c1a32 0%,
+    #081224 42%,
+    #050b16 100%
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
 
 .shtepit-hero__galaxy {
@@ -2117,16 +2106,7 @@
 }
 
 .shtepit-hero--cosmos .shtepit-hero__galaxy {
-  display: block;
-  position: absolute;
-  inset: -8% -5%;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 48% 32% at 58% 32%, rgb(140 90 220 / 0.26), transparent 58%),
-    radial-gradient(ellipse 38% 24% at 34% 48%, rgb(56 120 220 / 0.2), transparent 55%);
-  mix-blend-mode: screen;
-  opacity: 0.75;
-  mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 88%);
+  display: none !important;
 }
 
 .shtepit-hero--cosmos .shtepit-hero__stars--far,
@@ -2135,13 +2115,11 @@
 }
 
 .shtepit-hero--cosmos .shtepit-hero__sky-glow {
-  display: block;
-  opacity: 0.55;
+  display: none !important;
 }
 
 .shtepit-hero--cosmos .shtepit-hero__orbits {
-  display: block;
-  opacity: 0.45;
+  display: none !important;
 }
 
 .shtepit-hero--cosmos .shtepit-hero__cloud--cosmos-a,

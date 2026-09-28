@@ -141,15 +141,15 @@
 
 /* —— Hero cinematic stack —— */
 .shtepit-hero-stack--blue-bleed {
-  background:
-    radial-gradient(ellipse 90% 70% at 50% -10%, rgb(22 136 255 / 0.14), transparent 58%),
-    radial-gradient(ellipse 55% 45% at 12% 20%, rgb(52 35 111 / 0.22), transparent 62%),
-    linear-gradient(180deg, var(--cine-navy-deep) 0%, var(--cine-navy) 52%, rgb(8 21 47) 100%);
+  background: linear-gradient(180deg, #060d18 0%, #050a12 100%);
+  border-radius: clamp(1.35rem, 4vw, 2rem);
+  overflow: hidden;
 }
 
 .shtepit-hero--cinematic.shtepit-hero--landscape {
-  min-height: min(92svh, 920px);
-  padding-bottom: clamp(1rem, 3vh, 2rem);
+  min-height: min(78svh, 780px);
+  padding-bottom: clamp(0.75rem, 2.5vh, 1.5rem);
+  border-radius: inherit;
 }
 
 .shtepit-hero--cinematic.shtepit-hero--cosmos .shtepit-hero__sky {
@@ -177,6 +177,24 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+}
+
+.shtepit-cinematic-layers--minimal .shtepit-cinematic-layers__base {
+  background: linear-gradient(
+    168deg,
+    #0d1b33 0%,
+    #081526 48%,
+    #050b14 100%
+  );
+}
+
+.shtepit-cinematic-layers--minimal .shtepit-cinematic-layers__atmosphere,
+.shtepit-cinematic-layers--minimal .shtepit-cinematic-layers__mountains,
+.shtepit-cinematic-layers--minimal .shtepit-cinematic-layers__statement,
+.shtepit-cinematic-layers--minimal .shtepit-cinematic-layers__cursor-light,
+.shtepit-cinematic-layers--minimal .shtepit-cinematic-layers__vignette,
+.shtepit-cinematic-layers--minimal .shtepit-cinematic-layers__grain {
+  display: none !important;
 }
 
 .shtepit-cinematic-layers__base {
@@ -596,5 +614,40 @@
 
   .shtepit-cinematic-layers__cursor-light {
     display: none;
+  }
+}
+
+/* Map backdrop stays off — logo + search in hero only */
+.shtepit-hero__logo-map-backdrop {
+  display: none !important;
+}
+
+.shtepit-hero--cinematic .shtepit-hero__mode-logo--compact {
+  width: min(86vw, 22rem);
+}
+
+.shtepit-hero--cinematic .shtepit-hero__mode-logo--compact .shtepit-hero-logo-image {
+  width: min(86vw, 20rem);
+  max-height: min(28vw, 7.5rem);
+  object-fit: contain;
+}
+
+@media (min-width: 640px) {
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact {
+    width: min(72vw, 24rem);
+  }
+
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact .shtepit-hero-logo-image {
+    width: min(72vw, 22rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact {
+    width: min(520px, 26rem);
+  }
+
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact .shtepit-hero-logo-image {
+    width: min(480px, 24rem);
   }
 }

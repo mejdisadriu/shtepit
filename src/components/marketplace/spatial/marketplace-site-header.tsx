@@ -4,14 +4,10 @@ import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import {
-  MarketplaceHeaderAskAiSearch,
-  MarketplaceHeaderLocationSearch,
-} from "@/components/marketplace/marketplace-header-search";
+import { MarketplaceHeaderAskAiSearch } from "@/components/marketplace/marketplace-header-search";
 import { MarketplaceHeaderAuth } from "@/components/marketplace/marketplace-header-auth";
 import { MarketplaceAddPropertyButton } from "@/components/marketplace/marketplace-add-property-chip";
 import { MarketplaceFavoritesNavLink } from "@/components/marketplace/marketplace-favorites-nav-link";
-import { ShtepitWordmark } from "@/components/marketplace/shtepit-wordmark";
 import { MarketplaceModeNav } from "@/components/marketplace/spatial/marketplace-mode-nav";
 import { MarketplaceThemeToggle } from "@/components/marketplace/theme-toggle";
 
@@ -43,19 +39,15 @@ export function MarketplaceSiteHeader() {
 
   return (
     <header
-      className={`shtepit-site-header sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-4 lg:px-5${scrolled ? " shtepit-site-header--scrolled" : ""}${overHero ? " shtepit-site-header--over-hero" : ""}${menuOpen ? " shtepit-site-header--menu-open" : ""}`}
+      className={`shtepit-site-header sticky top-0 z-40 w-full${scrolled ? " shtepit-site-header--scrolled" : ""}${overHero ? " shtepit-site-header--over-hero" : ""}${menuOpen ? " shtepit-site-header--menu-open" : ""}`}
     >
-      <div className="shtepit-site-header__plate mx-auto w-full max-w-[min(96rem,calc(100%-0.25rem))]">
+      <div className="shtepit-site-header__plate w-full max-w-none">
         <div className="shtepit-site-header__theme-corner">
           <MarketplaceThemeToggle />
         </div>
 
-        {/* Mobile: logo · search · menu */}
+        {/* Mobile: menu (search lives in hero) */}
         <div className="shtepit-site-header__mobile-bar md:hidden">
-          <ShtepitWordmark variant="compact" />
-          <div className="shtepit-site-header__mobile-search min-w-0 flex-1">
-            <MarketplaceHeaderLocationSearch className="shtepit-site-header__location-compact" />
-          </div>
           <button
             type="button"
             className="shtepit-site-header__menu-btn"
@@ -87,11 +79,7 @@ export function MarketplaceSiteHeader() {
 
         {/* Desktop / tablet */}
         <div className="shtepit-site-header__desktop hidden md:flex md:flex-col">
-          <div className="shtepit-site-header__row shtepit-site-header__row--search">
-            <MarketplaceHeaderLocationSearch className="shtepit-site-header__location-only" />
-          </div>
-
-          <div className="shtepit-site-header__row shtepit-site-header__row--nav">
+          <div className="shtepit-site-header__row shtepit-site-header__row--nav shtepit-site-header__row--nav-only">
             <div className="shtepit-site-header__modes">
               <MarketplaceModeNav variant="headerBar" />
             </div>

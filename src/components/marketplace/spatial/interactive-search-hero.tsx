@@ -4,9 +4,9 @@ import type { FormEvent, ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { ShtepitHeroLogo } from "@/components/marketplace/shtepit-hero-logo";
 import { HeroCinematicAtmosphere } from "@/components/marketplace/spatial/hero-cinematic-atmosphere";
 import { HeroPropertyTypePicker } from "@/components/marketplace/spatial/hero-property-type-picker";
-import { ShtepitHeroLogo } from "@/components/marketplace/shtepit-hero-logo";
 import { MarketplaceLanguageSwitcher } from "@/components/marketplace/marketplace-language-switcher";
 import { useMarketplaceBrowseMode } from "@/components/marketplace/marketplace-accent";
 import { MarketplaceModeNav } from "@/components/marketplace/spatial/marketplace-mode-nav";
@@ -111,14 +111,9 @@ export function InteractiveSearchHero({
 
           <div className="shtepit-hero__landscape-inner">
             <div className="shtepit-hero__mode-zone">
-              <div className="shtepit-hero__logo-map-backdrop" aria-hidden>
-                <span className="shtepit-hero__logo-map-backdrop-glow" />
-                <span className="shtepit-hero__logo-map-backdrop-shape" />
-              </div>
-              <h1 className="shtepit-hero__mode-logo">
-                <span className="sr-only">Shtepit.com</span>
+              <div className="shtepit-hero__mode-logo shtepit-hero__mode-logo--compact">
                 <ShtepitHeroLogo asLink />
-              </h1>
+              </div>
               <MarketplaceModeNav variant="heroLandscape" />
             </div>
 
