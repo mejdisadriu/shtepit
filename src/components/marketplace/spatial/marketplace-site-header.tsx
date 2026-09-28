@@ -71,8 +71,8 @@ export function MarketplaceSiteHeader() {
             <div className="shtepit-site-header__modes">
               <MarketplaceModeNav variant="headerBar" />
             </div>
-            <MarketplaceHeaderLocationDock className="shtepit-site-header__location-dock" />
-            <MarketplaceHeaderAskAiSearch compact />
+            <MarketplaceHeaderLocationDock className="shtepit-header-location-dock--white shtepit-site-header__location-dock" />
+            <MarketplaceHeaderAskAiSearch className="shtepit-header-ask-ai-search--header-center" />
             <div className="shtepit-header-control-ring shtepit-site-header__actions shtepit-site-header__actions--mobile">
               <MarketplaceFavoritesNavLink className="shtepit-favorites-nav--header" />
               <MarketplaceAddPropertyButton variant="header" />
@@ -83,15 +83,15 @@ export function MarketplaceSiteHeader() {
 
         {/* Desktop / tablet */}
         <div className="shtepit-site-header__desktop hidden md:flex md:flex-col">
+          <div className="shtepit-site-header__row shtepit-site-header__row--location">
+            <MarketplaceHeaderLocationDock className="shtepit-header-location-dock--white shtepit-site-header__location-dock--center" />
+          </div>
           <div className="shtepit-site-header__row shtepit-site-header__row--nav shtepit-site-header__row--nav-only">
             <div className="shtepit-site-header__modes">
               <MarketplaceModeNav variant="headerBar" />
             </div>
-            <div className="shtepit-site-header__nav-search">
-              <MarketplaceHeaderLocationDock />
-            </div>
             <div className="shtepit-site-header__nav-center">
-              <MarketplaceHeaderAskAiSearch compact />
+              <MarketplaceHeaderAskAiSearch className="shtepit-header-ask-ai-search--header-center" />
             </div>
             <div className="shtepit-header-control-ring shtepit-site-header__actions">
               <MarketplaceFavoritesNavLink className="shtepit-favorites-nav--header" />

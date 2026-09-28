@@ -111,7 +111,7 @@ export function InteractiveSearchHero({
 
           <div className="shtepit-hero__landscape-inner">
             <div className="shtepit-hero__mode-zone">
-              <div className="shtepit-hero__mode-logo shtepit-hero__mode-logo--compact">
+              <div className="shtepit-hero__mode-logo shtepit-hero__mode-logo--compact shtepit-hero__mode-logo--xl">
                 <ShtepitHeroLogo asLink />
               </div>
               <MarketplaceModeNav variant="heroLandscape" />

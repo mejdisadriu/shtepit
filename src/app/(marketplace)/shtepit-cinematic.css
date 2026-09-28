@@ -622,32 +622,43 @@
   display: none !important;
 }
 
-.shtepit-hero--cinematic .shtepit-hero__mode-logo--compact {
-  width: min(94vw, 42rem);
+.shtepit-hero--cinematic .shtepit-hero__mode-logo--compact.shtepit-hero__mode-logo--xl,
+.shtepit-hero--cinematic .shtepit-hero__mode-logo--xl {
+  width: min(98vw, 56rem);
+  transform: scale(1.08);
+  transform-origin: center top;
 }
 
-.shtepit-hero--cinematic .shtepit-hero__mode-logo--compact .shtepit-hero-logo-image {
-  width: min(94vw, 38rem);
-  max-height: min(42vw, 14rem);
+.shtepit-hero--cinematic .shtepit-hero__mode-logo--compact.shtepit-hero__mode-logo--xl .shtepit-hero-logo-image,
+.shtepit-hero--cinematic .shtepit-hero__mode-logo--xl .shtepit-hero-logo-image {
+  width: min(98vw, 52rem);
+  max-height: min(58vw, 22rem);
   object-fit: contain;
 }
 
 @media (min-width: 640px) {
-  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact {
-    width: min(88vw, 44rem);
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact.shtepit-hero__mode-logo--xl,
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--xl {
+    width: min(96vw, 58rem);
+    transform: scale(1.1);
   }
 
-  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact .shtepit-hero-logo-image {
-    width: min(88vw, 40rem);
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact.shtepit-hero__mode-logo--xl .shtepit-hero-logo-image,
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--xl .shtepit-hero-logo-image {
+    width: min(96vw, 54rem);
   }
 }
 
 @media (min-width: 1024px) {
-  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact {
-    width: min(720px, 46rem);
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact.shtepit-hero__mode-logo--xl,
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--xl {
+    width: min(920px, 60rem);
+    transform: scale(1.12);
   }
 
-  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact .shtepit-hero-logo-image {
-    width: min(680px, 42rem);
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact.shtepit-hero__mode-logo--xl .shtepit-hero-logo-image,
+  .shtepit-hero--cinematic .shtepit-hero__mode-logo--xl .shtepit-hero-logo-image {
+    width: min(880px, 56rem);
+    max-height: min(320px, 24rem);
   }
 }
