@@ -65,7 +65,6 @@ export function InteractiveSearchHero({
 
   return (
     <div className="shtepit-hero-stack shtepit-hero-stack--portal">
-      <div className="shtepit-hero-portal__halo" aria-hidden />
       <form
         method="get"
         action="/marketplace#listings"

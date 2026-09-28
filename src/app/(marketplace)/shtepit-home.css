@@ -348,8 +348,8 @@
 }
 
 .shtepit-site-header__location-dock--center {
-  width: min(100%, 34rem);
-  max-width: min(88vw, 34rem);
+  width: min(100%, 26rem);
+  max-width: min(88vw, 26rem);
 }
 
 .shtepit-header-location-dock--slim .shtepit-header-location-dock__label {
@@ -357,17 +357,20 @@
 }
 
 .shtepit-header-location-dock--slim .shtepit-header-location-dock__shell {
-  min-height: 1.95rem;
-  padding-block: 0.15rem;
+  min-height: 1.55rem;
+  padding-block: 0.1rem;
+  padding-inline: 0.45rem 0.35rem;
+  border-radius: 11px;
 }
 
 .shtepit-header-location-dock--slim .shtepit-header-location-dock__input {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
 }
 
 .shtepit-header-location-dock--slim .shtepit-header-location-dock__submit {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 8px;
 }
 
 .shtepit-site-header .shtepit-header-ask-ai-search--header-center {
