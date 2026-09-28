@@ -623,31 +623,31 @@
 }
 
 .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact {
-  width: min(86vw, 22rem);
+  width: min(94vw, 42rem);
 }
 
 .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact .shtepit-hero-logo-image {
-  width: min(86vw, 20rem);
-  max-height: min(28vw, 7.5rem);
+  width: min(94vw, 38rem);
+  max-height: min(42vw, 14rem);
   object-fit: contain;
 }
 
 @media (min-width: 640px) {
   .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact {
-    width: min(72vw, 24rem);
+    width: min(88vw, 44rem);
   }
 
   .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact .shtepit-hero-logo-image {
-    width: min(72vw, 22rem);
+    width: min(88vw, 40rem);
   }
 }
 
 @media (min-width: 1024px) {
   .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact {
-    width: min(520px, 26rem);
+    width: min(720px, 46rem);
   }
 
   .shtepit-hero--cinematic .shtepit-hero__mode-logo--compact .shtepit-hero-logo-image {
-    width: min(480px, 24rem);
+    width: min(680px, 42rem);
   }
 }

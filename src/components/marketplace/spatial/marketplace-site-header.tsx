@@ -4,7 +4,10 @@ import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { MarketplaceHeaderAskAiSearch } from "@/components/marketplace/marketplace-header-search";
+import {
+  MarketplaceHeaderAskAiSearch,
+  MarketplaceHeaderLocationDock,
+} from "@/components/marketplace/marketplace-header-search";
 import { MarketplaceHeaderAuth } from "@/components/marketplace/marketplace-header-auth";
 import { MarketplaceAddPropertyButton } from "@/components/marketplace/marketplace-add-property-chip";
 import { MarketplaceFavoritesNavLink } from "@/components/marketplace/marketplace-favorites-nav-link";
@@ -68,7 +71,8 @@ export function MarketplaceSiteHeader() {
             <div className="shtepit-site-header__modes">
               <MarketplaceModeNav variant="headerBar" />
             </div>
-            <MarketplaceHeaderAskAiSearch />
+            <MarketplaceHeaderLocationDock className="shtepit-site-header__location-dock" />
+            <MarketplaceHeaderAskAiSearch compact />
             <div className="shtepit-header-control-ring shtepit-site-header__actions shtepit-site-header__actions--mobile">
               <MarketplaceFavoritesNavLink className="shtepit-favorites-nav--header" />
               <MarketplaceAddPropertyButton variant="header" />
@@ -83,8 +87,11 @@ export function MarketplaceSiteHeader() {
             <div className="shtepit-site-header__modes">
               <MarketplaceModeNav variant="headerBar" />
             </div>
+            <div className="shtepit-site-header__nav-search">
+              <MarketplaceHeaderLocationDock />
+            </div>
             <div className="shtepit-site-header__nav-center">
-              <MarketplaceHeaderAskAiSearch />
+              <MarketplaceHeaderAskAiSearch compact />
             </div>
             <div className="shtepit-header-control-ring shtepit-site-header__actions">
               <MarketplaceFavoritesNavLink className="shtepit-favorites-nav--header" />

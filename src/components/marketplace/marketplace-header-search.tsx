@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useId, useRef, useState } from "react";
 import { Loader2, MapPin, Search, Sparkles } from "lucide-react";
 
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
@@ -14,6 +14,130 @@ import type { MarketplaceAiFinderResult } from "@/lib/marketplace/ai-finder-type
 import { cn } from "@/lib/utils";
 
 const PRESERVE_PARAMS = ["transactionType", "view", "sort", "propertyType"] as const;
+
+const HEADER_CITY_SUGGESTIONS = [
+  "Prishtina",
+  "Prizren",
+  "Peja",
+  "Ferizaj",
+  "Gjakova",
+  "Mitrovica",
+  "Ulpiana",
+  "Dardania",
+];
+
+function PreserveMarketplaceParams() {
+  const searchParams = useSearchParams();
+  return (
+    <>
+      {PRESERVE_PARAMS.map((key) => {
+        const value = searchParams.get(key);
+        if (!value) return null;
+        return <input key={key} type="hidden" name={key} value={value} />;
+      })}
+    </>
+  );
+}
+
+/** Hero-style location search for the sticky header (city / area picker). */
+export function MarketplaceHeaderLocationDock({ className }: { className?: string }) {
+  const { t } = useMarketplaceLocale();
+  const searchParams = useSearchParams();
+  const panelId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const defaultQ = searchParams.get("q") ?? "";
+  const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  return (
+    <form
+      method="get"
+      action="/marketplace#listings"
+      className={cn(
+        "shtepit-header-location-dock",
+        (focused || open) && "is-focused",
+        className,
+      )}
+      role="search"
+      aria-label={t.hero.whereLooking}
+      onSubmit={() => {
+        setOpen(false);
+        setFocused(false);
+      }}
+    >
+      <PreserveMarketplaceParams />
+      <label htmlFor="shtepit-header-location-q" className="shtepit-header-location-dock__label">
+        <MapPin className="size-3.5 stroke-[2.5]" aria-hidden />
+        <span>{t.hero.whereLooking}</span>
+      </label>
+      <div
+        className={cn(
+          "shtepit-header-location-dock__shell",
+          (focused || open) && "is-active",
+        )}
+      >
+        <span className="shtepit-header-location-dock__pin" aria-hidden>
+          <MapPin className="size-[17px] stroke-[2.5]" />
+        </span>
+        <input
+          ref={inputRef}
+          id="shtepit-header-location-q"
+          type="search"
+          name="q"
+          defaultValue={defaultQ}
+          className="shtepit-header-location-dock__input"
+          placeholder="Prishtina, neighborhood or area"
+          autoComplete="off"
+          aria-expanded={open}
+          aria-controls={panelId}
+          enterKeyHint="search"
+          onFocus={() => {
+            setOpen(true);
+            setFocused(true);
+          }}
+          onBlur={() => {
+            window.setTimeout(() => setOpen(false), 140);
+          }}
+        />
+        <button
+          type="submit"
+          className="shtepit-header-location-dock__submit"
+          aria-label={t.header.locationSearch}
+        >
+          <Search className="size-4 stroke-[2.35]" aria-hidden />
+        </button>
+      </div>
+      {open ? (
+        <div
+          id={panelId}
+          role="listbox"
+          className="shtepit-header-location-dock__panel"
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          <p className="shtepit-hero__location-panel-title">Popular areas</p>
+          <ul className="shtepit-hero__location-panel-list">
+            {HEADER_CITY_SUGGESTIONS.map((place) => (
+              <li key={place}>
+                <button
+                  type="button"
+                  className="shtepit-hero__location-option"
+                  onClick={() => {
+                    if (inputRef.current) {
+                      inputRef.current.value = place;
+                    }
+                    setOpen(false);
+                  }}
+                >
+                  {place}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </form>
+  );
+}
 
 export function MarketplaceHeaderLocationSearch({ className }: { className?: string }) {
   const { t } = useMarketplaceLocale();
@@ -59,7 +183,13 @@ export function MarketplaceHeaderLocationSearch({ className }: { className?: str
   );
 }
 
-export function MarketplaceHeaderAskAiSearch({ className }: { className?: string }) {
+export function MarketplaceHeaderAskAiSearch({
+  className,
+  compact = false,
+}: {
+  className?: string;
+  compact?: boolean;
+}) {
   const { t } = useMarketplaceLocale();
   const router = useRouter();
   const [aiMessage, setAiMessage] = useState("");
@@ -106,7 +236,11 @@ export function MarketplaceHeaderAskAiSearch({ className }: { className?: string
 
   return (
     <form
-      className={cn("shtepit-header-ask-ai-search shtepit-header-ask-ai-search--nav", className)}
+      className={cn(
+        "shtepit-header-ask-ai-search shtepit-header-ask-ai-search--nav",
+        compact && "shtepit-header-ask-ai-search--compact",
+        className,
+      )}
       role="search"
       aria-label={t.askAi.aria}
       onSubmit={(event) => void onAiSubmit(event)}
