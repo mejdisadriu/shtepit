@@ -30,7 +30,7 @@ function parseListQueryFromParams(searchParams: URLSearchParams) {
 export function MarketplaceModeNav({
   variant = "header",
 }: {
-  variant?: "header" | "hero" | "heroLandscape" | "headerBar";
+  variant?: "header" | "hero" | "heroLandscape" | "heroPortal" | "headerBar";
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -92,15 +92,17 @@ export function MarketplaceModeNav({
   ];
 
   const isLandscape = variant === "heroLandscape";
+  const isPortal = variant === "heroPortal";
   const isHeaderBar = variant === "headerBar";
   const isWarmTextSquare = isHeaderBar || isLandscape;
 
   return (
     <nav
       className={cn(
+        isPortal && "shtepit-hero-portal-tabs",
         isLandscape && "shtepit-hero-mode shtepit-hero-mode--text-only",
         isHeaderBar && "shtepit-header-mode shtepit-header-mode--text-only",
-        !isLandscape && !isHeaderBar && "shtepit-mode-segment",
+        !isLandscape && !isHeaderBar && !isPortal && "shtepit-mode-segment",
         variant === "hero" && "shtepit-mode-segment--hero",
         variant === "header" && "shtepit-mode-segment--header",
       )}
@@ -108,9 +110,10 @@ export function MarketplaceModeNav({
     >
       <div
         className={cn(
+          isPortal && "shtepit-hero-portal-tabs__row",
           isLandscape && "shtepit-hero-mode__row",
           isHeaderBar && "shtepit-header-mode__row",
-          !isLandscape && !isHeaderBar && "shtepit-mode-segment__row",
+          !isLandscape && !isHeaderBar && !isPortal && "shtepit-mode-segment__row",
         )}
         role="group"
         aria-label={t.nav.modeAria}
@@ -121,7 +124,14 @@ export function MarketplaceModeNav({
             (mode.key !== "auction" &&
               listingTransaction === mode.key &&
               !searchParams.get("transactionType"));
-          const inner = isWarmTextSquare ? (
+          const inner = isPortal ? (
+            <>
+              {mode.label}
+              {mode.soon ? (
+                <span className="shtepit-hero-portal-tabs__soon">{t.nav.soon}</span>
+              ) : null}
+            </>
+          ) : isWarmTextSquare ? (
             <>
               <span className="shtepit-mode-cta-led__icon" aria-hidden>
                 <MarketplaceModeIcon
@@ -154,15 +164,16 @@ export function MarketplaceModeNav({
             </>
           );
           const className = cn(
+            isPortal && "shtepit-hero-portal-tabs__item",
             isLandscape && "shtepit-hero-mode__ctl",
             isHeaderBar && "shtepit-header-mode__ctl",
-            !isLandscape && !isHeaderBar && "shtepit-mode-segment__item",
+            !isLandscape && !isHeaderBar && !isPortal && "shtepit-mode-segment__item",
             isWarmTextSquare && "shtepit-mode-cta-led",
-            mode.modeClass,
+            !isPortal && mode.modeClass,
             isActive && "is-active",
           );
 
-          const ledLayers = isWarmTextSquare ? (
+          const ledLayers = isWarmTextSquare && !isPortal ? (
             <span className="shtepit-mode-cta-led__halo" aria-hidden />
           ) : null;
 

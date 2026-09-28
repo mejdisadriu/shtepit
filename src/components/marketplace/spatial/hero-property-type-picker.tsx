@@ -42,7 +42,7 @@ export function HeroPropertyTypePicker({
 }: {
   defaultValue?: string;
   onOpenChange?: (open: boolean) => void;
-  variant?: "default" | "dock";
+  variant?: "default" | "dock" | "inline";
 }) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -75,6 +75,7 @@ export function HeroPropertyTypePicker({
         className={cn(
           "shtepit-type-trigger flex w-full min-w-0 items-center gap-2 text-left",
           variant === "dock" && "shtepit-type-trigger--dock",
+          variant === "inline" && "shtepit-type-trigger--inline",
         )}
         aria-expanded={open}
         aria-controls={listId}

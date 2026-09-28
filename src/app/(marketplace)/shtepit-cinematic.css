@@ -74,9 +74,10 @@
 }
 
 .shtepit-home:has(.shtepit-browse) .shtepit-browse > .shtepit-hero-stack--blue-bleed + *,
+.shtepit-home:has(.shtepit-browse) .shtepit-browse > .shtepit-hero-stack--portal + *,
 .shtepit-home:has(.shtepit-browse) .shtepit-browse-below-hero,
 .shtepit-home:has(.shtepit-browse) .shtepit-browse-listings,
-.shtepit-home:has(.shtepit-browse) .shtepit-browse > *:not(.shtepit-hero-stack--blue-bleed) {
+.shtepit-home:has(.shtepit-browse) .shtepit-browse > *:not(.shtepit-hero-stack--blue-bleed):not(.shtepit-hero-stack--portal) {
   background: var(--background) !important;
 }
 
@@ -660,5 +661,457 @@
   .shtepit-hero--cinematic .shtepit-hero__mode-logo--xl .shtepit-hero-logo-image {
     width: min(880px, 56rem);
     max-height: min(320px, 24rem);
+  }
+}
+
+/* —— Portal hero (immobiliare-inspired, Shtepit identity) —— */
+.shtepit-hero-stack--portal {
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+  padding: 0.25rem 0 0.5rem;
+}
+
+.shtepit-hero--portal {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.shtepit-hero-portal__card {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(1.35rem, 3.5vw, 2rem) clamp(1rem, 3vw, 1.75rem) clamp(1.1rem, 2.5vw, 1.5rem);
+  border-radius: clamp(1.15rem, 2.5vw, 1.65rem);
+  color: rgb(248 250 252);
+  background: linear-gradient(180deg, #0077e6 0%, #0066cc 52%, #005bb5 100%);
+  box-shadow:
+    0 20px 50px rgb(0 40 100 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+
+.shtepit-hero-portal__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: clamp(0.85rem, 2vh, 1.15rem);
+  text-align: center;
+}
+
+.shtepit-hero-portal__brand .shtepit-hero-logo-image {
+  width: min(88vw, 17rem);
+  max-height: 4.5rem;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.2));
+}
+
+.shtepit-hero-portal__tagline {
+  margin: 0;
+  max-width: 36rem;
+  font-family: var(--font-display);
+  font-size: clamp(0.8125rem, 1.8vw, 0.9375rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgb(255 255 255 / 0.88);
+}
+
+.shtepit-hero-portal__search-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.shtepit-hero-portal-tabs__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 1.25rem;
+  padding-inline: 0.15rem;
+}
+
+.shtepit-hero-portal-tabs__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.1rem 0.55rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.78);
+  text-decoration: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.shtepit-hero-portal-tabs__item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.15rem;
+  height: 2px;
+  border-radius: 999px;
+  background: rgb(255 255 255);
+  transform: scaleX(0);
+  transition: transform 200ms ease;
+}
+
+.shtepit-hero-portal-tabs__item:hover {
+  color: rgb(255 255 255 / 0.95);
+}
+
+.shtepit-hero-portal-tabs__item.is-active {
+  color: #fff;
+}
+
+.shtepit-hero-portal-tabs__item.is-active::after {
+  transform: scaleX(1);
+}
+
+.shtepit-hero-portal-tabs__soon {
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.65);
+}
+
+.shtepit-hero-portal__bar-wrap {
+  position: relative;
+}
+
+.shtepit-hero-portal__bar {
+  display: flex;
+  align-items: stretch;
+  min-height: 3.35rem;
+  border-radius: 999px;
+  background: rgb(255 255 255);
+  box-shadow: 0 8px 28px rgb(0 30 80 / 0.22);
+  overflow: hidden;
+}
+
+.shtepit-hero-portal__bar-loc {
+  display: flex;
+  flex: 1 1 40%;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.35rem 0.85rem 0.35rem 1rem;
+  cursor: text;
+}
+
+.shtepit-hero-portal__bar-search-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  color: rgb(100 116 139);
+  stroke-width: 2.35;
+}
+
+.shtepit-hero-portal__bar-input {
+  min-width: 0;
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.875rem, 1.6vw, 1rem);
+  font-weight: 600;
+  color: rgb(15 23 42);
+  outline: none;
+}
+
+.shtepit-hero-portal__bar-input::placeholder {
+  color: rgb(148 163 184);
+  font-weight: 600;
+}
+
+.shtepit-hero-portal__bar-divider {
+  align-self: stretch;
+  width: 1px;
+  margin-block: 0.65rem;
+  background: rgb(226 232 240);
+  flex-shrink: 0;
+}
+
+.shtepit-hero-portal__bar-type {
+  display: flex;
+  flex: 0 1 min(34%, 15rem);
+  align-items: center;
+  min-width: 0;
+  padding-inline: 0.65rem;
+}
+
+.shtepit-type-trigger--inline {
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.shtepit-type-trigger--inline span {
+  font-size: 0.875rem !important;
+  font-weight: 650 !important;
+}
+
+.shtepit-hero-portal__bar-filter {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  margin-inline: 0.15rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgb(51 65 85);
+  transition: background 160ms ease;
+}
+
+.shtepit-hero-portal__bar-filter:hover,
+.shtepit-hero-portal__bar-filter.is-active {
+  background: rgb(241 245 249);
+}
+
+.shtepit-hero-portal__bar-cta {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 7.25rem;
+  padding: 0 1.35rem;
+  border: 0;
+  border-radius: 999px;
+  margin: 0.28rem;
+  margin-left: 0;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(180deg, #ff4d4d 0%, #e30613 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  cursor: pointer;
+  transition: filter 160ms ease;
+}
+
+.shtepit-hero-portal__bar-cta:hover {
+  filter: brightness(1.05);
+}
+
+.shtepit-hero-portal__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.22);
+}
+
+.shtepit-hero-portal__filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: min(100%, 8rem);
+  flex: 1 1 8rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.shtepit-hero-portal__filter input {
+  height: 2.25rem;
+  padding: 0 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: rgb(255 255 255 / 0.95);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(15 23 42);
+}
+
+.shtepit-hero-portal__places {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 0.55rem;
+  border-radius: 16px;
+  background: rgb(255 255 255);
+  box-shadow: 0 18px 40px rgb(15 23 42 / 0.22);
+}
+
+.shtepit-hero-portal__places-title {
+  margin: 0 0 0.35rem;
+  padding-inline: 0.35rem;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(100 116 139);
+}
+
+.shtepit-hero-portal__places-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shtepit-hero-portal__places-option {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(15 23 42);
+  cursor: pointer;
+}
+
+.shtepit-hero-portal__places-option:hover {
+  background: rgb(241 245 249);
+}
+
+.shtepit-hero-portal__trust {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.85rem;
+}
+
+.shtepit-hero-portal__trust-line,
+.shtepit-hero-portal__trust-empty {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.88);
+  background: rgb(0 0 0 / 0.12);
+}
+
+.shtepit-hero-portal__trust-badge {
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.95);
+  background: rgb(255 255 255 / 0.16);
+}
+
+.shtepit-hero-portal__quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.65rem, 2.5vw, 1.25rem);
+  max-width: 1180px;
+  margin: 0.85rem auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shtepit-hero-portal__quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: 5.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.shtepit-hero-portal__quick-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.35rem;
+  height: 3.35rem;
+  border-radius: 14px;
+  color: rgb(37 99 235);
+  background: linear-gradient(180deg, rgb(239 246 255) 0%, rgb(219 234 254) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 4px 14px rgb(37 99 235 / 0.12);
+}
+
+.shtepit-hero-portal__quick-item--ai .shtepit-hero-portal__quick-icon {
+  color: rgb(109 40 217);
+  background: linear-gradient(145deg, rgb(250 245 255) 0%, rgb(233 213 255) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 4px 16px rgb(147 51 234 / 0.18);
+}
+
+.shtepit-hero-portal__quick-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: rgb(51 65 85);
+}
+
+.shtepit-hero-portal__quick-item--lang {
+  width: auto;
+  min-width: 5.25rem;
+}
+
+.shtepit-lang-switch--portal {
+  margin-top: 0.15rem;
+}
+
+@media (max-width: 767px) {
+  .shtepit-hero-portal__bar {
+    flex-wrap: wrap;
+    border-radius: 20px;
+    padding-bottom: 0.35rem;
+  }
+
+  .shtepit-hero-portal__bar-loc {
+    flex: 1 1 100%;
+    border-bottom: 1px solid rgb(226 232 240);
+  }
+
+  .shtepit-hero-portal__bar-type {
+    flex: 1 1 auto;
+    padding-block: 0.35rem;
+  }
+
+  .shtepit-hero-portal__bar-divider {
+    display: none;
+  }
+
+  .shtepit-hero-portal__bar-cta {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0.35rem 0.35rem 0;
+  }
+
+  .shtepit-hero-portal__brand .shtepit-hero-logo-image {
+    width: min(92vw, 14rem);
   }
 }

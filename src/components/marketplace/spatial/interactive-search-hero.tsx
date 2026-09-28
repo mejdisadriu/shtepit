@@ -2,10 +2,13 @@
 
 import type { FormEvent, ReactNode } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { useFloatingActionsOptional } from "@/components/floating-actions/floating-actions-context";
+import { navigateToAddProperty } from "@/lib/marketplace/add-property-flow";
 import { ShtepitHeroLogo } from "@/components/marketplace/shtepit-hero-logo";
-import { HeroCinematicAtmosphere } from "@/components/marketplace/spatial/hero-cinematic-atmosphere";
 import { HeroPropertyTypePicker } from "@/components/marketplace/spatial/hero-property-type-picker";
 import { MarketplaceLanguageSwitcher } from "@/components/marketplace/marketplace-language-switcher";
 import { useMarketplaceBrowseMode } from "@/components/marketplace/marketplace-accent";
@@ -13,7 +16,14 @@ import { MarketplaceModeNav } from "@/components/marketplace/spatial/marketplace
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
 import type { PopularMarketplaceLocation } from "@/lib/marketplace/queries";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
-import { MapPin, PenLine, Search } from "lucide-react";
+import {
+  Heart,
+  PenLine,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const HeroDrawAreaOverlay = dynamic(
@@ -23,15 +33,6 @@ const HeroDrawAreaOverlay = dynamic(
     ),
   { ssr: false },
 );
-
-const NEIGHBORHOOD_SUGGESTIONS = [
-  "Ulpiana",
-  "Bregu i Diellit",
-  "Veternik",
-  "Mati 1",
-  "Dardania",
-  "Arberia",
-];
 
 export function InteractiveSearchHero({
   query,
@@ -45,14 +46,15 @@ export function InteractiveSearchHero({
   const locationPanelId = useId();
   const locationInputRef = useRef<HTMLInputElement>(null);
   const heroFormRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  const floating = useFloatingActionsOptional();
   const [locationOpen, setLocationOpen] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [drawOverlayOpen, setDrawOverlayOpen] = useState(false);
 
   const focusLocation = useCallback(() => {
     locationInputRef.current?.focus();
     setLocationOpen(true);
-    setFocused(true);
   }, []);
 
   useEffect(() => {
@@ -63,7 +65,6 @@ export function InteractiveSearchHero({
       }
       if (event.key === "Escape") {
         setLocationOpen(false);
-        setFocused(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -72,11 +73,10 @@ export function InteractiveSearchHero({
 
   const onSubmit = (_event: FormEvent) => {
     setLocationOpen(false);
-    setFocused(false);
   };
 
   const citySuggestions = popularAreas.map((p) => p.city);
-  const places = [...new Set([...citySuggestions, "Prishtina", "Prizren", "Peja", "Ferizaj"])];
+  const places = [...new Set([...citySuggestions, "Prishtina", "Prizren", "Peja", "Ferizaj", "Gjakova"])];
 
   const browseMode = useMarketplaceBrowseMode();
   const { t } = useMarketplaceLocale();
@@ -93,142 +93,115 @@ export function InteractiveSearchHero({
   }, []);
 
   return (
-    <div className="shtepit-hero-stack shtepit-hero-stack--blue-bleed">
+    <div className="shtepit-hero-stack shtepit-hero-stack--portal">
       <form
         ref={heroFormRef}
         method="get"
-        action="/marketplace"
+        action="/marketplace#listings"
         className="shtepit-hero-form"
         onSubmit={onSubmit}
       >
-        <section
-          className="shtepit-hero shtepit-hero--landscape shtepit-hero--cosmos shtepit-hero--cinematic"
-          aria-label="Shtepit.com"
-        >
-          <div className="shtepit-hero__sky" aria-hidden>
-            <HeroCinematicAtmosphere />
-          </div>
+        <section className="shtepit-hero shtepit-hero--portal" aria-label="Shtepit.com">
+          <div className="shtepit-hero-portal__card">
+            <header className="shtepit-hero-portal__brand">
+              <ShtepitHeroLogo asLink />
+              <p className="shtepit-hero-portal__tagline">{t.hero.brandStatement}</p>
+            </header>
 
-          <div className="shtepit-hero__landscape-inner">
-            <div className="shtepit-hero__mode-zone">
-              <div className="shtepit-hero__mode-logo shtepit-hero__mode-logo--compact shtepit-hero__mode-logo--xl">
-                <ShtepitHeroLogo asLink />
-              </div>
-              <MarketplaceModeNav variant="heroLandscape" />
-            </div>
+            <div className="shtepit-hero-portal__search-block">
+              <MarketplaceModeNav variant="heroPortal" />
 
-            <div className="shtepit-hero__grass-zone">
-              <div
-                className={cn(
-                  "shtepit-hero__location-dock shtepit-hero__location-dock--glass",
-                  (focused || locationOpen) && "is-focused",
-                )}
-              >
-                <div className="shtepit-hero__location-dock-glass" aria-hidden />
-                <label htmlFor="marketplace-hero-q" className="shtepit-hero__location-label">
-                  <MapPin className="shtepit-hero__location-label-icon" aria-hidden />
-                  {t.hero.whereLooking}
-                </label>
-                <div
-                  className={cn(
-                    "shtepit-hero__location-shell",
-                    (focused || locationOpen) && "is-active",
-                  )}
-                >
-                  <div className="shtepit-hero__location-row">
-                    <span className="shtepit-hero__pin-well" aria-hidden>
-                      <MapPin className="size-[21px] stroke-[2.5]" />
-                    </span>
+              <div className="shtepit-hero-portal__bar-wrap">
+                <div className="shtepit-hero-portal__bar">
+                  <label className="shtepit-hero-portal__bar-loc" htmlFor="marketplace-hero-q">
+                    <Search className="shtepit-hero-portal__bar-search-icon" aria-hidden />
                     <input
-                    ref={locationInputRef}
-                    id="marketplace-hero-q"
-                    name="q"
-                    defaultValue={query.q}
-                    placeholder="Prishtina, neighborhood or area"
-                    autoComplete="off"
-                    aria-expanded={locationOpen}
-                    aria-controls={locationPanelId}
-                    className="shtepit-hero__location-input"
-                    onFocus={() => {
-                      setLocationOpen(true);
-                      setFocused(true);
-                    }}
-                    onBlur={() => {
-                      window.setTimeout(() => setLocationOpen(false), 140);
-                    }}
-                  />
-                  <button
-                    type="submit"
-                    className="shtepit-hero__search-well"
-                    aria-label={searchLabel}
-                  >
-                    <Search className="size-5 stroke-[2.35]" aria-hidden />
-                  </button>
+                      ref={locationInputRef}
+                      id="marketplace-hero-q"
+                      name="q"
+                      defaultValue={query.q}
+                      placeholder="Prishtina, lagje ose zonë…"
+                      autoComplete="off"
+                      aria-expanded={locationOpen}
+                      aria-controls={locationPanelId}
+                      className="shtepit-hero-portal__bar-input"
+                      onFocus={() => setLocationOpen(true)}
+                      onBlur={() => {
+                        window.setTimeout(() => setLocationOpen(false), 140);
+                      }}
+                    />
+                  </label>
+
+                  <span className="shtepit-hero-portal__bar-divider" aria-hidden />
+
+                  <div className="shtepit-hero-portal__bar-type">
+                    <HeroPropertyTypePicker variant="inline" defaultValue={query.propertyType ?? ""} />
                   </div>
+
+                  <button
+                    type="button"
+                    className={cn(
+                      "shtepit-hero-portal__bar-filter",
+                      filtersOpen && "is-active",
+                    )}
+                    aria-expanded={filtersOpen}
+                    aria-label={t.hero.minPrice}
+                    onClick={() => setFiltersOpen((open) => !open)}
+                  >
+                    <SlidersHorizontal className="size-[18px]" aria-hidden />
+                  </button>
+
+                  <button type="submit" className="shtepit-hero-portal__bar-cta" aria-label={searchLabel}>
+                    <Search className="size-[17px] stroke-[2.5]" aria-hidden />
+                    <span>{t.hero.searchCta}</span>
+                  </button>
                 </div>
 
-                <div className="shtepit-hero__filter-row">
-                  <label className="shtepit-hero__filter-chip shtepit-hero__filter-chip--price">
-                    <span className="shtepit-hero__filter-chip-label">{t.hero.minPrice}</span>
-                    <span className="shtepit-hero__filter-chip-field">
-                      <span className="shtepit-hero__filter-currency" aria-hidden>
-                        €
-                      </span>
+                {filtersOpen ? (
+                  <div className="shtepit-hero-portal__filters">
+                    <label className="shtepit-hero-portal__filter">
+                      <span>{t.hero.minPrice}</span>
                       <input
                         type="number"
                         name="minPrice"
                         min={0}
                         step={50}
                         inputMode="numeric"
-                        className="shtepit-hero__filter-input"
                         defaultValue={query.minPrice ?? ""}
                         placeholder="0"
                         aria-label={t.filters.minPrice}
                       />
-                    </span>
-                  </label>
-                  <label className="shtepit-hero__filter-chip shtepit-hero__filter-chip--price">
-                    <span className="shtepit-hero__filter-chip-label">{t.hero.maxPrice}</span>
-                    <span className="shtepit-hero__filter-chip-field">
-                      <span className="shtepit-hero__filter-currency" aria-hidden>
-                        €
-                      </span>
+                    </label>
+                    <label className="shtepit-hero-portal__filter">
+                      <span>{t.hero.maxPrice}</span>
                       <input
                         type="number"
                         name="maxPrice"
                         min={0}
                         step={50}
                         inputMode="numeric"
-                        className="shtepit-hero__filter-input"
                         defaultValue={query.maxPrice ?? ""}
                         placeholder="Any"
                         aria-label={t.filters.maxPrice}
                       />
-                    </span>
-                  </label>
-                  <div className="shtepit-hero__filter-chip shtepit-hero__filter-chip--type">
-                    <span className="shtepit-hero__filter-chip-label">{t.hero.propertyType}</span>
-                    <HeroPropertyTypePicker
-                      variant="dock"
-                      defaultValue={query.propertyType ?? ""}
-                    />
+                    </label>
                   </div>
-                </div>
+                ) : null}
 
                 {locationOpen ? (
                   <div
                     id={locationPanelId}
                     role="listbox"
-                    className="shtepit-hero__location-panel"
+                    className="shtepit-hero-portal__places"
                     onMouseDown={(event) => event.preventDefault()}
                   >
-                    <p className="shtepit-hero__location-panel-title">Popular areas</p>
-                    <ul className="shtepit-hero__location-panel-list">
+                    <p className="shtepit-hero-portal__places-title">{t.hero.whereLooking}</p>
+                    <ul className="shtepit-hero-portal__places-list">
                       {places.slice(0, 8).map((place) => (
                         <li key={place}>
                           <button
                             type="button"
-                            className="shtepit-hero__location-option"
+                            className="shtepit-hero-portal__places-option"
                             onClick={() => {
                               if (locationInputRef.current) {
                                 locationInputRef.current.value = place;
@@ -245,20 +218,62 @@ export function InteractiveSearchHero({
                 ) : null}
               </div>
             </div>
-          </div>
 
-          <div className="shtepit-hero-post mx-auto w-full max-w-6xl px-1 sm:px-3 lg:max-w-[1180px]">
-            <div className="shtepit-hero-post__filters flex flex-wrap items-end justify-between gap-3">
-              <button type="button" className="shtepit-draw-area-btn" onClick={openMapDraw}>
-                <PenLine className="size-4" aria-hidden />
-                {t.hero.drawOnMap}
-              </button>
-              <MarketplaceLanguageSwitcher className="shtepit-lang-switch--hero shrink-0" />
-            </div>
-            <div className="shtepit-availability-line mt-3">{availabilityLine}</div>
+            <div className="shtepit-hero-portal__trust">{availabilityLine}</div>
           </div>
         </section>
       </form>
+
+      <ul className="shtepit-hero-portal__quick">
+        <li>
+          <button
+            type="button"
+            className="shtepit-hero-portal__quick-item shtepit-hero-portal__quick-item--ai"
+            onClick={() => floating?.openAiFinder()}
+          >
+          <span className="shtepit-hero-portal__quick-icon" aria-hidden>
+            <Sparkles className="size-[22px]" strokeWidth={2.1} />
+          </span>
+          <span className="shtepit-hero-portal__quick-label">{t.hero.quickAi}</span>
+        </button>
+        </li>
+        <li>
+        <button
+          type="button"
+          className="shtepit-hero-portal__quick-item"
+          onClick={() => navigateToAddProperty(router)}
+        >
+          <span className="shtepit-hero-portal__quick-icon" aria-hidden>
+            <Plus className="size-[22px]" strokeWidth={2.4} />
+          </span>
+          <span className="shtepit-hero-portal__quick-label">{t.hero.quickPublish}</span>
+        </button>
+        </li>
+        <li>
+        <button
+          type="button"
+          className="shtepit-hero-portal__quick-item"
+          onClick={openMapDraw}
+        >
+          <span className="shtepit-hero-portal__quick-icon" aria-hidden>
+            <PenLine className="size-[21px]" strokeWidth={2.2} />
+          </span>
+          <span className="shtepit-hero-portal__quick-label">{t.hero.quickMap}</span>
+        </button>
+        </li>
+        <li>
+        <Link href="/marketplace/favorites" className="shtepit-hero-portal__quick-item">
+          <span className="shtepit-hero-portal__quick-icon" aria-hidden>
+            <Heart className="size-[21px]" strokeWidth={2.2} />
+          </span>
+          <span className="shtepit-hero-portal__quick-label">{t.hero.quickFavorites}</span>
+        </Link>
+        </li>
+        <li className="shtepit-hero-portal__quick-item shtepit-hero-portal__quick-item--lang">
+          <MarketplaceLanguageSwitcher className="shtepit-lang-switch--portal" />
+        </li>
+      </ul>
+
       <HeroDrawAreaOverlay
         open={drawOverlayOpen}
         onOpenChange={setDrawOverlayOpen}
@@ -279,17 +294,18 @@ export function ShtepitAvailabilityStat({
   const { t } = useMarketplaceLocale();
   if (count <= 0) {
     return (
-      <p className="text-[13px] text-muted-foreground">
-        {t.availability.empty}
-      </p>
+      <p className="shtepit-hero-portal__trust-empty">{t.availability.empty}</p>
     );
   }
   const label = count === 1 ? t.availability.one : t.availability.many;
   return (
-    <p className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+    <p className="shtepit-hero-portal__trust-line">
       {pulse ? <span className="shtepit-live-dot" aria-hidden /> : null}
       <span>
-        <strong className="font-semibold text-foreground">{count.toLocaleString()}</strong> {label}
+        <strong>{count.toLocaleString()}</strong> {label}
+      </span>
+      <span className="shtepit-hero-portal__trust-badge" aria-hidden>
+        Shtepit
       </span>
     </p>
   );
