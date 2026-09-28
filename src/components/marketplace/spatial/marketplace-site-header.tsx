@@ -1,20 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { MarketplaceHeaderLocationDock } from "@/components/marketplace/marketplace-header-search";
+import {
+  MarketplaceHeaderAskAiSearch,
+  MarketplaceHeaderLocationDock,
+} from "@/components/marketplace/marketplace-header-search";
 import { MarketplaceHeaderAuth } from "@/components/marketplace/marketplace-header-auth";
+import { MarketplaceAddPropertyButton } from "@/components/marketplace/marketplace-add-property-chip";
 import { MarketplaceFavoritesNavLink } from "@/components/marketplace/marketplace-favorites-nav-link";
-import { ShtepitWordmark } from "@/components/marketplace/shtepit-wordmark";
+import { MarketplaceModeNav } from "@/components/marketplace/spatial/marketplace-mode-nav";
 import { MarketplaceThemeToggle } from "@/components/marketplace/theme-toggle";
 
 export function MarketplaceSiteHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const onMarketplaceHome = pathname === "/marketplace";
-  const overHero = onMarketplaceHome;
+  const overHero = pathname === "/marketplace";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -23,37 +25,29 @@ export function MarketplaceSiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (onMarketplaceHome) {
-    return (
-      <header
-        className={`shtepit-site-header shtepit-site-header--minimal sticky top-0 z-40 w-full${scrolled ? " shtepit-site-header--scrolled" : ""}${overHero ? " shtepit-site-header--over-hero" : ""}`}
-      >
-        <div className="shtepit-site-header__plate shtepit-site-header__plate--minimal w-full max-w-none">
-          <div className="shtepit-site-header__minimal-spacer" aria-hidden />
-          <div className="shtepit-site-header__minimal-actions">
-            <MarketplaceThemeToggle />
-            <MarketplaceHeaderAuth />
-          </div>
-        </div>
-      </header>
-    );
-  }
-
   return (
     <header
-      className={`shtepit-site-header shtepit-site-header--slim sticky top-0 z-40 w-full${scrolled ? " shtepit-site-header--scrolled" : ""}`}
+      className={`shtepit-site-header shtepit-site-header--slim sticky top-0 z-40 w-full${scrolled ? " shtepit-site-header--scrolled" : ""}${overHero ? " shtepit-site-header--over-hero" : ""}`}
     >
       <div className="shtepit-site-header__plate w-full max-w-none">
         <div className="shtepit-site-header__theme-corner">
           <MarketplaceThemeToggle />
         </div>
-        <div className="shtepit-site-header__row shtepit-site-header__row--inner">
-          <Link href="/marketplace" className="shtepit-site-header__inner-mark hidden shrink-0 sm:inline-flex">
-            <ShtepitWordmark variant="compact" />
-          </Link>
-          <MarketplaceHeaderLocationDock className="shtepit-header-location-dock--white shtepit-header-location-dock--slim shtepit-site-header__inner-search" />
-          <div className="shtepit-site-header__inner-actions">
+
+        <div className="shtepit-site-header__row shtepit-site-header__row--location">
+          <MarketplaceHeaderLocationDock className="shtepit-header-location-dock--white shtepit-site-header__location-dock--center shtepit-header-location-dock--slim" />
+        </div>
+
+        <div className="shtepit-site-header__row shtepit-site-header__row--nav shtepit-site-header__row--nav-only">
+          <div className="shtepit-site-header__modes">
+            <MarketplaceModeNav variant="headerBar" />
+          </div>
+          <div className="shtepit-site-header__nav-center">
+            <MarketplaceHeaderAskAiSearch className="shtepit-header-ask-ai-search--header-center" />
+          </div>
+          <div className="shtepit-header-control-ring shtepit-site-header__actions">
             <MarketplaceFavoritesNavLink className="shtepit-favorites-nav--header" />
+            <MarketplaceAddPropertyButton variant="header" />
             <MarketplaceHeaderAuth />
           </div>
         </div>

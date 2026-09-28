@@ -371,22 +371,49 @@
 }
 
 .shtepit-site-header .shtepit-header-ask-ai-search--header-center {
-  width: min(100%, 26rem);
-  min-height: 2.75rem;
+  width: min(100%, 24rem);
+  min-height: 2.55rem;
   margin-inline: auto;
-  padding: 0.38rem 0.55rem 0.38rem 0.72rem;
+  padding: 0.35rem 0.55rem 0.35rem 0.68rem;
 }
 
-.shtepit-site-header .shtepit-header-ask-ai-search--header-mini.shtepit-header-ask-ai-search--compact {
-  width: min(100%, 8.5rem);
-  max-width: 8.5rem;
-  min-height: 1.7rem;
-  max-height: 1.75rem;
-  margin-inline: auto;
+.shtepit-site-header .shtepit-header-ask-ai-search--header-center .shtepit-header-ask-ai-search__brand-label {
+  display: inline;
+  font-size: 0.75rem;
 }
 
-.shtepit-site-header .shtepit-header-ask-ai-search--header-mini .shtepit-header-ask-ai-search__input {
-  font-size: 0.625rem;
+.shtepit-site-header .shtepit-header-ask-ai-search--header-center .shtepit-header-ask-ai-search__input {
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 767px) {
+  .shtepit-site-header__row--nav {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.4rem;
+  }
+
+  .shtepit-site-header__modes {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .shtepit-site-header__nav-center {
+    order: 2;
+    max-width: none;
+    justify-content: stretch;
+  }
+
+  .shtepit-site-header .shtepit-header-ask-ai-search--header-center {
+    width: 100%;
+    max-width: none;
+  }
+
+  .shtepit-site-header__actions {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
 }
 
 .shtepit-site-header--slim .shtepit-header-mode--text-only .shtepit-header-mode__ctl {
@@ -451,22 +478,6 @@
   width: 100%;
   max-width: none;
   padding-inline: 0.25rem;
-}
-
-.shtepit-site-header .shtepit-header-ask-ai-search--header-center {
-  width: min(100%, 26rem);
-  min-height: 2.75rem;
-  margin-inline: auto;
-  padding: 0.38rem 0.55rem 0.38rem 0.72rem;
-}
-
-.shtepit-site-header .shtepit-header-ask-ai-search--header-center .shtepit-header-ask-ai-search__brand-label {
-  display: inline;
-  font-size: 0.75rem;
-}
-
-.shtepit-site-header .shtepit-header-ask-ai-search--header-center .shtepit-header-ask-ai-search__input {
-  font-size: 0.8125rem;
 }
 
 .shtepit-site-header__nav-search {
