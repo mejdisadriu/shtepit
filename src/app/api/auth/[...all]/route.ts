@@ -35,9 +35,19 @@ async function handler(request: Request): Promise<Response> {
     const response = await getAuth().handler(request);
 
     if (isSignUpRequest(request) && !response.ok) {
+      let email: string | undefined;
+      try {
+        if (request.method === "POST") {
+          const payload = (await request.clone().json()) as { email?: string };
+          email = payload.email;
+        }
+      } catch {
+        /* ignore parse errors */
+      }
       const body = await response.clone().text();
       console.error("[nexa/auth] sign-up HTTP error", {
         status: response.status,
+        email,
         body,
       });
     }

@@ -13,7 +13,7 @@ import { nextCookies } from "better-auth/next-js";
 import { organization } from "better-auth/plugins/organization";
 
 import { ROLE_LABELS, parseRole } from "@/lib/authz/roles";
-import { env } from "@/lib/config/env";
+import { env, resolvePublicAppUrl } from "@/lib/config/env";
 import { unmetAuthRequirements } from "@/lib/config/integrations";
 import { getDb } from "@/lib/db/client";
 import { authSchema } from "@/lib/db/schema";
@@ -29,8 +29,7 @@ import { accessControl, roles } from "./access";
 const DAY = 60 * 60 * 24;
 
 function verificationUrl(token: string, callbackPath = "/") {
-  const config = env();
-  const base = (config.AUTH_URL ?? config.APP_URL).replace(/\/$/, "");
+  const base = resolvePublicAppUrl().replace(/\/$/, "");
   const callbackURL = encodeURIComponent(callbackPath);
   return `${base}/verify-email?token=${token}&callbackURL=${callbackURL}`;
 }
@@ -62,7 +61,7 @@ function build() {
 
   return betterAuth({
     appName: "Shtëpit",
-    baseURL: config.AUTH_URL ?? config.APP_URL,
+    baseURL: resolvePublicAppUrl(),
     secret: config.AUTH_SECRET,
 
     database: drizzleAdapter(getDb(), {

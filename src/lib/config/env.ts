@@ -146,6 +146,24 @@ export function env(): ServerEnv {
   return cached;
 }
 
+/**
+ * Origin used for Better Auth and verification links.
+ * Prefers AUTH_URL, then non-localhost APP_URL, then VERCEL_URL in production deploys.
+ */
+export function resolvePublicAppUrl(source: ServerEnv = env()): string {
+  const strip = (url: string) => url.replace(/\/$/, "");
+  if (source.AUTH_URL) return strip(source.AUTH_URL);
+  if (source.APP_URL && !source.APP_URL.includes("localhost")) {
+    return strip(source.APP_URL);
+  }
+  const vercel = process.env.VERCEL_URL?.trim();
+  if (vercel) {
+    const host = vercel.replace(/^https?:\/\//, "");
+    return `https://${host}`;
+  }
+  return strip(source.APP_URL);
+}
+
 /** Test-only: clears the memoised environment so a test can vary it. */
 export function resetEnvCache() {
   cached = undefined;

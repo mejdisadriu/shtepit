@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { AuthEmailDivider } from "@/components/auth/auth-email-divider";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { authClient } from "@/lib/auth/client";
+import { signUpFailureMessage } from "@/lib/auth/sign-up-error-message";
 import { signUpSchema, toFieldErrors } from "@/lib/validation/auth";
 
 export function SignUpForm({
@@ -80,11 +81,8 @@ export function SignUpForm({
     setSubmitting(false);
 
     if (error) {
-      setFormError(
-        error.status === 422
-          ? "An account already exists for that email address."
-          : "The account could not be created. Please try again.",
-      );
+      console.error("[nexa/auth] signUp.email client error", error);
+      setFormError(signUpFailureMessage(error));
       return;
     }
 
