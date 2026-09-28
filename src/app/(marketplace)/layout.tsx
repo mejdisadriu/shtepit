@@ -40,7 +40,7 @@ export default function MarketplaceLayout({ children }: { children: ReactNode })
           <Suspense fallback={<HeaderFallback />}>
             <MarketplaceSiteHeader />
           </Suspense>
-          <main className="relative z-[1] mx-auto w-full max-w-[90rem] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+          <main className="relative z-[1] mx-auto w-full min-w-0 max-w-[90rem] overflow-x-clip px-3 py-6 sm:px-6 sm:py-10 lg:px-8">
             {children}
           </main>
           <footer className="spatial-site-footer relative z-[1] border-t border-border/60">

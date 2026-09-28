@@ -252,7 +252,7 @@ export function InteractiveSearchHero({
             </div>
           </div>
 
-          <div className="shtepit-hero-post mx-auto max-w-[1180px] px-3 sm:px-5">
+          <div className="shtepit-hero-post mx-auto w-full max-w-6xl px-1 sm:px-3 lg:max-w-[1180px]">
             <div className="shtepit-hero-post__filters flex flex-wrap items-end justify-between gap-3">
               <button type="button" className="shtepit-draw-area-btn" onClick={openMapDraw}>
                 <PenLine className="size-4" aria-hidden />

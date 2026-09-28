@@ -102,7 +102,7 @@ export function MarketplaceThemeProvider({ children }: { children: ReactNode }) 
           <div
             ref={rootRef}
             data-marketplace-mode="rent"
-            className={`${marketplaceFont.variable} ${marketplaceWordmarkFont.variable} marketplace-theme shtepit-home spatial-root min-h-dvh bg-background font-sans text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
+            className={`${marketplaceFont.variable} ${marketplaceWordmarkFont.variable} marketplace-theme shtepit-home spatial-root min-h-dvh max-w-full overflow-x-clip bg-background font-sans text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
           >
             <SpatialLightRoot rootRef={rootRef}>{children}</SpatialLightRoot>
           </div>

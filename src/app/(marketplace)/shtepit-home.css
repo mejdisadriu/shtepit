@@ -1,5 +1,10 @@
 /* Shtepit.com homepage — quiet architectural redesign */
 
+.marketplace-theme.shtepit-home {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 .shtepit-home .spatial-page-bg {
   background:
     radial-gradient(ellipse 90% 55% at 50% -5%, var(--hero-glow-a), transparent 58%),
@@ -158,9 +163,105 @@
   width: 100%;
 }
 
+/* —— Mobile header bar (logo · search · menu) —— */
+.shtepit-site-header__mobile-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  width: 100%;
+  padding-right: 2.35rem;
+}
+
+.shtepit-site-header__mobile-search {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.shtepit-site-header__location-compact {
+  min-height: 2.35rem;
+  padding-block: 0.2rem;
+}
+
+.shtepit-site-header__location-compact .shtepit-header-location-search__input {
+  font-size: 13px;
+}
+
+.shtepit-site-header__menu-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, white 22%, transparent);
+  background: rgb(255 255 255 / 0.12);
+  color: rgb(248 250 252);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.shtepit-site-header__menu-btn:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.shtepit-site-header__mobile-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 100%;
+  min-width: 0;
+  padding-top: 0.35rem;
+  margin-top: 0.35rem;
+  border-top: 1px solid rgb(96 165 250 / 0.14);
+}
+
+.shtepit-site-header__actions--mobile {
+  flex-wrap: wrap;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 0.35rem;
+}
+
+@media (max-width: 767px) {
+  .shtepit-site-header__plate {
+    gap: 0.35rem;
+    padding: 0.5rem 0.55rem 0.55rem;
+    padding-right: 2.65rem;
+    border-radius: 20px;
+  }
+
+  .shtepit-site-header__theme-corner {
+    top: 0.45rem;
+    right: 0.45rem;
+  }
+
+  .shtepit-site-header .shtepit-header-mode--text-only .shtepit-header-mode__ctl {
+    min-width: 0;
+    min-height: 2rem;
+    padding: 0.2rem 0.55rem;
+    font-size: 11px;
+  }
+
+  .shtepit-site-header .shtepit-header-mode__label {
+    font-size: 0.8125rem;
+  }
+
+  .shtepit-header-ask-ai-search--nav {
+    min-height: 2.45rem;
+    padding: 0.32rem 0.45rem 0.32rem 0.55rem;
+  }
+
+  .shtepit-header-ask-ai-search__brand-label {
+    display: none;
+  }
+}
+
 .shtepit-site-header__row--nav {
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(16rem, 1fr) minmax(0, max-content);
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr) minmax(0, max-content);
   align-items: center;
   gap: 0.55rem;
   padding-top: 0.15rem;
@@ -575,10 +676,6 @@
 }
 
 @media (max-width: 767px) {
-  .shtepit-site-header__plate {
-    padding-right: 3.1rem;
-  }
-
   .shtepit-site-header__row--nav {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0.45rem;
@@ -1845,10 +1942,10 @@
 
 /* Landscape hero — sky, grass, crisp logo, location dock */
 .shtepit-hero-stack {
-  width: 100vw;
-  max-width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .shtepit-browse {
@@ -2573,7 +2670,7 @@
 }
 
 .shtepit-hero__orbit--3 {
-  width: min(110vw, 960px);
+  width: min(100%, 960px);
   height: min(58vw, 420px);
   top: 34%;
   border: 1px dashed rgb(255 255 255 / 0.06);
@@ -3638,10 +3735,10 @@
 }
 
 .shtepit-hero-post {
-  width: 100vw;
-  max-width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
   padding-top: 1.25rem;
   padding-bottom: 0.75rem;
   background: var(--background);
@@ -4711,6 +4808,12 @@
   .shtepit-listing-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .shtepit-listing-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

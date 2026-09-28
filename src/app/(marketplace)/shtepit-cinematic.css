@@ -541,9 +541,24 @@
 @media (max-width: 767px) {
   .shtepit-hero__logo-map-backdrop {
     top: -0.5rem;
-    width: min(82vw, 440px);
-    height: min(70vw, 400px);
-    transform: translateX(54%);
+    width: min(72vw, 360px);
+    height: min(58vw, 320px);
+    transform: translateX(42%);
+  }
+
+  .shtepit-hero-mode--text-only .shtepit-hero-mode__ctl {
+    min-width: 0;
+    flex: 1 1 0;
+    min-height: 2.65rem;
+    padding: 0.38rem 0.75rem;
+    font-size: 13px;
+  }
+
+  .shtepit-hero-mode--text-only .shtepit-hero-mode__row {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    gap: 0.35rem;
   }
 
   .shtepit-hero__logo-map-backdrop-shape {

@@ -27,7 +27,7 @@ export function BrowseAllListingsSection({
   return (
     <section
       id="listings"
-      className="shtepit-browse-listings scroll-mt-24 mx-auto w-full max-w-[1180px] space-y-4 px-3 sm:space-y-5 sm:px-5"
+      className="shtepit-browse-listings scroll-mt-24 mx-auto w-full max-w-6xl space-y-4 px-0 sm:space-y-5 sm:px-1 lg:max-w-[1180px]"
     >
       <MarketplaceResultsViewSessionSync query={query} />
 

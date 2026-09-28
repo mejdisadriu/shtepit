@@ -26,7 +26,7 @@ export function MarketplaceBrowseHero({
         availabilityLine={<ShtepitAvailabilityStat count={stats.listingCount} />}
         popularAreas={areas}
       />
-      <div className="shtepit-browse-below-hero mx-auto w-full max-w-[1180px]">
+      <div className="shtepit-browse-below-hero mx-auto w-full max-w-6xl lg:max-w-[1180px]">
         <MarketplacePopularRail locations={areas} />
       </div>
     </>
