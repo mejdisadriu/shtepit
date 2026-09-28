@@ -72,12 +72,6 @@ export default async function MarketplaceSettingsPage({
           />
         </CardContent>
       </Card>
-
-      <p className="text-[12px] text-muted-foreground">
-        <Link href={`/${orgSlug}/settings`} className="text-brand hover:underline">
-          ← All organization settings
-        </Link>
-      </p>
     </div>
   );
 }

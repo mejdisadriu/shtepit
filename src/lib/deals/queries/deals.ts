@@ -329,6 +329,67 @@ export async function getDealStatsForCurrentMonth(
   });
 }
 
+export type ClosedDealMonthRow = {
+  id: string;
+  propertyTitle: string;
+  clientName: string;
+  actualCloseDate: string | null;
+  commissionAmount: string | null;
+  currency: string;
+  closedByName: string | null;
+  closedAt: Date | null;
+};
+
+export async function listClosedDealsThisMonth(
+  organizationId: string,
+): Promise<ClosedDealMonthRow[]> {
+  return withOrgContext(organizationId, async (tx) => {
+    const startOfMonth = sql`date_trunc('month', current_date)::date`;
+    const closer = alias(users, "deal_closer");
+
+    const rows = await tx
+      .select({
+        id: deals.id,
+        propertyTitle: properties.title,
+        clientName: clients.name,
+        actualCloseDate: deals.actualCloseDate,
+        commissionAmount: deals.commissionAmount,
+        currency: deals.currency,
+        closedByName: closer.name,
+        closedAt: dealActivities.occurredAt,
+      })
+      .from(deals)
+      .innerJoin(clients, eq(clients.id, deals.clientId))
+      .innerJoin(properties, eq(properties.id, deals.propertyId))
+      .leftJoin(
+        dealActivities,
+        and(
+          eq(dealActivities.dealId, deals.id),
+          eq(dealActivities.organizationId, organizationId),
+          eq(dealActivities.type, "deal_closed"),
+        ),
+      )
+      .leftJoin(closer, eq(closer.id, dealActivities.actorUserId))
+      .where(
+        and(
+          eq(deals.organizationId, organizationId),
+          eq(deals.status, "closed"),
+          gte(deals.actualCloseDate, startOfMonth),
+        ),
+      )
+      .orderBy(desc(deals.actualCloseDate), desc(dealActivities.occurredAt));
+
+    const seen = new Set<string>();
+    const out: ClosedDealMonthRow[] = [];
+    for (const row of rows) {
+      if (seen.has(row.id)) continue;
+      seen.add(row.id);
+      out.push(row);
+    }
+    return out;
+  });
+}
+
 export async function searchDealsForAi(
   organizationId: string,
   input: {

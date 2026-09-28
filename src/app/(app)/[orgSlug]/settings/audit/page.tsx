@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { ScrollText } from "lucide-react";
 
+import { AuditEventsTable } from "@/components/audit/audit-events-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
-import { PageHeader, Table, Td, Th, Thead, Tr } from "@/components/ui/misc";
+import { PageHeader } from "@/components/ui/misc";
 import { listAuditEvents } from "@/lib/audit/log";
 import { requireOrg } from "@/lib/authz/guards";
-import { formatDateTime } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Audit log" };
 
@@ -41,34 +41,7 @@ export default async function AuditPage({
               />
             </div>
           ) : (
-            <Table>
-              <Thead>
-                <tr>
-                  <Th>Action</Th>
-                  <Th>Resource</Th>
-                  <Th>Who</Th>
-                  <Th>When</Th>
-                </tr>
-              </Thead>
-              <tbody>
-                {events.map((event) => (
-                  <Tr key={event.id}>
-                    <Td className="font-mono text-[12px] text-foreground">
-                      {event.action}
-                    </Td>
-                    <Td className="text-[13px] text-muted-foreground">
-                      {event.resourceType}
-                    </Td>
-                    <Td className="text-[13px] text-muted-foreground">
-                      {event.actorName ?? event.actorEmail ?? "System"}
-                    </Td>
-                    <Td className="text-[13px] whitespace-nowrap text-muted-foreground">
-                      {formatDateTime(event.createdAt)}
-                    </Td>
-                  </Tr>
-                ))}
-              </tbody>
-            </Table>
+            <AuditEventsTable events={events} />
           )}
         </CardContent>
       </Card>

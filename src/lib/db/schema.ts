@@ -22,6 +22,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -58,6 +59,7 @@ export const organizations = pgTable("organizations", {
   slug: text("slug").notNull().unique(),
   logo: text("logo"),
   metadata: text("metadata"),
+  nameChangedAt: timestamp("name_changed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -507,6 +509,7 @@ export const properties = pgTable(
     listingAgentId: text("listing_agent_id"),
     internalRef: text("internal_ref"),
     marketplaceVisible: boolean("marketplace_visible").notNull().default(true),
+    marketplaceWhatsappPhone: text("marketplace_whatsapp_phone"),
 
     publishedAt: timestamp("published_at", { withTimezone: true }),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
@@ -658,10 +661,20 @@ export const viewings = pgTable(
     assignedAgentId: text("assigned_agent_id")
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
+    marketplaceUserId: text("marketplace_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    source: text("source").notNull().default("crm"),
+    requestedAt: timestamp("requested_at", { withTimezone: true }),
+    requestMessage: text("request_message"),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
     durationMinutes: integer("duration_minutes").notNull().default(30),
     status: text("status").notNull().default("scheduled"),
     notes: text("notes"),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    cancelledByParty: text("cancelled_by_party"),
+    cancellationReason: text("cancellation_reason"),
     reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
     createdById: text("created_by_id").references(() => users.id, {
       onDelete: "set null",
@@ -670,12 +683,170 @@ export const viewings = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    unique("viewings_org_id_unique").on(table.organizationId, table.id),
     index("viewings_org_starts_at_idx").on(table.organizationId, table.startsAt),
     index("viewings_org_agent_starts_idx").on(
       table.organizationId,
       table.assignedAgentId,
       table.startsAt,
     ),
+    index("viewings_marketplace_user_idx").on(table.marketplaceUserId, table.status),
+    index("viewings_org_property_status_idx").on(
+      table.organizationId,
+      table.propertyId,
+      table.status,
+    ),
+  ],
+);
+
+export const visitVerificationClaims = pgTable(
+  "visit_verification_claims",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id").notNull(),
+    claimantUserId: text("claimant_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("pending"),
+    message: text("message"),
+    viewingId: uuid("viewing_id"),
+    reviewedById: text("reviewed_by_id").references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("visit_claims_org_status_idx").on(table.organizationId, table.status, table.createdAt),
+  ],
+);
+
+export const reviewInvitations = pgTable(
+  "review_invitations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    viewingId: uuid("viewing_id").notNull(),
+    reviewerUserId: text("reviewer_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("review_invitations_viewing_unique").on(table.viewingId),
+    index("review_invitations_reviewer_idx").on(table.reviewerUserId, table.createdAt),
+  ],
+);
+
+export const experienceReviews = pgTable(
+  "experience_reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id").notNull(),
+    viewingId: uuid("viewing_id").notNull(),
+    reviewerUserId: text("reviewer_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    subjectType: text("subject_type").notNull(),
+    agentId: text("agent_id").references(() => users.id, { onDelete: "set null" }),
+    verificationStatus: text("verification_status").notNull(),
+    moderationStatus: text("moderation_status").notNull().default("published"),
+    overallRating: integer("overall_rating").notNull(),
+    categoryRatings: jsonb("category_ratings").notNull().default({}),
+    body: text("body"),
+    reviewerDisplayName: text("reviewer_display_name"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("experience_reviews_one_per_viewing_subject").on(table.viewingId, table.subjectType),
+    index("experience_reviews_property_public_idx").on(
+      table.propertyId,
+      table.moderationStatus,
+      table.verificationStatus,
+      table.createdAt,
+    ),
+    index("experience_reviews_org_public_idx").on(
+      table.organizationId,
+      table.subjectType,
+      table.moderationStatus,
+      table.createdAt,
+    ),
+    index("experience_reviews_reviewer_idx").on(table.reviewerUserId, table.createdAt),
+  ],
+);
+
+export const reviewResponses = pgTable(
+  "review_responses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    reviewId: uuid("review_id")
+      .notNull()
+      .references(() => experienceReviews.id, { onDelete: "cascade" }),
+    responderUserId: text("responder_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("review_responses_review_unique").on(table.reviewId)],
+);
+
+export const reviewReports = pgTable(
+  "review_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    reviewId: uuid("review_id")
+      .notNull()
+      .references(() => experienceReviews.id, { onDelete: "cascade" }),
+    reporterUserId: text("reporter_user_id").references(() => users.id, { onDelete: "set null" }),
+    reason: text("reason").notNull(),
+    details: text("details"),
+    status: text("status").notNull().default("pending"),
+    resolvedById: text("resolved_by_id").references(() => users.id, { onDelete: "set null" }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolutionNote: text("resolution_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("review_reports_org_status_idx").on(table.organizationId, table.status, table.createdAt),
+  ],
+);
+
+export const reviewModerationEvents = pgTable(
+  "review_moderation_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    reviewId: uuid("review_id")
+      .notNull()
+      .references(() => experienceReviews.id, { onDelete: "cascade" }),
+    actorUserId: text("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("review_moderation_events_review_idx").on(table.reviewId, table.createdAt),
   ],
 );
 
@@ -803,6 +974,166 @@ export const propertyActivities = pgTable(
   ],
 );
 
+export const leadRoutingRules = pgTable("lead_routing_rules", {
+  organizationId: text("organization_id")
+    .primaryKey()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  enabled: boolean("enabled").notNull().default(true),
+  strategy: text("strategy").notNull().default("listing_agent"),
+  fallbackAgentId: text("fallback_agent_id"),
+  roundRobinCursor: text("round_robin_cursor"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const crmConversations = pgTable(
+  "crm_conversations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    clientId: uuid("client_id").notNull(),
+    channel: text("channel").notNull().default("manual"),
+    subject: text("subject"),
+    assignedAgentId: text("assigned_agent_id"),
+    lastMessageAt: timestamp("last_message_at", { withTimezone: true }).notNull().defaultNow(),
+    lastMessagePreview: text("last_message_preview"),
+    unreadCount: integer("unread_count").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("crm_conversations_org_inbox_idx").on(table.organizationId, table.lastMessageAt),
+    index("crm_conversations_org_client_idx").on(table.organizationId, table.clientId),
+    unique("crm_conversations_org_id_unique").on(table.organizationId, table.id),
+  ],
+);
+
+export const crmMessages = pgTable(
+  "crm_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    conversationId: uuid("conversation_id").notNull(),
+    direction: text("direction").notNull(),
+    body: text("body").notNull(),
+    authorUserId: text("author_user_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("crm_messages_conversation_time_idx").on(
+      table.organizationId,
+      table.conversationId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const ownerPortalLinks = pgTable(
+  "owner_portal_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    label: text("label"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdById: text("created_by_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("owner_portal_token_hash_idx").on(table.tokenHash),
+    index("owner_portal_org_property_idx").on(table.organizationId, table.propertyId),
+  ],
+);
+
+export const buyerShortlists = pgTable(
+  "buyer_shortlists",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    clientId: uuid("client_id").notNull(),
+    title: text("title").notNull().default("Shortlist"),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdById: text("created_by_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("buyer_shortlists_token_hash_idx").on(table.tokenHash),
+    unique("buyer_shortlists_org_id_unique").on(table.organizationId, table.id),
+  ],
+);
+
+export const buyerShortlistItems = pgTable(
+  "buyer_shortlist_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    shortlistId: uuid("shortlist_id").notNull(),
+    propertyId: uuid("property_id").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    buyerFeedback: text("buyer_feedback"),
+    interest: text("interest").notNull().default("unknown"),
+  },
+  (table) => [
+    unique("buyer_shortlist_items_unique").on(
+      table.organizationId,
+      table.shortlistId,
+      table.propertyId,
+    ),
+  ],
+);
+
+export const dealCommissionSplits = pgTable(
+  "deal_commission_splits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    dealId: uuid("deal_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    roleLabel: text("role_label").notNull().default("agent"),
+    splitPercent: numeric("split_percent", { precision: 6, scale: 3 }).notNull(),
+    splitAmount: numeric("split_amount", { precision: 14, scale: 2 }),
+    payoutStatus: text("payout_status").notNull().default("pending"),
+  },
+  (table) => [
+    index("deal_commission_splits_deal_idx").on(table.organizationId, table.dealId),
+  ],
+);
+
+export const documentTemplates = pgTable(
+  "document_templates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    bodyMarkdown: text("body_markdown").notNull(),
+    category: text("category").notNull().default("general"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [unique("document_templates_slug_org_unique").on(table.organizationId, table.slug)],
+);
+
 /**
  * Model-name mapping for the authentication layer's Drizzle adapter, which
  * looks tables up by singular model name rather than by SQL table name.
@@ -846,8 +1177,22 @@ export const schema = {
   dealActivities,
   notaryAppointments,
   viewings,
+  visitVerificationClaims,
+  reviewInvitations,
+  experienceReviews,
+  reviewResponses,
+  reviewReports,
+  reviewModerationEvents,
   crmClientMatchAlerts,
   propertyClientMatches,
+  leadRoutingRules,
+  crmConversations,
+  crmMessages,
+  ownerPortalLinks,
+  buyerShortlists,
+  buyerShortlistItems,
+  dealCommissionSplits,
+  documentTemplates,
 };
 
 export type OrganizationMarketplaceSettingsRow =
@@ -866,4 +1211,6 @@ export type DealDocumentRow = typeof dealDocuments.$inferSelect;
 export type DealActivityRow = typeof dealActivities.$inferSelect;
 export type NotaryAppointmentRow = typeof notaryAppointments.$inferSelect;
 export type ViewingRow = typeof viewings.$inferSelect;
+export type ExperienceReviewRow = typeof experienceReviews.$inferSelect;
+export type ReviewInvitationRow = typeof reviewInvitations.$inferSelect;
 export type PropertyClientMatchRow = typeof propertyClientMatches.$inferSelect;

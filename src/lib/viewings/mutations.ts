@@ -22,6 +22,8 @@ import {
 } from "@/lib/viewings/authorization";
 import { findViewingConflicts } from "@/lib/viewings/conflicts";
 import { ViewingConflictConfirmationRequired } from "@/lib/viewings/errors";
+import { ensureReviewInvitationForViewing } from "@/lib/reviews/invitations";
+import { canTransitionViewingStatus } from "@/lib/reviews/viewing-transitions";
 import type { ViewingStatus } from "@/lib/viewings/domain";
 import { listActiveViewingIntervals } from "@/lib/viewings/queries";
 import type {
@@ -255,6 +257,7 @@ async function getViewingAccess(organizationId: string, viewingId: string) {
         startsAt: viewings.startsAt,
         durationMinutes: viewings.durationMinutes,
         notes: viewings.notes,
+        completedAt: viewings.completedAt,
       })
       .from(viewings)
       .where(and(eq(viewings.organizationId, organizationId), eq(viewings.id, viewingId)))
@@ -298,8 +301,11 @@ export async function confirmViewing(context: OrgContext, viewingId: string): Pr
   if (notifyCtx) await notifyViewingConfirmedAgentOnly(notifyCtx);
 }
 
-export async function completeViewing(context: OrgContext, viewingId: string): Promise<void> {
-  await setViewingTerminalStatus(context, viewingId, "completed", "Property viewing completed");
+export async function completeViewing(
+  context: OrgContext,
+  viewingId: string,
+): Promise<{ invitationToken?: string }> {
+  return setViewingTerminalStatus(context, viewingId, "completed", "Property viewing completed");
 }
 
 export async function markViewingNoShow(context: OrgContext, viewingId: string): Promise<void> {
@@ -311,15 +317,25 @@ async function setViewingTerminalStatus(
   viewingId: string,
   status: ViewingStatus,
   summary: string,
-): Promise<void> {
+): Promise<{ invitationToken?: string }> {
   const row = await getViewingAccess(context.organization.id, viewingId);
   if (!row) throw new NotFoundError("Viewing not found.");
   assertCanEditViewing(context, row.assignedAgentId);
 
+  if (!canTransitionViewingStatus(row.status as ViewingStatus, status)) {
+    throw new ForbiddenError("Invalid viewing status transition.");
+  }
+
+  const now = new Date();
+
   await withOrgContext(context.organization.id, async (tx) => {
     await tx
       .update(viewings)
-      .set({ status, updatedAt: new Date() })
+      .set({
+        status,
+        updatedAt: now,
+        completedAt: status === "completed" ? now : row.completedAt,
+      })
       .where(eq(viewings.id, viewingId));
 
     await logClientActivity(tx, {
@@ -331,6 +347,13 @@ async function setViewingTerminalStatus(
       metadata: { viewingId, status },
     });
   });
+
+  if (status === "completed") {
+    const invitation = await ensureReviewInvitationForViewing(context.organization.id, viewingId);
+    return { invitationToken: invitation?.token };
+  }
+
+  return {};
 }
 
 export async function cancelViewing(context: OrgContext, viewingId: string): Promise<void> {

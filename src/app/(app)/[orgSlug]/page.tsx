@@ -1,6 +1,7 @@
 import { ScrollText, Users } from "lucide-react";
 import Link from "next/link";
 
+import { OverviewMetricsGrid } from "@/components/agency/overview-metrics-grid";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,11 +33,13 @@ export default async function OverviewPage({
   const { orgSlug } = await params;
   const context = await requireOrg(orgSlug);
 
+  const showDealStats = canReadDeals(context.role);
+
   const [members, pendingInvitations, auditEvents, dealStats] = await Promise.all([
     countMembers(context.organization.id),
     countPendingInvitations(context.organization.id),
     listAuditEvents(context.organization.id, 6),
-    canReadDeals(context.role)
+    showDealStats
       ? getDealStatsForCurrentMonth(context.organization.id)
       : Promise.resolve(null),
   ]);
@@ -52,22 +55,21 @@ export default async function OverviewPage({
         description={`You are signed in as ${ROLE_LABELS[context.role]}. ${ROLE_DESCRIPTIONS[context.role]}`}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Members" value={members} />
-        <Stat label="Pending invitations" value={pendingInvitations} />
-        {dealStats ? (
-          <>
-            <Stat label="Deals closed this month" value={dealStats.closedCount} />
-            <Stat
-              label="Commission this month"
-              value={0}
-              valueLabel={`${dealStats.commissionTotal} (mixed currencies, no FX)`}
-            />
-          </>
-        ) : (
-          <Stat label="Modules in development" value={plannedCount} />
-        )}
-      </div>
+      <OverviewMetricsGrid
+        orgSlug={orgSlug}
+        memberCount={members}
+        pendingInvitations={pendingInvitations}
+        dealStats={
+          dealStats
+            ? {
+                closedCount: dealStats.closedCount,
+                commissionTotal: dealStats.commissionTotal,
+              }
+            : null
+        }
+        showDealStats={showDealStats}
+        plannedCount={plannedCount}
+      />
 
       <Card>
         <CardHeader>
@@ -91,7 +93,7 @@ export default async function OverviewPage({
                   className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] text-foreground">
+                    <p className="truncate text-[13px] font-semibold text-foreground">
                       {event.action}
                     </p>
                     <p className="truncate text-[12px] text-muted-foreground">
@@ -155,6 +157,9 @@ export default async function OverviewPage({
             </Link>
           </Button>
           <Button asChild variant="secondary" size="sm">
+            <Link href={`/${orgSlug}/settings/team`}>Team & assignments</Link>
+          </Button>
+          <Button asChild variant="secondary" size="sm">
             <Link href={`/${orgSlug}/settings/audit`}>
               <ScrollText aria-hidden />
               Audit log
@@ -163,28 +168,5 @@ export default async function OverviewPage({
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  valueLabel,
-}: {
-  label: string;
-  value: number;
-  valueLabel?: string;
-}) {
-  return (
-    <Card>
-      <CardContent className="pt-5">
-        <p className="text-[11px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
-          {label}
-        </p>
-        <p className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] tabular-nums">
-          {valueLabel ?? value}
-        </p>
-      </CardContent>
-    </Card>
   );
 }

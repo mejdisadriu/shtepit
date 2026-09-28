@@ -7,18 +7,23 @@ import {
   useMemo,
   useState,
   type ReactNode,
-  type RefObject,
 } from "react";
+import { useMarketplaceRootRef } from "@/components/marketplace/marketplace-root-ref";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import {
   accentModeToSurfaceMode,
+  browseModeToAccentMode,
   clearSellIntentInSession,
+  isMarketplacePropertyDetailPath,
   pathnameUsesSellSurfaceMode,
   MARKETPLACE_MODE_CHANGED_EVENT,
   readSellIntentFromSession,
+  resolveMarketplaceBrowseMode,
   transactionTypeToAccentMode,
+  writeBrowseModeToSession,
   type MarketplaceAccentMode,
+  type MarketplaceBrowseMode,
 } from "@/lib/marketplace/marketplace-mode";
 
 type MarketplaceAccentOverrideContextValue = {
@@ -28,21 +33,6 @@ type MarketplaceAccentOverrideContextValue = {
 
 const MarketplaceAccentOverrideContext =
   createContext<MarketplaceAccentOverrideContextValue | null>(null);
-
-const MarketplaceRootRefContext =
-  createContext<RefObject<HTMLDivElement | null> | null>(null);
-
-export function MarketplaceRootRefProvider({
-  rootRef,
-  children,
-}: {
-  rootRef: RefObject<HTMLDivElement | null>;
-  children: ReactNode;
-}) {
-  return (
-    <MarketplaceRootRefContext.Provider value={rootRef}>{children}</MarketplaceRootRefContext.Provider>
-  );
-}
 
 export function MarketplaceAccentOverrideProvider({ children }: { children: ReactNode }) {
   const [listingTransactionType, setListingTransactionType] = useState<string | null>(null);
@@ -62,33 +52,29 @@ function resolveAccentMode(
   urlTransactionType: string | null,
   listingTransactionType: string | null,
 ): MarketplaceAccentMode {
-  const browseTransaction = urlTransactionType ?? listingTransactionType;
-
-  if (pathname.startsWith("/marketplace/") && pathname !== "/marketplace") {
-    if (listingTransactionType) {
-      return transactionTypeToAccentMode(listingTransactionType);
-    }
-    return "default";
-  }
-  if (pathname === "/marketplace") {
-    if (browseTransaction === "rent" || browseTransaction === "sale") {
-      return transactionTypeToAccentMode(browseTransaction);
-    }
-    if (readSellIntentFromSession()) {
-      return "sell";
-    }
-    return transactionTypeToAccentMode(urlTransactionType);
-  }
   if (pathnameUsesSellSurfaceMode(pathname) && readSellIntentFromSession()) {
     return "sell";
   }
-  return "default";
+
+  if (isMarketplacePropertyDetailPath(pathname) && listingTransactionType) {
+    return transactionTypeToAccentMode(listingTransactionType);
+  }
+
+  const browseMode = resolveMarketplaceBrowseMode({
+    urlTransactionType,
+    listingTransactionType: isMarketplacePropertyDetailPath(pathname)
+      ? listingTransactionType
+      : null,
+    pathname,
+  });
+
+  return browseModeToAccentMode(browseMode);
 }
 
 export function MarketplaceAccentSync() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const rootRef = useContext(MarketplaceRootRefContext);
+  const rootRef = useMarketplaceRootRef();
   const overrideCtx = useContext(MarketplaceAccentOverrideContext);
   const urlTransactionType = searchParams.get("transactionType");
   const listingTransactionType = overrideCtx?.listingTransactionType ?? null;
@@ -114,12 +100,43 @@ export function MarketplaceAccentSync() {
   }, [rootRef, pathname, urlTransactionType, listingTransactionType, modeTick]);
 
   useEffect(() => {
-    if (pathname.startsWith("/marketplace") && urlTransactionType) {
+    if (urlTransactionType === "rent" || urlTransactionType === "sale") {
+      writeBrowseModeToSession(urlTransactionType);
       clearSellIntentInSession();
     }
   }, [pathname, urlTransactionType]);
 
   return null;
+}
+
+/** Current browse mode for nav, hero copy, and links (client-only session fallback). */
+export function useMarketplaceBrowseMode(): MarketplaceBrowseMode {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const listingTransactionType = useMarketplaceListingTransactionType();
+  const urlTransactionType = searchParams.get("transactionType");
+
+  const [sessionTick, setSessionTick] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setSessionTick((n) => n + 1);
+    window.addEventListener(MARKETPLACE_MODE_CHANGED_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(MARKETPLACE_MODE_CHANGED_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+
+  return useMemo(
+    () =>
+      resolveMarketplaceBrowseMode({
+        urlTransactionType,
+        listingTransactionType,
+        pathname,
+      }),
+    [urlTransactionType, listingTransactionType, pathname, sessionTick],
+  );
 }
 
 /** Listing transaction type when viewing a property detail page (for nav highlight). */

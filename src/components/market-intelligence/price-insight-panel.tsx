@@ -175,7 +175,7 @@ function PriceInsightPanelBody({
       <CardHeader className="pb-2">
         <CardTitle className="text-base">Market price insight</CardTitle>
         <p className="text-[12px] font-normal text-muted-foreground">
-          From active, marketplace-visible listings across NEXA ({insight.currency} only).
+          From active, marketplace-visible listings across Shtëpit ({insight.currency} only).
           {loading ? " Updating…" : null}
         </p>
       </CardHeader>

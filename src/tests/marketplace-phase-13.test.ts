@@ -91,7 +91,7 @@ describe("marketplace browse aggregates (Phase 13)", () => {
     const stats = await getPublicMarketplaceStats(harness.db as never);
     expect(stats.listingCount).toBeGreaterThanOrEqual(3);
     expect(stats.agencyCount).toBeGreaterThanOrEqual(1);
-    expect(stats.trustSuffix).toBe("on NEXA Marketplace");
+    expect(stats.trustSuffix).toBe("on Shtëpit Marketplace");
   });
 
   it("hides popular locations when fewer than 3 cities", async () => {

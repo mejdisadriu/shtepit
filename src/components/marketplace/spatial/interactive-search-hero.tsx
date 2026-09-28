@@ -1,182 +1,293 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
-import {
-  SearchControlMachine,
-  useSearchControlMachine,
-} from "@/components/marketplace/spatial/search-control-machine";
-import { ReactiveField } from "@/components/marketplace/spatial/reactive-field";
-import { LiquidGlassSurface } from "@/components/marketplace/spatial/liquid-glass-surface";
+import { HeroCinematicAtmosphere } from "@/components/marketplace/spatial/hero-cinematic-atmosphere";
+import { HeroPropertyTypePicker } from "@/components/marketplace/spatial/hero-property-type-picker";
+import { ShtepitHeroLogo } from "@/components/marketplace/shtepit-hero-logo";
+import { MarketplaceLanguageSwitcher } from "@/components/marketplace/marketplace-language-switcher";
+import { useMarketplaceBrowseMode } from "@/components/marketplace/marketplace-accent";
+import { MarketplaceModeNav } from "@/components/marketplace/spatial/marketplace-mode-nav";
+import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
+import { HeroDrawAreaOverlay } from "@/components/marketplace/hero-draw-area-overlay";
+import type { PopularMarketplaceLocation } from "@/lib/marketplace/queries";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
-import {
-  PROPERTY_TYPES,
-  PROPERTY_TYPE_LABELS,
-  type PropertyType,
-} from "@/lib/crm/domain";
-import { MapPin, Home, Search } from "lucide-react";
-import { MagneticButton } from "@/components/marketplace/spatial/magnetic-button";
+import { MapPin, PenLine, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const HERO_PROPERTY_TYPES: PropertyType[] = [
-  "apartment",
-  "house",
-  "villa",
-  "townhouse",
-  "studio",
-  "land",
+const NEIGHBORHOOD_SUGGESTIONS = [
+  "Ulpiana",
+  "Bregu i Diellit",
+  "Veternik",
+  "Mati 1",
+  "Dardania",
+  "Arberia",
 ];
-
-function HeroMachineField({
-  controlId,
-  accent,
-  children,
-  className = "",
-}: {
-  controlId: string;
-  accent: "location" | "propertyType";
-  children: ReactNode;
-  className?: string;
-}) {
-  const { isDimmed } = useSearchControlMachine();
-  return (
-    <ReactiveField
-      controlId={controlId}
-      accent={accent}
-      variant="machine"
-      dimmed={isDimmed(controlId)}
-      className={className}
-    >
-      {children}
-    </ReactiveField>
-  );
-}
 
 export function InteractiveSearchHero({
   query,
-  trustLine,
+  availabilityLine,
+  popularAreas = [],
 }: {
   query: MarketplaceListQuery;
-  trustLine: string;
+  availabilityLine: ReactNode;
+  popularAreas?: PopularMarketplaceLocation[];
 }) {
+  const locationPanelId = useId();
+  const locationInputRef = useRef<HTMLInputElement>(null);
+  const heroFormRef = useRef<HTMLFormElement>(null);
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [drawOverlayOpen, setDrawOverlayOpen] = useState(false);
+
+  const focusLocation = useCallback(() => {
+    locationInputRef.current?.focus();
+    setLocationOpen(true);
+    setFocused(true);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        focusLocation();
+      }
+      if (event.key === "Escape") {
+        setLocationOpen(false);
+        setFocused(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focusLocation]);
+
+  const onSubmit = (_event: FormEvent) => {
+    setLocationOpen(false);
+    setFocused(false);
+  };
+
+  const citySuggestions = popularAreas.map((p) => p.city);
+  const places = [...new Set([...citySuggestions, "Prishtina", "Prizren", "Peja", "Ferizaj"])];
+
+  const browseMode = useMarketplaceBrowseMode();
+  const { t } = useMarketplaceLocale();
+
+  const searchLabel =
+    browseMode === "sale"
+      ? t.hero.searchProperties
+      : browseMode === "auction"
+        ? t.hero.searchListings
+        : t.hero.searchRentals;
+
+  const openMapDraw = useCallback(() => {
+    setDrawOverlayOpen(true);
+  }, []);
+
   return (
-    <section className="spatial-hero relative overflow-hidden">
-      <div className="spatial-hero__ambient" aria-hidden />
-      <div className="spatial-hero__grid" aria-hidden />
-      <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="spatial-type-label text-brand">Shtepit.com</p>
-          <h1 className="spatial-hero__title font-display mt-4 text-balance text-[2.35rem] leading-[1.05] tracking-[-0.04em] text-foreground sm:text-[3.25rem]">
-            Where do you want to live?
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-relaxed text-muted-foreground">
-            A calm, intelligent search across homes for sale and rent — designed to feel unlike any
-            marketplace you&apos;ve used before.
-          </p>
-        </div>
+    <div className="shtepit-hero-stack shtepit-hero-stack--blue-bleed">
+      <form
+        ref={heroFormRef}
+        method="get"
+        action="/marketplace"
+        className="shtepit-hero-form"
+        onSubmit={onSubmit}
+      >
+        <section
+          className="shtepit-hero shtepit-hero--landscape shtepit-hero--cosmos shtepit-hero--cinematic"
+          aria-label="Shtepit.com"
+        >
+          <div className="shtepit-hero__sky" aria-hidden>
+            <HeroCinematicAtmosphere />
+          </div>
 
-        <form method="get" action="/marketplace" className="mx-auto mt-10 max-w-4xl">
-          {query.transactionType ? (
-            <input type="hidden" name="transactionType" value={query.transactionType} />
-          ) : null}
-          {query.minPrice !== undefined ? (
-            <input type="hidden" name="minPrice" value={query.minPrice} />
-          ) : null}
-          {query.maxPrice !== undefined ? (
-            <input type="hidden" name="maxPrice" value={query.maxPrice} />
-          ) : null}
-          {query.bedroomsMin !== undefined ? (
-            <input type="hidden" name="bedroomsMin" value={query.bedroomsMin} />
-          ) : null}
-          {query.bathroomsMin !== undefined ? (
-            <input type="hidden" name="bathroomsMin" value={query.bathroomsMin} />
-          ) : null}
-          {query.city ? <input type="hidden" name="city" value={query.city} /> : null}
+          <div className="shtepit-hero__landscape-inner">
+            <div className="shtepit-hero__mode-zone">
+              <div className="shtepit-hero__logo-map-backdrop" aria-hidden>
+                <span className="shtepit-hero__logo-map-backdrop-glow" />
+                <span className="shtepit-hero__logo-map-backdrop-shape" />
+              </div>
+              <h1 className="shtepit-hero__mode-logo">
+                <span className="sr-only">Shtepit.com</span>
+                <ShtepitHeroLogo asLink />
+              </h1>
+              <MarketplaceModeNav variant="heroLandscape" />
+            </div>
 
-          <SearchControlMachine label="Hero search">
-            <LiquidGlassSurface
-              material="clear"
-              elevated
-              depth={4}
-              className="interactive-search-module p-2 sm:p-3"
-            >
-              <p className="relative z-[1] mb-3 px-2 text-[13px] font-medium text-muted-foreground sm:px-3">
-                Intelligent search
-              </p>
-              <div className="relative z-[1] grid gap-2 sm:grid-cols-[1.4fr_1fr_auto] sm:items-stretch">
-                <HeroMachineField
-                  controlId="location"
-                  accent="location"
-                  className="min-h-[3.5rem] rounded-[var(--radius-lg)]"
+            <div className="shtepit-hero__grass-zone">
+              <div
+                className={cn(
+                  "shtepit-hero__location-dock shtepit-hero__location-dock--glass",
+                  (focused || locationOpen) && "is-focused",
+                )}
+              >
+                <div className="shtepit-hero__location-dock-glass" aria-hidden />
+                <label htmlFor="marketplace-hero-q" className="shtepit-hero__location-label">
+                  <MapPin className="shtepit-hero__location-label-icon" aria-hidden />
+                  {t.hero.whereLooking}
+                </label>
+                <div
+                  className={cn(
+                    "shtepit-hero__location-shell",
+                    (focused || locationOpen) && "is-active",
+                  )}
                 >
-                  <label className="flex h-full items-center gap-3 px-3 sm:px-4">
-                    <MapPin className="size-5 shrink-0 text-[var(--accent-field-location)]" aria-hidden />
-                    <span className="flex min-w-0 flex-1 flex-col text-left">
-                      <span className="spatial-type-label">Location</span>
+                  <div className="shtepit-hero__location-row">
+                    <span className="shtepit-hero__pin-well" aria-hidden>
+                      <MapPin className="size-[21px] stroke-[2.5]" />
+                    </span>
+                    <input
+                    ref={locationInputRef}
+                    id="marketplace-hero-q"
+                    name="q"
+                    defaultValue={query.q}
+                    placeholder="Prishtina, neighborhood or area"
+                    autoComplete="off"
+                    aria-expanded={locationOpen}
+                    aria-controls={locationPanelId}
+                    className="shtepit-hero__location-input"
+                    onFocus={() => {
+                      setLocationOpen(true);
+                      setFocused(true);
+                    }}
+                    onBlur={() => {
+                      window.setTimeout(() => setLocationOpen(false), 140);
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    className="shtepit-hero__search-well"
+                    aria-label={searchLabel}
+                  >
+                    <Search className="size-5 stroke-[2.35]" aria-hidden />
+                  </button>
+                  </div>
+                </div>
+
+                <div className="shtepit-hero__filter-row">
+                  <label className="shtepit-hero__filter-chip shtepit-hero__filter-chip--price">
+                    <span className="shtepit-hero__filter-chip-label">{t.hero.minPrice}</span>
+                    <span className="shtepit-hero__filter-chip-field">
+                      <span className="shtepit-hero__filter-currency" aria-hidden>
+                        €
+                      </span>
                       <input
-                        id="marketplace-hero-q"
-                        name="q"
-                        defaultValue={query.q}
-                        placeholder="City, neighborhood, keywords"
-                        className="min-w-0 border-0 bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+                        type="number"
+                        name="minPrice"
+                        min={0}
+                        step={50}
+                        inputMode="numeric"
+                        className="shtepit-hero__filter-input"
+                        defaultValue={query.minPrice ?? ""}
+                        placeholder="0"
+                        aria-label={t.filters.minPrice}
                       />
                     </span>
                   </label>
-                </HeroMachineField>
-
-                <HeroMachineField
-                  controlId="propertyType"
-                  accent="propertyType"
-                  className="min-h-[3.5rem] rounded-[var(--radius-lg)]"
-                >
-                  <label className="flex h-full items-center gap-3 px-3 sm:px-4">
-                    <Home className="size-5 shrink-0 text-[var(--accent-field-type)]" aria-hidden />
-                    <span className="flex min-w-0 flex-1 flex-col text-left">
-                      <span className="spatial-type-label">Property type</span>
-                      <select
-                        id="marketplace-hero-type"
-                        name="propertyType"
-                        defaultValue={query.propertyType ?? ""}
-                        className="min-w-0 border-0 bg-transparent text-[15px] text-foreground focus:outline-none"
-                      >
-                        <option value="">All types</option>
-                        {HERO_PROPERTY_TYPES.map((t) => (
-                          <option key={t} value={t}>
-                            {PROPERTY_TYPE_LABELS[t]}
-                          </option>
-                        ))}
-                        {query.propertyType &&
-                        !HERO_PROPERTY_TYPES.includes(query.propertyType as PropertyType) &&
-                        (PROPERTY_TYPES as readonly string[]).includes(query.propertyType) ? (
-                          <option value={query.propertyType}>
-                            {PROPERTY_TYPE_LABELS[query.propertyType as PropertyType]}
-                          </option>
-                        ) : null}
-                      </select>
+                  <label className="shtepit-hero__filter-chip shtepit-hero__filter-chip--price">
+                    <span className="shtepit-hero__filter-chip-label">{t.hero.maxPrice}</span>
+                    <span className="shtepit-hero__filter-chip-field">
+                      <span className="shtepit-hero__filter-currency" aria-hidden>
+                        €
+                      </span>
+                      <input
+                        type="number"
+                        name="maxPrice"
+                        min={0}
+                        step={50}
+                        inputMode="numeric"
+                        className="shtepit-hero__filter-input"
+                        defaultValue={query.maxPrice ?? ""}
+                        placeholder="Any"
+                        aria-label={t.filters.maxPrice}
+                      />
                     </span>
                   </label>
-                </HeroMachineField>
+                  <div className="shtepit-hero__filter-chip shtepit-hero__filter-chip--type">
+                    <span className="shtepit-hero__filter-chip-label">{t.hero.propertyType}</span>
+                    <HeroPropertyTypePicker
+                      variant="dock"
+                      defaultValue={query.propertyType ?? ""}
+                    />
+                  </div>
+                </div>
 
-                <MagneticButton
-                  type="submit"
-                  className="flex h-[3.5rem] items-center justify-center gap-2 rounded-full bg-brand px-6 text-[15px] font-semibold text-brand-foreground hover:bg-brand-hover sm:px-8"
-                >
-                  <Search className="size-4" aria-hidden />
-                  Search
-                </MagneticButton>
+                {locationOpen ? (
+                  <div
+                    id={locationPanelId}
+                    role="listbox"
+                    className="shtepit-hero__location-panel"
+                    onMouseDown={(event) => event.preventDefault()}
+                  >
+                    <p className="shtepit-hero__location-panel-title">Popular areas</p>
+                    <ul className="shtepit-hero__location-panel-list">
+                      {places.slice(0, 8).map((place) => (
+                        <li key={place}>
+                          <button
+                            type="button"
+                            className="shtepit-hero__location-option"
+                            onClick={() => {
+                              if (locationInputRef.current) {
+                                locationInputRef.current.value = place;
+                              }
+                              setLocationOpen(false);
+                            }}
+                          >
+                            {place}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </div>
-              <p className="relative z-[1] mt-3 px-2 text-[12px] text-muted-foreground sm:px-3">
-                Price, surface, and bedrooms respond in{" "}
-                <a href="#search-results" className="font-medium text-brand hover:underline">
-                  filter instruments
-                </a>
-                .
-              </p>
-            </LiquidGlassSurface>
-          </SearchControlMachine>
-        </form>
+            </div>
+          </div>
 
-        <p className="mt-6 text-center text-[13px] text-muted-foreground">{trustLine}</p>
-      </div>
-    </section>
+          <div className="shtepit-hero-post mx-auto max-w-[1180px] px-3 sm:px-5">
+            <div className="shtepit-hero-post__filters flex flex-wrap items-end justify-between gap-3">
+              <button type="button" className="shtepit-draw-area-btn" onClick={openMapDraw}>
+                <PenLine className="size-4" aria-hidden />
+                {t.hero.drawOnMap}
+              </button>
+              <MarketplaceLanguageSwitcher className="shtepit-lang-switch--hero shrink-0" />
+            </div>
+            <div className="shtepit-availability-line mt-3">{availabilityLine}</div>
+          </div>
+        </section>
+      </form>
+      <HeroDrawAreaOverlay
+        open={drawOverlayOpen}
+        onOpenChange={setDrawOverlayOpen}
+        query={query}
+        heroFormRef={heroFormRef}
+      />
+    </div>
+  );
+}
+
+export function ShtepitAvailabilityStat({
+  count,
+  pulse = true,
+}: {
+  count: number;
+  pulse?: boolean;
+}) {
+  const { t } = useMarketplaceLocale();
+  if (count <= 0) {
+    return (
+      <p className="text-[13px] text-muted-foreground">
+        {t.availability.empty}
+      </p>
+    );
+  }
+  const label = count === 1 ? t.availability.one : t.availability.many;
+  return (
+    <p className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+      {pulse ? <span className="shtepit-live-dot" aria-hidden /> : null}
+      <span>
+        <strong className="font-semibold text-foreground">{count.toLocaleString()}</strong> {label}
+      </span>
+    </p>
   );
 }

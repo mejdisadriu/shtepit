@@ -41,11 +41,13 @@ export function ListingFeaturesGrid({ listing }: { listing: PublicListingDetail 
           return (
             <div
               key={row.key}
-              className={`flex items-start gap-3 px-4 py-3.5 sm:border-border ${
+              className={`listing-detail-feature-row flex items-start gap-3 px-4 py-3.5 sm:border-border ${
                 isLeftCol ? "sm:border-r" : ""
               } ${index < rows.length - (rows.length % 2 === 0 ? 2 : 1) ? "sm:border-b" : ""}`}
             >
-              <Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
+              <span className="listing-feature-ring shrink-0" aria-hidden>
+                <Icon className="size-[18px] stroke-[2]" />
+              </span>
               <div className="min-w-0">
                 <dt className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
                   {row.label}

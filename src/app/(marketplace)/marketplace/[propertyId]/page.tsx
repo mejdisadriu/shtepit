@@ -13,9 +13,14 @@ import { ListingAmenityTags } from "@/components/marketplace/listing-amenities";
 import { ListingGallerySection } from "@/components/marketplace/listing-gallery-section";
 import { ListingLocationMap } from "@/components/marketplace/listing-map";
 import { ListingSectionDivider } from "@/components/marketplace/listing-section-divider";
+import { ListingReviewsSection } from "@/components/marketplace/listing-reviews-section";
 import { formatListingUpdatedLine } from "@/lib/marketplace/listing-detail";
 import { getPublicListingById } from "@/lib/marketplace/queries";
+import { getDb } from "@/lib/db/client";
+import { loadPublicListingReviewsForPage } from "@/lib/reviews/queries";
 import { AMENITY_LABELS } from "@/lib/properties/domain";
+import { env } from "@/lib/config/env";
+import { buildListingWhatsAppHrefForListing } from "@/lib/marketplace/whatsapp-inquiry";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +48,13 @@ export default async function MarketplaceListingPage({
   const listing = await getPublicListingById(propertyId);
   if (!listing) notFound();
 
+  const db = getDb();
+  const { summary: reviewSummary, reviews: reviewPage } = await loadPublicListingReviewsForPage(
+    propertyId,
+    db,
+    { limit: 8 },
+  );
+
   const hasMap = Boolean(listing.latitude && listing.longitude);
   const locationLabel = [
     listing.neighborhood,
@@ -52,6 +64,7 @@ export default async function MarketplaceListingPage({
     .filter(Boolean)
     .join(", ");
   const updatedLine = formatListingUpdatedLine(listing);
+  const whatsappHref = buildListingWhatsAppHrefForListing(listing, env().APP_URL);
 
   return (
     <ListingDetailContinuity listingId={listing.id}>
@@ -65,7 +78,7 @@ export default async function MarketplaceListingPage({
 
       <ListingGallerySection images={listing.images} title={listing.title} propertyId={listing.id} />
 
-      <ListingDetailHeader listing={listing} hasMap={hasMap} />
+      <ListingDetailHeader listing={listing} hasMap={hasMap} whatsappHref={whatsappHref} />
       <ListingDetailSpecRow listing={listing} />
 
       <div className="mt-8 lg:hidden">
@@ -114,6 +127,9 @@ export default async function MarketplaceListingPage({
               propertyId={listing.id}
             />
           ) : null}
+
+          <ListingSectionDivider />
+          <ListingReviewsSection summary={reviewSummary} reviews={reviewPage.items} />
         </div>
 
         <aside className="hidden lg:block">

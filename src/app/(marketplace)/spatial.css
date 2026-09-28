@@ -425,6 +425,105 @@
   transform-style: preserve-3d;
   will-change: transform;
   transition: box-shadow var(--duration-card) var(--ease-out-expo);
+  border-radius: var(--radius-xl);
+  isolation: isolate;
+}
+
+.listing-list-row-spatial::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    #7f1d1d 22%,
+    #b91c1c 38%,
+    transparent 55%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.listing-list-row-spatial:hover::after {
+  opacity: 1;
+  animation: shtepit-list-row-border-run 2.4s linear infinite;
+}
+
+@keyframes shtepit-list-row-border-run {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: -120% 50%;
+  }
+}
+
+.shtepit-property-card__shell.shtepit-listing-hover-frame {
+  position: relative;
+}
+
+.shtepit-property-card__shell.shtepit-listing-hover-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    #7f1d1d 22%,
+    #b91c1c 38%,
+    transparent 55%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.shtepit-property-card:hover .shtepit-property-card__shell.shtepit-listing-hover-frame::after,
+.shtepit-property-card:focus-within .shtepit-property-card__shell.shtepit-listing-hover-frame::after {
+  opacity: 1;
+  animation: shtepit-list-row-border-run 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listing-list-row-spatial:hover::after {
+    animation: none;
+    opacity: 1;
+    background-position: 50% 50%;
+  }
+
+  .shtepit-property-card:hover .shtepit-property-card__shell.shtepit-listing-hover-frame::after,
+  .shtepit-property-card:focus-within .shtepit-property-card__shell.shtepit-listing-hover-frame::after {
+    animation: none;
+    opacity: 1;
+    background-position: 50% 50%;
+  }
 }
 
 .listing-list-row-spatial > .liquid-glass {

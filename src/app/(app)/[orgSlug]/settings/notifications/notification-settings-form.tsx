@@ -83,7 +83,7 @@ export function NotificationSettingsForm({
           className="mt-0.5"
         />
         <span>
-          <span className="font-medium text-foreground">I agree to receive WhatsApp messages from NEXA</span>
+          <span className="font-medium text-foreground">I agree to receive WhatsApp messages from Shtëpit</span>
           <span className="mt-0.5 block text-muted-foreground">
             Required before any WhatsApp alert is sent. You can turn off individual event types below.
           </span>

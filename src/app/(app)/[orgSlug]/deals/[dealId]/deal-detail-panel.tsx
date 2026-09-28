@@ -37,6 +37,7 @@ import type { NotaryAppointmentView } from "@/lib/notary/queries";
 import { TRANSACTION_LABELS } from "@/lib/properties/domain";
 import { formatDate, formatDateTime } from "@/lib/utils";
 
+import { CommissionSplitsSection } from "@/components/agency/commission-splits-section";
 import { NotaryAppointmentSection } from "./notary-appointment-section";
 
 type DealDetailPanelProps = {
@@ -45,13 +46,16 @@ type DealDetailPanelProps = {
   appointment: NotaryAppointmentView | null;
   activities: DealActivityRow[];
   documents: DealDocumentView[];
+  commissionSplits: import("@/lib/agency/commission-splits").CommissionSplitView[];
+  members: { userId: string; name: string }[];
   canEdit: boolean;
   canClose: boolean;
   canDelete: boolean;
 };
 
 export function DealDetailPanel(props: DealDetailPanelProps) {
-  const { orgSlug, deal, appointment, activities, documents, canEdit, canClose, canDelete } = props;
+  const { orgSlug, deal, appointment, activities, documents, commissionSplits, members, canEdit, canClose, canDelete } =
+    props;
   const router = useRouter();
   const [confirmClose, setConfirmClose] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -170,6 +174,14 @@ export function DealDetailPanel(props: DealDetailPanelProps) {
           ) : null}
         </CardContent>
       </Card>
+
+      <CommissionSplitsSection
+        orgSlug={orgSlug}
+        dealId={deal.id}
+        splits={commissionSplits}
+        members={members}
+        canEdit={canEdit}
+      />
 
       {!isTerminalDealStatus(deal.status) && (canEdit || canClose) ? (
         <Card>

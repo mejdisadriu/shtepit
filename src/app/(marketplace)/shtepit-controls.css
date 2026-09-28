@@ -1,0 +1,850 @@
+/* Shtepit.com — control surfaces, button hierarchy, favorites
+ * Marketplace color tokens live in marketplace-theme.css (--market-*, --favorite-active, …).
+ */
+
+.marketplace-theme {
+  --action-primary: var(--brand);
+  --action-primary-hover: var(--brand-hover);
+}
+
+/* Typography roles */
+.shtepit-type-section {
+  color: var(--foreground);
+  letter-spacing: -0.03em;
+}
+
+.shtepit-type-listing-title {
+  font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.shtepit-type-listing-price {
+  font-size: clamp(1.85rem, 4vw, 2.35rem);
+  font-weight: 700;
+}
+
+.shtepit-surface-panel {
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--surface) 96%, transparent);
+  box-shadow: var(--shadow-subtle);
+}
+
+/* Button hierarchy */
+.shtepit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease,
+    filter 200ms ease;
+}
+
+.shtepit-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.shtepit-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.shtepit-btn--primary {
+  background: var(--action-primary, var(--brand));
+  color: var(--brand-foreground);
+  border-color: color-mix(in oklch, var(--action-primary, var(--brand)) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 28%, transparent),
+    0 10px 26px color-mix(in oklch, var(--brand-glow) 65%, transparent);
+}
+
+.shtepit-btn--primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 32%, transparent),
+    0 14px 32px color-mix(in oklch, var(--brand-glow) 80%, transparent);
+}
+
+.shtepit-btn--secondary {
+  background: color-mix(in oklch, var(--surface) 92%, transparent);
+  color: var(--foreground);
+  border-color: var(--border);
+  box-shadow: var(--shadow-subtle);
+}
+
+.shtepit-btn--secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--surface-raised);
+  border-color: color-mix(in oklch, var(--border) 70%, var(--brand) 30%);
+}
+
+.shtepit-btn--icon {
+  width: 2.85rem;
+  min-width: 2.85rem;
+  padding: 0;
+}
+
+.shtepit-btn--icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Favorites nav */
+.shtepit-favorites-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--surface) 94%, transparent);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-subtle);
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease,
+    background 200ms ease;
+}
+
+.shtepit-favorites-nav:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in oklch, var(--favorite-active) 25%, var(--border));
+  background: color-mix(in oklch, var(--surface) 88%, var(--favorite-active-soft) 12%);
+}
+
+.shtepit-favorites-nav__icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--surface-raised) 90%, transparent);
+  color: color-mix(in oklch, var(--foreground) 80%, var(--favorite-active) 20%);
+}
+
+.shtepit-favorites-nav__badge {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--favorite-active) 88%, #111 12%);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.shtepit-header-icon-btn--secondary {
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--surface) 92%, transparent);
+  box-shadow: var(--shadow-subtle);
+}
+
+/* WhatsApp bar under listing photos */
+.shtepit-listing-whatsapp-pill--card {
+  min-height: 3rem;
+  height: auto;
+  padding: 0.65rem 1rem;
+  font-size: 0.875rem;
+  border-radius: var(--radius-md);
+  width: 100%;
+}
+
+.shtepit-listing-whatsapp-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in oklch, #111111 32%, #25d366 68%);
+  background: linear-gradient(165deg, #25d366 0%, #1ebe5d 52%, #128c7e 100%);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: none;
+  box-shadow:
+    0 8px 22px color-mix(in oklch, #25d366 28%, transparent),
+    inset 0 0 0 1px rgb(0 0 0 / 0.14);
+  transition:
+    filter 160ms ease,
+    transform 160ms ease;
+}
+
+.shtepit-listing-whatsapp-pill:hover {
+  filter: brightness(1.04);
+}
+
+.shtepit-listing-whatsapp-pill__logo {
+  width: 1.45rem;
+  height: 1.45rem;
+  filter: drop-shadow(0 0 0.35px rgb(0 0 0 / 0.35));
+}
+
+.shtepit-listing-whatsapp-pill__logo--compact {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.shtepit-property-card__whatsapp-strip,
+.shtepit-list-row__whatsapp-strip {
+  flex-shrink: 0;
+  padding: 0.5rem 0.65rem 0.65rem;
+  border-bottom: 1px solid color-mix(in oklch, black 8%, transparent);
+  background: color-mix(in oklch, var(--surface) 96%, #25d366 4%);
+}
+
+.marketplace-theme.dark .shtepit-property-card__whatsapp-strip,
+.marketplace-theme.dark .shtepit-list-row__whatsapp-strip {
+  border-bottom-color: color-mix(in oklch, white 10%, transparent);
+}
+
+.shtepit-list-row__media-stack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* Favorite control */
+.shtepit-favorite-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid color-mix(in oklch, var(--border) 75%, white 25%);
+  background: color-mix(in oklch, var(--surface) 88%, transparent);
+  color: var(--foreground);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease,
+    color 200ms ease;
+}
+
+.shtepit-favorite-control:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.shtepit-favorite-control--icon {
+  width: 3.05rem;
+  height: 3.05rem;
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: color-mix(in oklch, white 82%, transparent);
+  border-color: color-mix(in oklch, white 55%, var(--border));
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.shtepit-property-card__media .shtepit-favorite-control--icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  right: auto;
+  z-index: 4;
+}
+
+.shtepit-list-row__media .shtepit-favorite-control--icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 4;
+}
+
+.shtepit-property-card__media .shtepit-whatsapp-icon-btn,
+.shtepit-list-row__media .shtepit-whatsapp-icon-btn {
+  position: absolute;
+  right: 0.65rem;
+  top: 0.65rem;
+  z-index: 4;
+}
+
+.shtepit-whatsapp-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, #25d366 50%, #111 8%);
+  background: linear-gradient(165deg, #25d366 0%, #1ebe5d 55%, #128c7e 100%);
+  color: #fff;
+  box-shadow:
+    0 6px 16px color-mix(in oklch, #25d366 26%, transparent),
+    inset 0 0 0 1px rgb(0 0 0 / 0.22);
+  transition:
+    filter 160ms ease,
+    transform 160ms ease;
+}
+
+.shtepit-whatsapp-icon-btn:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.shtepit-whatsapp-icon-btn--sm {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+
+.shtepit-whatsapp-icon-btn__logo {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.shtepit-whatsapp-icon-btn--sm .shtepit-whatsapp-icon-btn__logo {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.shtepit-whatsapp-icon-btn--detail {
+  width: 5.3rem;
+  height: 5.3rem;
+}
+
+.shtepit-whatsapp-icon-btn--detail .shtepit-whatsapp-icon-btn__logo {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+
+.shtepit-property-card__media .shtepit-favorite-control--icon,
+.shtepit-list-row__media .shtepit-favorite-control--icon {
+  color: var(--favorite-active);
+}
+
+.shtepit-property-card__media .shtepit-favorite-control--icon:hover,
+.shtepit-list-row__media .shtepit-favorite-control--icon:hover,
+.shtepit-property-card:hover .shtepit-favorite-control--icon,
+.shtepit-property-card:focus-within .shtepit-favorite-control--icon,
+.shtepit-list-row:hover .shtepit-favorite-control--icon {
+  color: var(--favorite-active);
+}
+
+.shtepit-property-card__media .shtepit-favorite-control--icon.is-saved,
+.shtepit-list-row__media .shtepit-favorite-control--icon.is-saved {
+  color: var(--favorite-active);
+  border-color: color-mix(in oklch, var(--favorite-active) 40%, white);
+  background: color-mix(in oklch, white 72%, var(--favorite-active-soft) 28%);
+}
+
+.shtepit-property-card:hover .shtepit-favorite-control--icon.is-saved,
+.shtepit-list-row:hover .shtepit-favorite-control--icon.is-saved {
+  color: var(--favorite-active);
+  border-color: color-mix(in oklch, var(--favorite-active) 42%, white);
+  background: color-mix(in oklch, white 70%, var(--favorite-active-soft) 30%);
+}
+
+.shtepit-property-card__browse-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.shtepit-favorite-control--icon:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.shtepit-favorite-control--icon.is-saved {
+  color: var(--favorite-active);
+  border-color: color-mix(in oklch, var(--favorite-active) 35%, white);
+  background: color-mix(in oklch, white 78%, var(--favorite-active-soft) 22%);
+  box-shadow:
+    0 10px 26px color-mix(in oklch, var(--favorite-active) 22%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.shtepit-favorite-control__heart {
+  width: 1.22rem;
+  height: 1.22rem;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shtepit-favorite-control--icon.is-saved .shtepit-favorite-control__heart {
+  animation: shtepit-favorite-pop 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes shtepit-favorite-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.shtepit-favorite-control--pill {
+  min-height: 2.65rem;
+  padding: 0.4rem 0.95rem 0.4rem 0.75rem;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-subtle);
+}
+
+.shtepit-favorite-control--pill.is-saved {
+  color: var(--favorite-active);
+  border-color: color-mix(in oklch, var(--favorite-active) 32%, var(--border));
+  background: color-mix(in oklch, var(--surface) 82%, var(--favorite-active-soft) 18%);
+}
+
+/* Mode segment — vivid selected surfaces */
+.shtepit-mode-segment__item--rent.is-active {
+  border-color: color-mix(in oklch, var(--market-rent) 48%, var(--border));
+  background: color-mix(in oklch, var(--market-rent-soft) 85%, var(--surface) 15%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 55%, transparent),
+    0 12px 30px color-mix(in oklch, var(--market-rent) 22%, transparent);
+}
+
+.shtepit-mode-segment__item--rent.is-active .shtepit-mode-segment__icon-wrap {
+  background: var(--market-rent);
+  color: #fff;
+  border-color: color-mix(in oklch, var(--market-rent-hover) 40%, transparent);
+}
+
+.shtepit-mode-segment__item--buy.is-active {
+  border-color: color-mix(in oklch, var(--market-buy) 50%, var(--border));
+  background: color-mix(in oklch, var(--market-buy-soft) 88%, var(--surface) 12%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 55%, transparent),
+    0 12px 30px color-mix(in oklch, var(--market-buy) 24%, transparent);
+}
+
+.shtepit-mode-segment__item--buy.is-active .shtepit-mode-segment__icon-wrap {
+  background: var(--market-buy);
+  color: #fff;
+}
+
+.shtepit-mode-segment__item--auction.is-active {
+  border-color: color-mix(in oklch, var(--market-auction) 48%, var(--border));
+  background: color-mix(in oklch, var(--market-auction-soft) 88%, var(--surface) 12%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 55%, transparent),
+    0 12px 30px color-mix(in oklch, var(--market-auction) 22%, transparent);
+}
+
+.shtepit-mode-segment__item--auction.is-active .shtepit-mode-segment__icon-wrap {
+  background: var(--market-auction);
+  color: #fff;
+}
+
+.shtepit-hero__brand-statement {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  max-width: 16ch;
+}
+
+.shtepit-hero__brand-line {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.6vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: color-mix(in oklch, var(--foreground) 82%, var(--muted-foreground) 18%);
+}
+
+.shtepit-hero__brand-line--emphasis {
+  font-size: clamp(1.45rem, 3.4vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.038em;
+  color: var(--foreground);
+  text-shadow: 0 1px 0 color-mix(in oklch, white 40%, transparent);
+}
+
+.shtepit-hero__search-prompt {
+  margin: 0;
+  max-width: 28ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 2.2vw, 1.45rem);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.25;
+  color: color-mix(in oklch, var(--foreground) 72%, var(--muted-foreground) 28%);
+}
+
+.shtepit-hero__search-prompt-accent {
+  color: color-mix(in oklch, var(--foreground) 55%, var(--brand) 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shtepit-btn,
+  .shtepit-favorite-control,
+  .shtepit-favorites-nav,
+  .shtepit-favorite-control--icon.is-saved .shtepit-favorite-control__heart {
+    transition: none;
+    animation: none;
+  }
+
+  .shtepit-favorite-control--icon:hover,
+  .shtepit-btn--primary:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .shtepit-favorites-nav__label {
+    display: none;
+  }
+
+  .shtepit-favorites-nav {
+    padding-inline: 0.45rem;
+  }
+}
+
+/* Listing detail — price, publisher, location, feature rings */
+.listing-detail-publisher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+}
+
+.listing-detail-publisher__label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in oklch, var(--foreground) 52%, transparent);
+}
+
+.listing-detail-publisher__name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.listing-detail-price-hero {
+  margin: 0;
+}
+
+.listing-detail-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.5rem 1rem 0.5rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, #111111 32%, transparent);
+  background: color-mix(in oklch, var(--surface) 98%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, #111111 6%, transparent);
+}
+
+.listing-detail-location__text {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.listing-detail-location__text:hover {
+  color: #111111;
+}
+
+.marketplace-theme.dark .listing-detail-location {
+  border-color: color-mix(in oklch, #111111 38%, transparent);
+  background: color-mix(in oklch, var(--surface) 92%, transparent);
+}
+
+.marketplace-theme.dark .listing-detail-location__text {
+  color: var(--foreground);
+}
+
+.listing-detail-location--compact {
+  padding: 0.4rem 0.75rem 0.4rem 0.5rem;
+  gap: 0.5rem;
+}
+
+.listing-detail-location--compact .listing-feature-ring--location {
+  width: 2.125rem;
+  height: 2.125rem;
+}
+
+.listing-detail-location--compact .listing-detail-location__text {
+  font-size: 0.9375rem;
+}
+
+.shtepit-list-row__location-slot {
+  align-self: flex-start;
+}
+
+.shtepit-list-row__meta-row {
+  align-items: center;
+}
+
+.listing-feature-ring {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  border-radius: 9999px;
+  border: 1.5px solid color-mix(in oklch, black 22%, transparent);
+  background: color-mix(in oklch, var(--surface) 96%, transparent);
+  color: var(--foreground);
+}
+
+.listing-feature-ring--location {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1.5px solid color-mix(in oklch, #111111 28%, transparent);
+  color: #111111;
+}
+
+.marketplace-theme.dark .listing-feature-ring--location {
+  border-color: color-mix(in oklch, white 24%, transparent);
+  color: var(--foreground);
+}
+
+.marketplace-theme.dark .listing-feature-ring {
+  border-color: color-mix(in oklch, white 28%, transparent);
+  background: color-mix(in oklch, var(--surface) 88%, transparent);
+}
+
+.listing-detail-stage .listing-spec-badge {
+  height: auto;
+  min-height: 2.125rem;
+  padding: 0.4rem 0.85rem;
+  border: 1.5px solid color-mix(in oklch, black 20%, transparent);
+  background: color-mix(in oklch, var(--surface) 98%, transparent);
+  color: var(--foreground);
+}
+
+.marketplace-theme.dark .listing-detail-stage .listing-spec-badge {
+  border-color: color-mix(in oklch, white 26%, transparent);
+  background: color-mix(in oklch, var(--surface) 90%, transparent);
+}
+
+.listing-detail-stage .listing-spec-badge--size,
+.listing-detail-stage .listing-spec-badge--rooms,
+.listing-detail-stage .listing-spec-badge--bathrooms,
+.listing-detail-stage .listing-spec-badge--floor,
+.listing-detail-stage .listing-spec-badge--parking,
+.listing-detail-stage .listing-spec-badge--furnished,
+.listing-detail-stage .listing-spec-badge--amenity,
+.listing-detail-stage .listing-spec-badge--meta {
+  background: color-mix(in oklch, var(--surface) 98%, transparent);
+  color: var(--foreground);
+}
+
+.shtepit-browse-type-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.shtepit-browse-type-filter__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.125rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: color-mix(in oklch, var(--surface) 96%, transparent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--foreground);
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.shtepit-browse-type-filter__chip:hover {
+  border-color: color-mix(in oklch, var(--foreground) 22%, var(--border-strong));
+}
+
+.shtepit-browse-type-filter__chip.is-active {
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--brand) 35%, transparent);
+}
+
+.shtepit-browse-type-filter__chip--rent.is-active {
+  border-color: color-mix(in oklch, var(--market-rent) 55%, transparent);
+  background: color-mix(in oklch, var(--market-rent) 18%, var(--surface));
+  color: color-mix(in oklch, var(--market-rent) 75%, #111);
+}
+
+.shtepit-browse-type-filter__chip--buy.is-active {
+  border-color: color-mix(in oklch, var(--market-buy) 58%, transparent);
+  background: color-mix(in oklch, var(--market-buy) 20%, var(--surface));
+  color: color-mix(in oklch, var(--market-buy) 78%, #111);
+}
+
+.shtepit-browse-sort {
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--surface) 94%, transparent);
+}
+
+.shtepit-browse-toolbar {
+  width: 100%;
+}
+
+.shtepit-browse-view {
+  box-shadow: var(--shadow-subtle);
+}
+
+.shtepit-whatsapp-cta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 4.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in oklch, #25d366 45%, transparent);
+  background: linear-gradient(165deg, #25d366 0%, #1ebe5d 48%, #128c7e 100%);
+  color: #fff;
+  text-decoration: none;
+  box-shadow:
+    0 14px 32px color-mix(in oklch, #25d366 32%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.shtepit-whatsapp-cta:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow:
+    0 18px 38px color-mix(in oklch, #25d366 38%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.32);
+}
+
+.shtepit-whatsapp-cta__icon-wrap {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.18);
+  box-shadow:
+    inset 0 0 0 2px rgb(0 0 0 / 0.38),
+    inset 0 0 0 3px rgb(255 255 255 / 0.12);
+}
+
+.shtepit-whatsapp-cta__icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.shtepit-whatsapp-cta__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-align: left;
+}
+
+.shtepit-whatsapp-cta__label {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.shtepit-whatsapp-cta__hint {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgb(255 255 255 / 0.88);
+}
+
+.shtepit-whatsapp-cta--hero {
+  min-height: 5.5rem;
+  padding: 1rem 1.15rem;
+  gap: 1rem;
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 18px 42px color-mix(in oklch, #25d366 36%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.32);
+}
+
+.shtepit-whatsapp-cta--hero .shtepit-whatsapp-cta__icon-wrap {
+  width: 4.35rem;
+  height: 4.35rem;
+}
+
+.shtepit-whatsapp-cta--hero .shtepit-whatsapp-cta__icon {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.shtepit-whatsapp-cta--hero .shtepit-whatsapp-cta__label {
+  font-size: 1.2rem;
+}
+
+.shtepit-whatsapp-cta--hero .shtepit-whatsapp-cta__hint {
+  font-size: 0.8125rem;
+}
+
+.shtepit-whatsapp-cta--header {
+  width: auto;
+  min-height: 2.65rem;
+  padding: 0.45rem 0.75rem 0.45rem 0.5rem;
+  gap: 0.55rem;
+  border-radius: 999px;
+  box-shadow:
+    0 8px 20px color-mix(in oklch, #25d366 28%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.26);
+}
+
+.shtepit-whatsapp-cta--header .shtepit-whatsapp-cta__icon-wrap {
+  width: 2.35rem;
+  height: 2.35rem;
+  box-shadow:
+    inset 0 0 0 2px rgb(0 0 0 / 0.48),
+    inset 0 0 0 3px rgb(255 255 255 / 0.1);
+}
+
+.shtepit-whatsapp-cta--header .shtepit-whatsapp-cta__icon {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.shtepit-whatsapp-cta--header .shtepit-whatsapp-cta__label {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.listing-detail-header__actions {
+  align-items: flex-end;
+  gap: 0.5rem;
+}

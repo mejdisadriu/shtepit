@@ -4,6 +4,7 @@ import { PropertyDetailView } from "./property-detail";
 import { NotConfiguredPanel } from "@/components/properties/storage-not-configured";
 import {
   canDeleteProperty,
+  canAssignListing,
   canUpdateProperty,
 } from "@/lib/properties/authorization";
 import {
@@ -89,6 +90,8 @@ export default async function PropertyDetailPage({
           bathrooms: property.bathrooms,
           sizeSqm: property.sizeSqm,
           marketplaceVisible: property.marketplaceVisible,
+          marketplaceWhatsappPhone: property.marketplaceWhatsappPhone,
+          listingAgentId: property.listingAgentId,
           listingAgentName: property.listingAgentName,
           createdByName: property.createdByName,
         }}
@@ -119,6 +122,8 @@ export default async function PropertyDetailPage({
         currentUserId={context.user.id}
         clientsForViewing={clientsResult.items.map((c) => ({ id: c.id, name: c.name }))}
         priceInsight={priceInsight}
+        listingAgentMembers={members.map((m) => ({ userId: m.userId, name: m.name }))}
+        canAssignListingAgent={canAssignListing(context.role)}
       />
     </div>
   );

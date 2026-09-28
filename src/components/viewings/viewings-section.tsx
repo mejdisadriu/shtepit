@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CalendarPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ import { Label } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { DEFAULT_VIEWING_DURATION_MINUTES, VIEWING_STATUS_LABELS } from "@/lib/viewings/domain";
 import type { ViewingListItem } from "@/lib/viewings/queries";
+import { viewingIcsHref } from "@/lib/viewings/ics-link";
 import { formatDateTime } from "@/lib/utils";
 import type { ViewingConflict } from "@/lib/viewings/conflicts";
 
@@ -325,6 +327,15 @@ export function ViewingsSection({
           >
             Open in calendar
           </Link>
+          {v.status !== "cancelled" && v.status !== "cancelled_by_user" && v.status !== "cancelled_by_agency" ? (
+            <a
+              href={viewingIcsHref(orgSlug, v.id)}
+              className="ml-3 inline-flex items-center gap-1 text-[12px] text-brand hover:underline"
+            >
+              <CalendarPlus className="size-3.5" aria-hidden />
+              Add to calendar (.ics)
+            </a>
+          ) : null}
         </div>
         {editable ? (
           <div className="flex flex-wrap gap-1">

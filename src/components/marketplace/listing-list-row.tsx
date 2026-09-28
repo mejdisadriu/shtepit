@@ -10,10 +10,18 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { ListingPrice } from "@/components/marketplace/listing-price";
+import { ListingListRowClickSurface } from "@/components/marketplace/listing-list-row-click-surface";
 import { ListingListRowActions } from "@/components/marketplace/listing-list-row-actions";
+import { ListingLocationPill } from "@/components/marketplace/listing-location-pill";
 import { ListingListRowPhotos } from "@/components/marketplace/listing-list-row-photos";
+import { MarketplaceFavoriteControl } from "@/components/marketplace/marketplace-favorite-control";
 import { ListingSpecBadgeList } from "@/components/marketplace/listing-spec-badge";
 import { ListingListRowSpatialShell } from "@/components/marketplace/spatial/listing-list-row-spatial";
+import { getMarketplaceAppOrigin } from "@/lib/marketplace/app-origin";
+import { getMarketplaceMessages } from "@/lib/i18n/marketplace-messages";
+import { DEFAULT_MARKETPLACE_LOCALE } from "@/lib/i18n/marketplace-locale";
+import { buildListingWhatsAppHrefForListing } from "@/lib/marketplace/whatsapp-inquiry";
 import type { PublicListingSummary } from "@/lib/marketplace/queries";
 import {
   buildListRowPrimarySpecs,
@@ -42,75 +50,105 @@ function listingLocation(item: PublicListingSummary): string | null {
 }
 
 export function MarketplaceListingListRow({ item }: { item: PublicListingSummary }) {
+  const copy = getMarketplaceMessages(DEFAULT_MARKETPLACE_LOCALE);
   const price = formatPropertyPrice(item.price, item.currency) ?? "Price on request";
   const location = listingLocation(item);
-  const showAgency = item.agency.showName && item.agency.name;
+  const showAgency = Boolean(item.agency.showName && item.agency.name?.trim());
+  const publisherLabel = showAgency
+    ? copy.listingDetail.agencyLabel
+    : copy.listingDetail.privateLabel;
+  const publisherName = showAgency
+    ? item.agency.name!.trim()
+    : copy.listingDetail.privateMember;
   const primarySpecs = buildListRowPrimarySpecs(item);
   const secondarySpecs = buildListRowSecondarySpecs(item);
+  const whatsappHref = buildListingWhatsAppHrefForListing(item, getMarketplaceAppOrigin());
 
   return (
     <ListingListRowSpatialShell>
-      <div className="liquid-glass liquid-glass-depth-3 liquid-glass--solid relative flex flex-col gap-4 py-6 sm:flex-row sm:gap-6">
+      <ListingListRowClickSurface
+        propertyId={item.id}
+        className="shtepit-list-row liquid-glass liquid-glass-depth-3 liquid-glass--solid relative flex cursor-pointer flex-col overflow-hidden sm:flex-row"
+      >
         <div className="liquid-glass__edge" aria-hidden />
         <div className="liquid-glass__reflection" aria-hidden />
         <div className="liquid-glass__sheen" aria-hidden />
-        <ListingListRowPhotos thumbUrls={item.thumbUrls} imageCount={item.imageCount} title={item.title} />
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <div className="flex flex-wrap items-start justify-between gap-3 gap-y-2">
-          <p className="font-display text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-brand tabular-nums sm:text-[1.65rem]">
-            {price}
-          </p>
-          {showAgency ? (
-            <div className="flex max-w-[45%] items-center justify-end gap-2 sm:max-w-none">
-              {item.agency.showLogo && item.agency.logo ? (
+        <div className="shtepit-list-row__media-stack w-full shrink-0 sm:w-[min(42%,20rem)] sm:max-w-[320px]">
+          <div className="shtepit-list-row__media relative min-h-[12rem] flex-1 sm:min-h-[220px]">
+            <ListingListRowPhotos
+              thumbUrls={item.thumbUrls}
+              imageCount={item.imageCount}
+              title={item.title}
+            />
+            <MarketplaceFavoriteControl listingId={item.id} variant="icon" />
+          </div>
+        </div>
+
+        <div className="shtepit-list-row__body flex min-w-0 flex-1 flex-col gap-2.5 p-4 sm:p-5 sm:pl-6">
+          <div className="shtepit-list-row__meta-row flex w-full flex-wrap items-start gap-3 gap-y-2">
+            <ListingPrice className="shtepit-list-row__price shrink-0 tabular-nums">{price}</ListingPrice>
+            {location ? (
+              <div className="shtepit-list-row__location-slot flex min-w-0 flex-1 justify-center px-1">
+                <ListingLocationPill location={location} compact className="max-w-full" />
+              </div>
+            ) : (
+              <div className="min-w-0 flex-1" aria-hidden />
+            )}
+            <div className="shtepit-list-row__publisher ml-auto flex max-w-[52%] shrink-0 items-center justify-end gap-2.5 sm:max-w-none">
+              {showAgency && item.agency.showLogo && item.agency.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={item.agency.logo}
                   alt=""
-                  className="size-7 shrink-0 rounded-md border border-border object-cover"
+                  className="size-10 shrink-0 rounded-md border border-border object-cover"
                 />
-              ) : item.agency.showLogo ? (
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-subtle text-[11px] font-bold text-brand">
-                  {item.agency.name!.slice(0, 1).toUpperCase()}
+              ) : (
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brand-subtle font-display text-sm font-bold text-brand">
+                  {publisherName.slice(0, 1).toUpperCase()}
                 </span>
-              ) : null}
-              <span className="truncate text-[12px] text-muted-foreground">{item.agency.name}</span>
+              )}
+              <div className="min-w-0 text-right">
+                <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  {publisherLabel}
+                </p>
+                <p className="truncate font-display text-[15px] font-bold text-foreground">
+                  {publisherName}
+                </p>
+              </div>
             </div>
+          </div>
+
+          <div>
+            <h2 className="text-[17px] font-bold leading-snug text-foreground">{item.title}</h2>
+          </div>
+
+          <ListingSpecBadgeList
+            items={primarySpecs}
+            iconForKey={(key) => PRIMARY_ICONS[key] ?? BedDouble}
+          />
+
+          <ListingSpecBadgeList
+            items={secondarySpecs}
+            iconForKey={(key) => {
+              if (key.startsWith("amenity-")) {
+                const amenityKey = key.replace("amenity-", "") as Amenity;
+                if (amenityKey === "elevator") return ArrowUpFromDot;
+                if (amenityKey in AMENITY_LABELS) return Sun;
+              }
+              return secondaryIcon(key);
+            }}
+          />
+
+          {item.description?.trim() ? (
+            <p className="line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
+              {item.description.trim()}
+            </p>
           ) : null}
+
+          <ListingListRowActions propertyId={item.id} whatsappHref={whatsappHref} />
         </div>
-
-        <div>
-          <h2 className="text-[16px] font-semibold leading-snug text-foreground">{item.title}</h2>
-          {location ? <p className="mt-0.5 text-[13px] text-muted-foreground">{location}</p> : null}
-        </div>
-
-        <ListingSpecBadgeList
-          items={primarySpecs}
-          iconForKey={(key) => PRIMARY_ICONS[key] ?? BedDouble}
-        />
-
-        <ListingSpecBadgeList
-          items={secondarySpecs}
-          iconForKey={(key) => {
-            if (key.startsWith("amenity-")) {
-              const amenityKey = key.replace("amenity-", "") as Amenity;
-              if (amenityKey === "elevator") return ArrowUpFromDot;
-              if (amenityKey in AMENITY_LABELS) return Sun;
-            }
-            return secondaryIcon(key);
-          }}
-        />
-
-        {item.description?.trim() ? (
-          <p className="line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">
-            {item.description.trim()}
-          </p>
-        ) : null}
-
-        <ListingListRowActions propertyId={item.id} />
-      </div>
-      </div>
+      </ListingListRowClickSurface>
     </ListingListRowSpatialShell>
   );
 }

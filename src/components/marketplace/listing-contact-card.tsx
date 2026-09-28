@@ -1,7 +1,11 @@
-import { Bell, Calendar, Flag } from "lucide-react";
+import { Flag } from "lucide-react";
 
 import { MarketplaceInquiryForm } from "@/components/marketplace/inquiry-form";
+import { ListingWhatsAppPill } from "@/components/marketplace/listing-whatsapp-pill";
+import { RequestViewingForm } from "@/components/marketplace/request-viewing-form";
 import { ListingComingSoonButton } from "@/components/marketplace/listing-coming-soon-control";
+import { env } from "@/lib/config/env";
+import { buildListingWhatsAppHrefForListing } from "@/lib/marketplace/whatsapp-inquiry";
 import type { PublicListingDetail } from "@/lib/marketplace/queries";
 
 export function ListingContactCard({
@@ -16,6 +20,7 @@ export function ListingContactCard({
   const { agency, contactPhone } = listing;
   const showAgency = agency.showName && agency.name;
   const showPhone = Boolean(contactPhone?.trim());
+  const whatsappHref = buildListingWhatsAppHrefForListing(listing, env().APP_URL);
 
   return (
     <div className={className}>
@@ -60,22 +65,13 @@ export function ListingContactCard({
           </p>
         ) : null}
 
+        {whatsappHref ? <ListingWhatsAppPill href={whatsappHref} className="w-full" /> : null}
+
         <hr className="border-border" />
 
+        <RequestViewingForm propertyId={listing.id} />
+
         <MarketplaceInquiryForm propertyId={listing.id} variant="contactSidebar" />
-
-        <p className="text-center text-[12px] font-medium uppercase tracking-wide text-muted-foreground">Or</p>
-
-        <div className="space-y-2">
-          <ListingComingSoonButton variant="outline">
-            <Calendar className="size-4" aria-hidden />
-            Request visit
-          </ListingComingSoonButton>
-          <ListingComingSoonButton variant="outline">
-            <Bell className="size-4" aria-hidden />
-            Price alert
-          </ListingComingSoonButton>
-        </div>
       </div>
 
       {showReportBelow ? (

@@ -7,10 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { AuthEmailDivider } from "@/components/auth/auth-email-divider";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { authClient } from "@/lib/auth/client";
 import { signInSchema, toFieldErrors } from "@/lib/validation/auth";
 
-export function SignInForm({ next }: { next?: string }) {
+export function SignInForm({
+  next,
+  googleOAuth,
+}: {
+  next?: string;
+  googleOAuth?: boolean;
+}) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -56,6 +64,16 @@ export function SignInForm({ next }: { next?: string }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      {googleOAuth ? (
+        <>
+          <GoogleSignInButton
+            callbackURL={next && next.startsWith("/") ? next : "/"}
+            label="Sign in with Google"
+          />
+          <AuthEmailDivider />
+        </>
+      ) : null}
+
       {formError ? <Alert tone="danger">{formError}</Alert> : null}
 
       <Field label="Email" error={fieldErrors.email} required>

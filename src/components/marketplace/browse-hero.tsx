@@ -1,22 +1,34 @@
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
 import type { PublicMarketplaceStats } from "@/lib/marketplace/queries";
-import { InteractiveSearchHero } from "@/components/marketplace/spatial/interactive-search-hero";
-
-function trustLine(stats: PublicMarketplaceStats): string {
-  const listingWord = stats.listingCount === 1 ? "property" : "properties";
-  const agencyWord = stats.agencyCount === 1 ? "agency" : "agencies";
-  if (stats.listingCount === 0) {
-    return `Listings from participating agencies ${stats.trustSuffix}`;
-  }
-  return `${stats.listingCount.toLocaleString()} ${listingWord} from ${stats.agencyCount.toLocaleString()} ${agencyWord} ${stats.trustSuffix}`;
-}
+import { MarketplacePopularRail } from "@/components/marketplace/browse-popular-rail";
+import { filterPresentableLocations } from "@/lib/marketplace/listing-presentation";
+import type { PopularMarketplaceLocation } from "@/lib/marketplace/queries";
+import {
+  InteractiveSearchHero,
+  ShtepitAvailabilityStat,
+} from "@/components/marketplace/spatial/interactive-search-hero";
 
 export function MarketplaceBrowseHero({
   query,
   stats,
+  popular,
 }: {
   query: MarketplaceListQuery;
   stats: PublicMarketplaceStats;
+  popular: PopularMarketplaceLocation[] | null;
 }) {
-  return <InteractiveSearchHero query={query} trustLine={trustLine(stats)} />;
+  const areas = popular ? filterPresentableLocations(popular) : [];
+
+  return (
+    <>
+      <InteractiveSearchHero
+        query={query}
+        availabilityLine={<ShtepitAvailabilityStat count={stats.listingCount} />}
+        popularAreas={areas}
+      />
+      <div className="shtepit-browse-below-hero mx-auto w-full max-w-[1180px]">
+        <MarketplacePopularRail locations={areas} />
+      </div>
+    </>
+  );
 }

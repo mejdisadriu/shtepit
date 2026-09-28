@@ -7,11 +7,15 @@ import {
   MarketplacePageChrome,
 } from "@/components/marketplace/marketplace-intro";
 import { MarketplaceCopyright } from "@/components/marketplace/marketplace-footer";
+import { MarketplaceTranslatableFooterLine } from "@/components/marketplace/marketplace-translatable-footer";
 import { MarketplaceThemeProvider } from "@/components/marketplace/marketplace-theme-provider";
 import { MarketplaceSiteHeader } from "@/components/marketplace/spatial/marketplace-site-header";
 import "./marketplace-theme.css";
 import "./spatial.css";
 import "./cursor-light.css";
+import "./shtepit-home.css";
+import "./shtepit-cinematic.css";
+import "./shtepit-controls.css";
 
 export const metadata: Metadata = {
   title: {
@@ -36,14 +40,12 @@ export default function MarketplaceLayout({ children }: { children: ReactNode })
           <Suspense fallback={<HeaderFallback />}>
             <MarketplaceSiteHeader />
           </Suspense>
-          <main className="relative z-[1] mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+          <main className="relative z-[1] mx-auto w-full max-w-[90rem] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
             {children}
           </main>
           <footer className="spatial-site-footer relative z-[1] border-t border-border/60">
             <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-              <p className="text-[13px] text-muted-foreground">
-                Listings from participating real estate agencies.
-              </p>
+              <MarketplaceTranslatableFooterLine />
               <MarketplaceCopyright />
             </div>
           </footer>

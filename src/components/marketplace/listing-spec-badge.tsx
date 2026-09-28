@@ -25,11 +25,28 @@ export function ListingSpecBadge({
 export function ListingSpecBadgeList({
   items,
   iconForKey,
+  variant = "pill",
 }: {
   items: { key: string; label: string }[];
   iconForKey: (key: string) => LucideIcon;
+  variant?: "pill" | "inline";
 }) {
   if (items.length === 0) return null;
+  if (variant === "inline") {
+    return (
+      <ul className="shtepit-spec-inline">
+        {items.map(({ key, label }) => {
+          const Icon = iconForKey(key);
+          return (
+            <li key={key} className="shtepit-spec-inline__item">
+              <Icon className="size-[15px] shrink-0 opacity-70" aria-hidden />
+              <span>{label}</span>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
   return (
     <ul className="flex flex-wrap gap-2">
       {items.map(({ key, label }) => (

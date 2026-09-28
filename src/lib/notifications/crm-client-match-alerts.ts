@@ -113,7 +113,7 @@ export async function notifyCrmClientMatchAlertsForProperty(
         whatsappPhone: row.whatsappPhone,
         whatsappConsentAt: row.whatsappConsentAt,
       },
-      `NEXA: Hi ${row.clientName}, a new listing "${propertyRow.title}" (${priceLabel}) may match what you're looking for (${scoreNum}% match). ${listingUrl}`,
+      `Shtëpit: Hi ${row.clientName}, a new listing "${propertyRow.title}" (${priceLabel}) may match what you're looking for (${scoreNum}% match). ${listingUrl}`,
     );
 
     const clientLink = `${appBaseUrl()}/${orgSlug}/clients/${row.clientId}`;
@@ -138,7 +138,7 @@ export async function notifyCrmClientMatchAlertsForProperty(
 
       const agentWa = await sendAgentWhatsAppIfConsented({
         userId: agentId,
-        text: `NEXA: ${agentSummary} ${clientLink}`,
+        text: `Shtëpit: ${agentSummary} ${clientLink}`,
         db,
       });
       agentWaSent = agentWa.sent;

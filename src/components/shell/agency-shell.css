@@ -1,0 +1,128 @@
+.agency-shell {
+  --agency-nav-icon: oklch(0.38 0.04 168);
+}
+
+.agency-shell .agency-sidebar-link {
+  color: oklch(0.17 0.014 165);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.dark .agency-shell .agency-sidebar-link {
+  color: oklch(0.93 0.004 120);
+}
+
+.agency-shell .agency-sidebar-link:hover {
+  color: oklch(0.12 0.014 165);
+  background: color-mix(in oklch, var(--muted) 85%, transparent);
+}
+
+.dark .agency-shell .agency-sidebar-link:hover {
+  color: oklch(0.98 0.002 106);
+}
+
+.agency-shell .agency-sidebar-link[aria-current="page"] {
+  color: oklch(0.14 0.05 168);
+  background: var(--brand-subtle);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--brand) 22%, transparent);
+  font-weight: 700;
+}
+
+.dark .agency-shell .agency-sidebar-link[aria-current="page"] {
+  color: oklch(0.88 0.06 168);
+}
+
+.agency-shell .agency-sidebar-link svg {
+  stroke-width: 1.85;
+  opacity: 1;
+  color: inherit;
+}
+
+.agency-shell .agency-ios-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-bottom: 0.75rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.25rem;
+  margin-left: -0.25rem;
+  border-radius: var(--radius-md);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--brand);
+  transition: background-color 0.15s ease;
+}
+
+.agency-shell .agency-ios-back:hover {
+  background: var(--brand-subtle);
+}
+
+.agency-shell .agency-ios-back svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  stroke-width: 2.25;
+}
+
+.agency-shell .shtepit-lang-switch--agency {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.agency-shell .shtepit-lang-switch--agency .shtepit-lang-switch__btn {
+  min-width: 4.25rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.agency-shell .shtepit-lang-switch--agency .shtepit-lang-switch__btn:hover {
+  color: var(--foreground);
+}
+
+.agency-shell .shtepit-lang-switch--agency .shtepit-lang-switch__btn.is-active {
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-subtle);
+}
+
+.agency-shell .agency-visit-public {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-lg);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--foreground);
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--brand-subtle) 70%, var(--surface)),
+    var(--surface)
+  );
+  border: 1px solid color-mix(in oklch, var(--brand) 18%, var(--border));
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.agency-shell .agency-visit-public:hover {
+  border-color: color-mix(in oklch, var(--brand) 35%, var(--border));
+  box-shadow: var(--shadow-subtle);
+}
+
+.agency-shell .agency-visit-public svg {
+  color: var(--brand);
+}

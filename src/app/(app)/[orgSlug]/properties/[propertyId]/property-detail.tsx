@@ -6,11 +6,17 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { PublishReadinessPanel } from "@/components/agency/publish-readiness-panel";
+import { AgencyIosBackBar } from "@/components/shell/agency-ios-back-bar";
+import { useAppLocale } from "@/components/marketplace/marketplace-locale-provider";
+import { createOwnerPortalLinkAction } from "@/app/(app)/[orgSlug]/agency/actions";
 import {
   archivePropertyAction,
+  assignListingAgentAction,
   deletePropertyAction,
   removePropertyMediaAction,
   setMarketplaceVisibleAction,
+  setPropertyMarketplaceWhatsappAction,
   setPropertyStatusAction,
   uploadPropertyDocumentAction,
   uploadPropertyImageAction,
@@ -33,7 +39,8 @@ import type { PriceInsightResult } from "@/lib/market-intelligence/domain";
 import type { MatchListItem } from "@/lib/matching/match-list-item";
 import type { ViewingListItem } from "@/lib/viewings/queries";
 import { Alert, EmptyState } from "@/components/ui/feedback";
-import { Label } from "@/components/ui/field";
+import { Field, Label } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import {
   formatAddress,
   formatPropertyPrice,
@@ -90,6 +97,8 @@ export function PropertyDetailView({
   currentUserId,
   clientsForViewing,
   priceInsight,
+  listingAgentMembers,
+  canAssignListingAgent,
 }: {
   orgSlug: string;
   property: {
@@ -108,6 +117,8 @@ export function PropertyDetailView({
     bathrooms: string | null;
     sizeSqm: string | null;
     marketplaceVisible: boolean;
+    marketplaceWhatsappPhone: string | null;
+    listingAgentId: string | null;
     listingAgentName: string | null;
     createdByName: string | null;
   };
@@ -130,14 +141,18 @@ export function PropertyDetailView({
   currentUserId: string;
   clientsForViewing: { id: string; name: string }[];
   priceInsight: PriceInsightResult | null;
+  listingAgentMembers: { userId: string; name: string }[];
+  canAssignListingAgent: boolean;
 }) {
   const router = useRouter();
+  const { app: t } = useAppLocale();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, startTransition] = useTransition();
   const status = property.status as PropertyStatus;
 
   return (
     <div className="space-y-8">
+      <AgencyIosBackBar href={`/${orgSlug}/properties`} label={t.nav.items.properties} />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -237,6 +252,137 @@ export function PropertyDetailView({
           </Link>
           . Saved-search alerts require that setting too.
         </Alert>
+      ) : null}
+
+      <PublishReadinessPanel
+        title={property.title}
+        status={property.status}
+        price={property.price}
+        city={property.city}
+        description={property.description}
+        mediaCount={media.length}
+        orgMarketplaceEnabled={orgMarketplaceEnabled}
+        marketplaceVisible={property.marketplaceVisible}
+        listingAgentId={property.listingAgentId}
+      />
+
+      {canEdit ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Owner portal</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-[13px] text-muted-foreground">
+              Share read-only stats with the property owner (viewings, inquiries, activity).
+            </p>
+            <Button
+              className="mt-3"
+              variant="secondary"
+              size="sm"
+              disabled={pending}
+              onClick={() => {
+                const fd = new FormData();
+                fd.set("orgSlug", orgSlug);
+                fd.set("propertyId", property.id);
+                startTransition(async () => {
+                  const r = await createOwnerPortalLinkAction(fd);
+                  if (r.status === "success" && r.url) {
+                    toast.success(r.message);
+                    void navigator.clipboard.writeText(r.url);
+                    toast.message("Link copied to clipboard");
+                  } else if (r.status === "error") toast.error(r.message);
+                });
+              }}
+            >
+              Create owner link
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {canAssignListingAgent ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Listing agent</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-end gap-3">
+            <div className="min-w-[12rem] flex-1">
+              <Label htmlFor="listingAgentId">Who owns this listing</Label>
+              <select
+                id="listingAgentId"
+                className="mt-1 h-9 w-full rounded-md border border-border bg-background px-2 text-[13px]"
+                defaultValue={property.listingAgentId ?? ""}
+                disabled={pending}
+                onChange={(e) => {
+                  const fd = new FormData();
+                  fd.set("orgSlug", orgSlug);
+                  fd.set("propertyId", property.id);
+                  fd.set("listingAgentId", e.target.value);
+                  startTransition(async () => {
+                    const r = await assignListingAgentAction(fd);
+                    if (r.status === "success") {
+                      toast.success(r.message);
+                      router.refresh();
+                    } else toast.error(r.message);
+                  });
+                }}
+              >
+                <option value="">Unassigned</option>
+                {listingAgentMembers.map((m) => (
+                  <option key={m.userId} value={m.userId}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="text-[12px] text-muted-foreground">
+              Marketplace inquiries route here when lead routing uses the listing agent.
+            </p>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {canEdit && orgMarketplaceEnabled ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Public marketplace contact</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form
+              className="flex max-w-md flex-col gap-3 sm:flex-row sm:items-end"
+              action={async (fd) => {
+                fd.set("orgSlug", orgSlug);
+                fd.set("propertyId", property.id);
+                const r = await setPropertyMarketplaceWhatsappAction(fd);
+                if (r.status === "success") {
+                  toast.success(r.message);
+                  router.refresh();
+                } else if (r.fieldErrors?.marketplaceWhatsappPhone) {
+                  toast.error(r.fieldErrors.marketplaceWhatsappPhone);
+                } else toast.error(r.message ?? "Could not save.");
+              }}
+            >
+              <Field
+                label="WhatsApp for this listing"
+                hint="Buyers see a WhatsApp button only when this is set."
+                className="flex-1"
+              >
+                {({ id }) => (
+                  <Input
+                    id={id}
+                    name="marketplaceWhatsappPhone"
+                    defaultValue={property.marketplaceWhatsappPhone ?? ""}
+                    inputMode="tel"
+                    placeholder="+38344123456"
+                  />
+                )}
+              </Field>
+              <Button type="submit" size="sm" variant="secondary">
+                Save WhatsApp
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       ) : null}
 
       {priceInsight ? (

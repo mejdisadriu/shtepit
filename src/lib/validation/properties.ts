@@ -92,6 +92,13 @@ export const propertyFormSchema = z.object({
     .or(z.literal(""))
     .transform((v) => (v === "" ? null : v ?? null)),
   internalRef: optionalTrimmed(80),
+  marketplaceWhatsappPhone: z
+    .string()
+    .trim()
+    .regex(/^\+[1-9]\d{6,14}$/, "Use international format, e.g. +38344123456")
+    .optional()
+    .or(z.literal(""))
+    .transform((v) => (v === "" ? null : v ?? null)),
   marketplaceVisible: z
     .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("on")])
     .optional()
@@ -104,6 +111,17 @@ export const propertyFormSchema = z.object({
 
 export const propertyIdSchema = z.object({
   propertyId: z.string().uuid(),
+});
+
+export const propertyMarketplaceWhatsappSchema = z.object({
+  propertyId: z.string().uuid(),
+  marketplaceWhatsappPhone: z
+    .string()
+    .trim()
+    .regex(/^\+[1-9]\d{6,14}$/, "Use international format, e.g. +38344123456")
+    .optional()
+    .or(z.literal(""))
+    .transform((v) => (v === "" ? null : v ?? null)),
 });
 
 export const archivePropertySchema = propertyIdSchema.extend({

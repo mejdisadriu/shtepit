@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { NotConfigured } from "@/components/feedback/not-configured";
 import { unmetAuthRequirements } from "@/lib/config/integrations";
+import { isGoogleOAuthConfigured } from "@/lib/auth/google-oauth";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -17,6 +18,7 @@ export default async function SignInPage({
 }) {
   const unmet = unmetAuthRequirements();
   const { next } = await searchParams;
+  const googleOAuth = isGoogleOAuthConfigured();
 
   return (
     <div>
@@ -33,7 +35,7 @@ export default async function SignInPage({
             intro="This instance cannot authenticate anyone until the following is configured."
           />
         ) : (
-          <SignInForm next={next} />
+          <SignInForm next={next} googleOAuth={googleOAuth} />
         )}
       </div>
 

@@ -10,11 +10,9 @@ import {
   type ReactNode,
 } from "react";
 
-import { marketplaceFont } from "@/app/(marketplace)/marketplace-fonts";
-import {
-  MarketplaceAccentOverrideProvider,
-  MarketplaceRootRefProvider,
-} from "@/components/marketplace/marketplace-accent";
+import { marketplaceFont, marketplaceWordmarkFont } from "@/app/(marketplace)/marketplace-fonts";
+import { MarketplaceAccentOverrideProvider } from "@/components/marketplace/marketplace-accent";
+import { MarketplaceRootRefProvider } from "@/components/marketplace/marketplace-root-ref";
 import { SpatialLightRoot } from "@/components/marketplace/spatial/spatial-light-context";
 
 export const MARKETPLACE_THEME_STORAGE_KEY = "nexa-marketplace-theme";
@@ -99,7 +97,7 @@ export function MarketplaceThemeProvider({ children }: { children: ReactNode }) 
           <div
             ref={rootRef}
             data-marketplace-mode="rent"
-            className={`${marketplaceFont.variable} marketplace-theme spatial-root min-h-dvh bg-background font-sans text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
+            className={`${marketplaceFont.variable} ${marketplaceWordmarkFont.variable} marketplace-theme shtepit-home spatial-root min-h-dvh bg-background font-sans text-foreground transition-colors duration-200${isDark ? " dark" : ""}`}
           >
             <SpatialLightRoot rootRef={rootRef}>{children}</SpatialLightRoot>
           </div>

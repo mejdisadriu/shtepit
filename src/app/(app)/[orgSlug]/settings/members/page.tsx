@@ -6,15 +6,18 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, EmptyState } from "@/components/ui/feedback";
+import { EmptyState } from "@/components/ui/feedback";
 import { PageHeader, Table, Td, Th, Thead, Tr } from "@/components/ui/misc";
 import { requireOrg } from "@/lib/authz/guards";
 import { can } from "@/lib/authz/permissions";
 import { canReadTeamPerformance } from "@/lib/performance/authorization";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS, ROLES } from "@/lib/authz/roles";
 import { listMembers } from "@/lib/organizations/queries";
+import { listPendingInvitations } from "@/lib/organizations/members";
 import { formatDate } from "@/lib/utils";
 import { performanceQueryString } from "@/lib/performance/period";
+
+import { MembersManagement } from "./members-management";
 
 export const metadata: Metadata = { title: "Members" };
 
@@ -25,7 +28,10 @@ export default async function MembersPage({
 }) {
   const { orgSlug } = await params;
   const context = await requireOrg(orgSlug, "member:read");
-  const members = await listMembers(context.organization.id);
+  const [members, invitations] = await Promise.all([
+    listMembers(context.organization.id),
+    listPendingInvitations(context.organization.id),
+  ]);
   const mayInvite = can(context.role, "member:invite");
   const showPerformanceLinks = canReadTeamPerformance(context.role);
   const showOwnPerformance = can(context.role, "performance:read_own");
@@ -34,7 +40,26 @@ export default async function MembersPage({
     <div className="space-y-8">
       <PageHeader
         title="Members"
-        description="Everyone with access to this organization, and what their role permits."
+        description="Add agents and staff, assign roles, and control who sees what in this agency."
+        actions={
+          can(context.role, "client:assign") || can(context.role, "organization:update") ? (
+            <Button asChild variant="secondary" size="sm">
+              <Link href={`/${orgSlug}/settings/team`}>How work is divided</Link>
+            </Button>
+          ) : null
+        }
+      />
+
+      <MembersManagement
+        orgSlug={orgSlug}
+        currentUserId={context.user.id}
+        currentRole={context.role}
+        members={members}
+        invitations={invitations}
+        canInvite={mayInvite}
+        canUpdateRole={can(context.role, "member:update_role")}
+        canRemove={can(context.role, "member:remove")}
+        canRevokeInvite={can(context.role, "invitation:revoke")}
       />
 
       <Card>
@@ -116,24 +141,6 @@ export default async function MembersPage({
               </tbody>
             </Table>
           )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Inviting people</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Alert tone="info">
-            Invitations, role changes, and removal are not implemented in the
-            foundation release. The permissions and database structures behind
-            them exist and are enforced —{" "}
-            {mayInvite
-              ? "your role would be allowed to invite"
-              : `your role (${ROLE_LABELS[context.role]}) would not be allowed to invite`}{" "}
-            — but no interface is wired up yet, so there is no button here that
-            would do nothing.
-          </Alert>
         </CardContent>
       </Card>
 

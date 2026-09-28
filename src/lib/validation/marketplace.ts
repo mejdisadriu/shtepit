@@ -17,8 +17,35 @@ export const marketplaceListQuerySchema = z.object({
   dir: z.enum(["asc", "desc"]).optional().default("desc"),
   page: z.coerce.number().int().min(1).optional().default(1),
   pageSize: z.coerce.number().int().min(1).max(48).optional().default(12),
-  view: z.enum(["grid", "list"]).optional().default("grid"),
-});
+  view: z.enum(["grid", "list", "map"]).optional().default("grid"),
+  centerLat: z.coerce.number().min(-90).max(90).optional(),
+  centerLng: z.coerce.number().min(-180).max(180).optional(),
+  radiusKm: z.coerce.number().min(0.05).max(500).optional(),
+  /** Closed freehand polygon: `lat,lng;lat,lng;…` */
+  drawArea: z.string().trim().max(8000).optional(),
+}).refine(
+  (data) => {
+    const hasCenter = data.centerLat !== undefined || data.centerLng !== undefined;
+    const hasRadius = data.radiusKm !== undefined;
+    if (!hasCenter && !hasRadius) return true;
+    return (
+      data.centerLat !== undefined &&
+      data.centerLng !== undefined &&
+      data.radiusKm !== undefined
+    );
+  },
+  { message: "Map radius search requires centerLat, centerLng, and radiusKm together." },
+).refine(
+  (data) => {
+    const hasDraw = Boolean(data.drawArea?.trim());
+    const hasRadius =
+      data.centerLat !== undefined ||
+      data.centerLng !== undefined ||
+      data.radiusKm !== undefined;
+    return !(hasDraw && hasRadius);
+  },
+  { message: "Use either drawArea or center/radius geo search, not both." },
+);
 
 export const MARKETPLACE_RESULTS_VIEW_STORAGE_KEY = "nexa-marketplace-results-view";
 
@@ -43,6 +70,10 @@ export function marketplaceQueryString(
   if (q.dir !== "desc") params.set("dir", q.dir);
   if (q.page !== 1) params.set("page", String(q.page));
   if (q.view !== "grid") params.set("view", q.view);
+  if (q.centerLat !== undefined) params.set("centerLat", String(q.centerLat));
+  if (q.centerLng !== undefined) params.set("centerLng", String(q.centerLng));
+  if (q.radiusKm !== undefined) params.set("radiusKm", String(q.radiusKm));
+  if (q.drawArea?.trim()) params.set("drawArea", q.drawArea.trim());
   const s = params.toString();
   return s ? `?${s}` : "";
 }

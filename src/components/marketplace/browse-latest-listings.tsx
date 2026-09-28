@@ -7,21 +7,17 @@ export function MarketplaceLatestListings({ items }: { items: PublicListingSumma
   if (items.length === 0) return null;
 
   return (
-    <section className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl">
-            Latest listings
-          </h2>
-          <p className="mt-1 text-[14px] text-muted-foreground">
-            Recently published homes from participating agencies.
-          </p>
+    <section className="shtepit-section">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="shtepit-section__intro">
+          <h2 className="shtepit-section__title">Recently published</h2>
+          <p className="shtepit-section__lede">Fresh homes from agencies on Shtëpit Marketplace.</p>
         </div>
-        <Link href="#search-results" className="text-[13px] font-medium text-brand hover:underline">
-          Search all listings
+        <Link href="#search-results" className="shtepit-text-link">
+          View all listings
         </Link>
       </div>
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="shtepit-listing-grid">
         {items.map((item) => (
           <li key={item.id}>
             <MarketplaceListingCard item={item} />

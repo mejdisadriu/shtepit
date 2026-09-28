@@ -1,0 +1,577 @@
+/* Global persistent floating actions — z-40 sits above page content, below z-50 dialogs. */
+
+.nexa-floating-actions {
+  --color-add-property: #ff7a00;
+  --color-add-property-hover: #ff8f1a;
+  --color-add-property-soft: rgba(255, 122, 0, 0.14);
+  --color-add-property-glow: rgb(255 122 0 / 0.32);
+  --color-ask-ai: #0a84ff;
+  --color-ask-ai-hover: #409cff;
+  --color-ask-ai-soft: rgba(10, 132, 255, 0.14);
+  --color-ask-ai-glow: rgb(10 132 255 / 0.28);
+
+  position: fixed;
+  z-index: 40;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+  pointer-events: none;
+  transition:
+    opacity 280ms ease,
+    transform 280ms ease,
+    visibility 280ms ease;
+}
+
+.nexa-floating-actions--hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+.nexa-floating-actions > * {
+  pointer-events: auto;
+}
+
+.nexa-floating-actions__add-slot {
+  pointer-events: auto;
+}
+
+.nexa-floating-actions__ask-cta {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.35rem 1rem 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--color-ask-ai) 38%, var(--border, rgba(17, 17, 17, 0.08)));
+  background: color-mix(in oklch, var(--surface, #fff) 88%, var(--color-ask-ai-soft) 12%);
+  color: color-mix(in oklch, var(--foreground, #111) 82%, var(--color-ask-ai) 18%);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow:
+    0 10px 26px color-mix(in oklch, var(--foreground, #111) 8%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--color-ask-ai-soft) 65%, transparent);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease,
+    color 200ms ease;
+}
+
+.nexa-floating-actions__ask-cta:hover {
+  transform: translateY(-1px);
+  background: color-mix(in oklch, var(--surface, #fff) 78%, var(--color-ask-ai-soft) 22%);
+  border-color: color-mix(in oklch, var(--color-ask-ai) 48%, var(--border, rgba(17, 17, 17, 0.08)));
+  box-shadow:
+    0 14px 32px color-mix(in oklch, var(--foreground, #111) 10%, transparent),
+    0 0 22px color-mix(in oklch, var(--color-ask-ai-glow) 55%, transparent);
+}
+
+.nexa-floating-actions__ask-cta:active {
+  transform: scale(0.98);
+}
+
+.nexa-floating-actions__ask-cta:focus-visible {
+  outline: 2px solid var(--color-ask-ai);
+  outline-offset: 3px;
+}
+
+.nexa-floating-actions__ask-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  color: var(--color-ask-ai);
+  background: color-mix(in oklch, var(--color-ask-ai-soft) 85%, transparent);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nexa-floating-actions__ask-cta:hover .nexa-floating-actions__ask-icon {
+  transform: scale(1.04);
+  color: var(--color-ask-ai-hover);
+}
+
+.nexa-floating-actions__ask-label {
+  white-space: nowrap;
+}
+
+/* Legacy glass AI dock — kept for header chip / dialog only */
+.nexa-liquid-glass {
+  --glass-px: var(--nexa-glass-px, 50%);
+  --glass-py: var(--nexa-glass-py, 26%);
+  --glass-proximity: var(--nexa-glass-proximity, 0.35);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.nexa-liquid-glass__layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.nexa-liquid-glass__blur {
+  z-index: 0;
+  background: color-mix(in oklch, var(--surface) 58%, transparent);
+  backdrop-filter: blur(18px) saturate(1.14);
+  -webkit-backdrop-filter: blur(18px) saturate(1.14);
+}
+
+.nexa-liquid-glass__sheen {
+  z-index: 1;
+  opacity: calc(0.42 + var(--glass-proximity) * 0.38);
+  background:
+    radial-gradient(
+      120% 90% at var(--glass-px) var(--glass-py),
+      color-mix(in oklch, white 42%, transparent) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in oklch, white 28%, transparent) 0%,
+      transparent 42%,
+      color-mix(in oklch, var(--brand) 6%, transparent) 100%
+    );
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nexa-liquid-glass__rim {
+  z-index: 2;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 55%, transparent),
+    inset 0 -1px 0 color-mix(in oklch, var(--foreground) 6%, transparent);
+  border: 1px solid color-mix(in oklch, var(--border) 55%, white 45%);
+}
+
+.nexa-liquid-glass:hover .nexa-liquid-glass__sheen,
+.nexa-liquid-glass:focus-within .nexa-liquid-glass__sheen {
+  opacity: calc(0.5 + var(--glass-proximity) * 0.45);
+}
+
+.nexa-floating-actions__ai-group.nexa-liquid-glass--dock {
+  padding: 0.28rem 0.32rem 0.28rem 0.12rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .nexa-liquid-glass__blur {
+    background: color-mix(in oklch, var(--surface) 42%, transparent);
+  }
+
+  :root:not([data-theme="light"]) .nexa-liquid-glass__sheen {
+    background:
+      radial-gradient(
+        120% 90% at var(--glass-px) var(--glass-py),
+        color-mix(in oklch, white 14%, transparent) 0%,
+        transparent 58%
+      ),
+      linear-gradient(
+        165deg,
+        color-mix(in oklch, white 10%, transparent) 0%,
+        transparent 42%,
+        color-mix(in oklch, var(--brand) 8%, transparent) 100%
+      );
+  }
+
+  :root:not([data-theme="light"]) .nexa-liquid-glass__rim {
+    border-color: color-mix(in oklch, var(--border) 70%, white 30%);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklch, white 12%, transparent),
+      inset 0 -1px 0 color-mix(in oklch, black 25%, transparent);
+  }
+}
+
+[data-theme="dark"] .nexa-liquid-glass__blur {
+  background: color-mix(in oklch, var(--surface) 42%, transparent);
+}
+
+.marketplace-theme.dark .nexa-liquid-glass__blur {
+  background: color-mix(in oklch, var(--surface) 40%, transparent);
+}
+
+.marketplace-theme.dark .nexa-liquid-glass__sheen {
+  background:
+    radial-gradient(
+      120% 90% at var(--glass-px) var(--glass-py),
+      color-mix(in oklch, white 12%, transparent) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in oklch, white 8%, transparent) 0%,
+      transparent 42%,
+      color-mix(in oklch, var(--brand) 10%, transparent) 100%
+    );
+}
+
+.nexa-liquid-glass--dock {
+  border-radius: 999px;
+  box-shadow:
+    0 10px 28px color-mix(in oklch, var(--foreground) 8%, transparent),
+    0 1px 0 color-mix(in oklch, white 40%, transparent) inset;
+  transition: box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nexa-liquid-glass--dock:hover,
+.nexa-liquid-glass--dock:focus-within {
+  box-shadow:
+    0 14px 34px color-mix(in oklch, var(--foreground) 10%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--brand) 12%, transparent),
+    0 1px 0 color-mix(in oklch, white 48%, transparent) inset;
+}
+
+.nexa-liquid-glass--panel {
+  border-radius: var(--radius-xl, 1rem);
+  box-shadow:
+    0 24px 64px color-mix(in oklch, var(--foreground) 12%, transparent),
+    0 1px 0 color-mix(in oklch, white 35%, transparent) inset;
+}
+
+.nexa-liquid-glass--chip {
+  border-radius: 14px;
+  box-shadow:
+    0 12px 32px color-mix(in oklch, var(--foreground) 9%, transparent),
+    0 1px 0 color-mix(in oklch, white 38%, transparent) inset;
+}
+
+.nexa-liquid-glass > .nexa-liquid-glass__content,
+.nexa-liquid-glass > .nexa-floating-actions__ai-label,
+.nexa-liquid-glass > .nexa-floating-actions__ai-btn {
+  position: relative;
+  z-index: 3;
+}
+
+@media (max-width: 639px) {
+  .nexa-liquid-glass__blur {
+    backdrop-filter: blur(14px) saturate(1.1);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  }
+}
+
+.nexa-floating-actions__add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 3rem;
+  padding: 0 1.05rem 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--border) 78%, var(--brand) 22%);
+  background: color-mix(in oklch, var(--surface) 86%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-raised);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease;
+}
+
+.nexa-floating-actions__add-btn:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklch, var(--border) 58%, var(--nexa-add-red) 16%);
+  background: color-mix(in oklch, var(--surface-raised) 92%, var(--nexa-add-red) 4%);
+  box-shadow:
+    var(--shadow-overlay),
+    0 0 20px color-mix(in oklch, var(--nexa-add-red) 10%, transparent);
+}
+
+.nexa-floating-actions__add-btn:active {
+  transform: scale(0.98);
+}
+
+.nexa-floating-actions__add-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.nexa-floating-actions__add-icon {
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 999px;
+  color: var(--nexa-add-red);
+  background: color-mix(in oklch, var(--surface) 94%, var(--nexa-add-red) 6%);
+  border: 1px solid color-mix(in oklch, var(--nexa-add-red) 22%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 65%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--nexa-add-red) 8%, transparent),
+    0 4px 12px color-mix(in oklch, var(--nexa-add-red) 16%, transparent);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms ease,
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 160ms ease;
+}
+
+.nexa-floating-actions__add-icon svg {
+  filter: drop-shadow(0 0 0.4px color-mix(in oklch, var(--nexa-add-red) 80%, transparent));
+}
+
+.nexa-floating-actions__add-btn:hover .nexa-floating-actions__add-icon {
+  transform: rotate(90deg);
+  color: var(--nexa-add-red-bright);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 72%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--nexa-add-red) 14%, transparent),
+    0 0 14px color-mix(in oklch, var(--nexa-add-red) 22%, transparent),
+    0 6px 16px color-mix(in oklch, var(--nexa-add-red) 18%, transparent);
+}
+
+.nexa-floating-actions--marketplace .nexa-floating-actions__add-btn:hover {
+  border-color: color-mix(in oklch, var(--border) 62%, var(--nexa-add-red) 12%);
+}
+
+@media (max-width: 639px) {
+  .nexa-floating-actions {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+    gap: 0.45rem;
+  }
+
+  .nexa-floating-actions__ask-label {
+    display: none;
+  }
+
+  .nexa-floating-actions__ask-cta {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.55rem;
+  }
+
+  .shtepit-add-property-cta--dock {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.85rem 0.35rem 0.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nexa-floating-actions,
+  .nexa-floating-actions__ai-btn,
+  .nexa-floating-actions__add-btn,
+  .nexa-floating-actions__add-icon,
+  .nexa-floating-actions__ai-icon,
+  .nexa-floating-actions__ai-label,
+  .nexa-liquid-glass__sheen {
+    transition: none;
+  }
+
+  .nexa-floating-actions__add-btn:hover .nexa-floating-actions__add-icon {
+    transform: none;
+  }
+
+  .nexa-floating-actions__ai-group:hover .nexa-floating-actions__ai-icon {
+    transform: none;
+  }
+
+  .nexa-liquid-glass__sheen {
+    opacity: 0.45;
+  }
+}
+
+/* AI finder dialog (global — not tied to marketplace layout CSS) */
+.nexa-ai-finder-dialog {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nexa-ai-finder-dialog__header {
+  background: color-mix(in oklch, var(--surface) 35%, transparent);
+  border-bottom-color: color-mix(in oklch, var(--border) 70%, white 30%) !important;
+}
+
+.nexa-ai-finder-dialog__badge {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-lg);
+  color: var(--brand-foreground);
+  background: var(--brand);
+  box-shadow: var(--shadow-raised);
+}
+
+.nexa-ai-finder-dialog--marketplace .nexa-ai-finder-dialog__badge {
+  background: linear-gradient(145deg, #1683ff, #6366f1);
+  color: #fff;
+}
+
+.nexa-ai-finder-dialog__thread {
+  scrollbar-width: thin;
+}
+
+.nexa-ai-finder-dialog__prompt {
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--border) 75%, white 25%);
+  background: color-mix(in oklch, var(--subtle) 55%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 0.35rem 0.75rem;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--foreground);
+  transition:
+    background 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.nexa-ai-finder-dialog__prompt:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--muted) 50%, transparent);
+  border-color: var(--border-strong);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, white 40%, transparent);
+}
+
+.nexa-ai-finder-dialog__bubble {
+  border-radius: var(--radius-lg);
+  padding: 0.65rem 0.85rem;
+}
+
+.nexa-ai-finder-dialog__bubble--user {
+  margin-left: 1.5rem;
+  background: color-mix(in oklch, var(--brand-subtle) 75%, var(--surface) 25%);
+  border: 1px solid color-mix(in oklch, var(--border) 65%, var(--brand) 35%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.nexa-ai-finder-dialog__bubble--assistant {
+  margin-right: 0.5rem;
+  background: color-mix(in oklch, var(--surface) 72%, transparent);
+  border: 1px solid color-mix(in oklch, var(--border) 80%, white 20%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.nexa-ai-finder-dialog__listing {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 0.45rem;
+  background: var(--surface);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.nexa-ai-finder-dialog__listing:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-raised);
+}
+
+.nexa-ai-finder-dialog__listing-img {
+  width: 4.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--muted);
+}
+
+.nexa-ai-finder-dialog__listing-img--empty {
+  display: block;
+  background: var(--subtle);
+}
+
+.nexa-ai-finder-dialog__submit {
+  background: var(--brand);
+  border: none;
+  color: var(--brand-foreground);
+}
+
+.nexa-ai-finder-dialog__submit:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+
+.nexa-ai-finder-dialog--marketplace .nexa-ai-finder-dialog__submit {
+  background: linear-gradient(135deg, #1683ff, #6366f1);
+  color: #fff;
+}
+
+.nexa-ai-finder-dialog--marketplace .nexa-ai-finder-dialog__submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1270e0, #5558e8);
+}
+
+/* Hide dock when any modal/dialog is open (z-50 overlays stay above). */
+body:has([role="dialog"][data-state="open"]) .nexa-floating-actions {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+/* Add Property CTA (global — marketplace theme extends tokens in shtepit-home.css) */
+.shtepit-add-property-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--color-add-property, #ff7a00) 42%, var(--border, rgba(17, 17, 17, 0.08)));
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--color-add-property, #ff7a00) 96%, white) 0%,
+    var(--color-add-property, #ff7a00) 100%
+  );
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow:
+    0 1px 0 color-mix(in oklch, white 35%, transparent) inset,
+    0 8px 22px color-mix(in oklch, var(--color-add-property-glow, rgb(255 122 0 / 0.32)) 55%, transparent);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    filter 200ms ease,
+    border-color 200ms ease;
+}
+
+.shtepit-add-property-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.shtepit-add-property-cta:active {
+  transform: scale(0.98);
+}
+
+.shtepit-add-property-cta:focus-visible {
+  outline: 2px solid var(--color-add-property, #ff7a00);
+  outline-offset: 3px;
+}
+
+.shtepit-add-property-cta__plus {
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, white 22%, transparent);
+}
+
+.shtepit-add-property-cta__plus-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.shtepit-add-property-cta--dock {
+  min-height: 3rem;
+  padding: 0.4rem 1.05rem 0.4rem 0.55rem;
+}

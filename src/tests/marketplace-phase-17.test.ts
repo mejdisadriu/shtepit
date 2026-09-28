@@ -31,6 +31,8 @@ function minimalListing(overrides: Partial<PublicListingSummary>): PublicListing
     peekImageUrl: null,
     thumbUrls: [],
     imageCount: 0,
+    contactPhone: null,
+    whatsappPhone: null,
     ...overrides,
   };
 }

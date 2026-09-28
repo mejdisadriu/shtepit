@@ -73,6 +73,7 @@ function rowToValues(data: PropertyForm, organizationId: string, context: OrgCon
     listingAgentId: data.listingAgentId,
     internalRef: data.internalRef,
     marketplaceVisible: data.marketplaceVisible ?? true,
+    marketplaceWhatsappPhone: data.marketplaceWhatsappPhone,
     createdById: context.user.id,
   };
 }
@@ -91,7 +92,10 @@ export async function createProperty(
   const id = await withOrgContext(context.organization.id, async (tx) => {
     const [row] = await tx
       .insert(properties)
-      .values(rowToValues(data, context.organization.id, context))
+      .values({
+        ...rowToValues(data, context.organization.id, context),
+        listingAgentId: data.listingAgentId ?? context.user.id,
+      })
       .returning({ id: properties.id });
 
     await logPropertyActivity(tx, {
@@ -169,6 +173,7 @@ export async function updateProperty(
         listingAgentId: data.listingAgentId,
         internalRef: data.internalRef,
         marketplaceVisible: data.marketplaceVisible ?? true,
+        marketplaceWhatsappPhone: data.marketplaceWhatsappPhone,
         ...(data.status === "archived"
           ? { archivedAt: new Date() }
           : existing.status === "archived"
@@ -364,4 +369,63 @@ export async function setMarketplaceVisible(
     beforePublic,
     afterPublic,
   );
+}
+
+export async function setPropertyMarketplaceWhatsappPhone(
+  context: OrgContext,
+  propertyId: string,
+  whatsappPhone: string | null,
+): Promise<void> {
+  const existing = await getAccess(context.organization.id, propertyId);
+  if (!existing) throw new NotFoundError("Property not found.");
+  if (!canUpdateProperty(context.role, context.user.id, existing)) {
+    throw new ForbiddenError("You cannot edit this property.");
+  }
+
+  await withOrgContext(context.organization.id, async (tx) => {
+    await tx
+      .update(properties)
+      .set({ marketplaceWhatsappPhone: whatsappPhone })
+      .where(eq(properties.id, propertyId));
+
+    await logPropertyActivity(tx, {
+      organizationId: context.organization.id,
+      propertyId,
+      type: "details_updated",
+      summary: whatsappPhone ? "Marketplace WhatsApp number updated" : "Marketplace WhatsApp number removed",
+      actorUserId: context.user.id,
+    });
+  });
+}
+
+export async function assignListingAgent(
+  context: OrgContext,
+  propertyId: string,
+  listingAgentId: string | null,
+): Promise<void> {
+  if (!canAssignListing(context.role)) {
+    throw new ForbiddenError("Your role cannot assign listing agents.");
+  }
+
+  const existing = await getAccess(context.organization.id, propertyId);
+  if (!existing) throw new NotFoundError("Property not found.");
+  if (!canUpdateProperty(context.role, context.user.id, existing)) {
+    throw new ForbiddenError("You cannot edit this property.");
+  }
+
+  await withOrgContext(context.organization.id, async (tx) => {
+    await tx
+      .update(properties)
+      .set({ listingAgentId })
+      .where(eq(properties.id, propertyId));
+
+    await logPropertyActivity(tx, {
+      organizationId: context.organization.id,
+      propertyId,
+      type: "details_updated",
+      summary: listingAgentId ? "Listing agent assigned" : "Listing agent cleared",
+      actorUserId: context.user.id,
+      metadata: { listingAgentId },
+    });
+  });
 }

@@ -9,7 +9,9 @@ import {
   deleteProperty,
   setPropertyStatus,
   setMarketplaceVisible,
+  setPropertyMarketplaceWhatsappPhone,
   updateProperty,
+  assignListingAgent,
 } from "@/lib/properties/mutations/properties";
 import {
   removePropertyMedia,
@@ -20,6 +22,7 @@ import { isAppError } from "@/lib/errors";
 import {
   propertyFormSchema,
   propertyIdSchema,
+  propertyMarketplaceWhatsappSchema,
   toFieldErrors,
 } from "@/lib/validation/properties";
 import { parseStatus } from "@/lib/validation/properties";
@@ -60,8 +63,32 @@ export async function createPropertyAction(
       return { status: "error", fieldErrors: toFieldErrors(parsed.error) };
     }
     const { id } = await createProperty(context, parsed.data);
+
+    const photoFiles = formData
+      .getAll("photos")
+      .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+
+    let uploadedPhotos = 0;
+    for (const file of photoFiles) {
+      try {
+        await uploadPropertyImage(context, id, file);
+        uploadedPhotos += 1;
+      } catch {
+        /* property exists; user can upload more on detail page */
+      }
+    }
+
     revalidateProperty(slug, id);
-    return { status: "success", propertyId: id, message: "Property created." };
+    const baseMessage = "Property created.";
+    const message =
+      photoFiles.length === 0
+        ? baseMessage
+        : uploadedPhotos === photoFiles.length
+          ? `${baseMessage} ${uploadedPhotos} photo(s) added.`
+          : uploadedPhotos > 0
+            ? `${baseMessage} ${uploadedPhotos} of ${photoFiles.length} photos added — add the rest on the property page.`
+            : `${baseMessage} Photos could not be uploaded — check storage or add them on the property page.`;
+    return { status: "success", propertyId: id, message };
   } catch (error) {
     if (isAppError(error)) return { status: "error", message: error.userMessage };
     throw error;
@@ -153,6 +180,32 @@ export async function setMarketplaceVisibleAction(formData: FormData): Promise<P
   }
 }
 
+export async function setPropertyMarketplaceWhatsappAction(
+  formData: FormData,
+): Promise<PropertyActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+  try {
+    const context = await requireOrg(slug, "property:read");
+    const parsed = propertyMarketplaceWhatsappSchema.safeParse({
+      propertyId: formData.get("propertyId"),
+      marketplaceWhatsappPhone: formData.get("marketplaceWhatsappPhone") ?? "",
+    });
+    if (!parsed.success) {
+      return { status: "error", fieldErrors: toFieldErrors(parsed.error) };
+    }
+    await setPropertyMarketplaceWhatsappPhone(
+      context,
+      parsed.data.propertyId,
+      parsed.data.marketplaceWhatsappPhone,
+    );
+    revalidateProperty(slug, parsed.data.propertyId);
+    return { status: "success", message: "WhatsApp number saved." };
+  } catch (error) {
+    if (isAppError(error)) return { status: "error", message: error.userMessage };
+    throw error;
+  }
+}
+
 export async function uploadPropertyImageAction(formData: FormData): Promise<PropertyActionState> {
   const slug = String(formData.get("orgSlug") ?? "");
   const propertyId = String(formData.get("propertyId") ?? "");
@@ -202,6 +255,21 @@ export async function removePropertyMediaAction(formData: FormData): Promise<Pro
     await removePropertyMedia(context, mediaId);
     revalidateProperty(slug, propertyId);
     return { status: "success", message: "Removed." };
+  } catch (error) {
+    if (isAppError(error)) return { status: "error", message: error.userMessage };
+    throw error;
+  }
+}
+
+export async function assignListingAgentAction(formData: FormData): Promise<PropertyActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+  const propertyId = String(formData.get("propertyId") ?? "");
+  const raw = String(formData.get("listingAgentId") ?? "").trim();
+  try {
+    const context = await requireOrg(slug, "property:read");
+    await assignListingAgent(context, propertyId, raw || null);
+    revalidateProperty(slug, propertyId);
+    return { status: "success", message: "Listing agent updated." };
   } catch (error) {
     if (isAppError(error)) return { status: "error", message: error.userMessage };
     throw error;

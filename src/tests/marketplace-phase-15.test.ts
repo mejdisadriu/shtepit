@@ -37,6 +37,7 @@ function minimalListing(overrides: Partial<PublicListingDetail>): PublicListingD
     longitude: null,
     contactEmail: null,
     contactPhone: null,
+    whatsappPhone: null,
     images: [],
     ...overrides,
   };

@@ -1,71 +1,134 @@
 /*
- * Shtepit.com — public marketplace tokens (vivid orange / purple / warm neutrals).
+ * Shtepit.com — quiet architectural marketplace tokens.
  * Scoped to `.marketplace-theme` — CRM keeps evergreen tokens in globals.css.
  */
+@property --brand {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0a84ff;
+}
+
+@property --brand-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(10 132 255 / 0.28);
+}
+
+@property --hero-glow-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(10 132 255 / 0.07);
+}
+
 .marketplace-theme {
   color-scheme: light;
 
-  --background: #fffbf7;
+  --background: #fafaf8;
   --surface: #ffffff;
-  --surface-raised: #fff4eb;
-  --foreground: #0f0f10;
-  --muted: #fff0e6;
-  --muted-foreground: #57534e;
-  --subtle: #ffedd5;
-  --border: #e7c4a8;
-  --border-strong: #d6a574;
+  --surface-raised: #f3f2ef;
+  --surface-warm: #f3f2ef;
+  --surface-primary: var(--surface);
+  --surface-secondary: var(--surface-raised);
+  --foreground: #111111;
+  --muted: #f3f2ef;
+  --muted-foreground: #6f6b65;
+  --subtle: rgba(17, 17, 17, 0.035);
+  --border: rgba(17, 17, 17, 0.08);
+  --border-subtle: rgba(17, 17, 17, 0.06);
+  --border-strong: rgba(17, 17, 17, 0.14);
   --input: #ffffff;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-  /* Rent / default accent (vivid orange) */
-  --brand: #ea580c;
-  --brand-hover: #c2410c;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --interactive-blue: #1683ff;
+  --success-green: #16a36a;
+
+  /* Semantic marketplace worlds — single source of truth */
+  --market-rent: #0a84ff;
+  --market-rent-hover: #0070e0;
+  --market-rent-soft: rgba(10, 132, 255, 0.12);
+  --market-buy: #ff7a00;
+  --market-buy-hover: #e56d00;
+  --market-buy-soft: rgba(255, 122, 0, 0.14);
+  --market-auction: #9333ea;
+  --market-auction-hover: #7e22ce;
+  --market-auction-soft: rgba(147, 51, 234, 0.14);
+  --favorite-active: #ff375f;
+  --favorite-active-soft: rgba(255, 55, 95, 0.16);
+  --ai-accent: #1683ff;
+  --ai-accent-hover: #1270e0;
+  --ai-accent-soft: rgba(22, 131, 255, 0.14);
+  --ai-accent-glow: rgb(22 131 255 / 0.28);
+
+  /* Active browse mode (default Rent) */
+  --brand: var(--market-rent);
+  --brand-hover: var(--market-rent-hover);
   --brand-foreground: #ffffff;
-  --brand-subtle: #ffedd5;
-  --brand-glow: rgb(234 88 12 / 0.35);
-  --ring: #ea580c;
-  --hero-glow-a: rgb(234 88 12 / 0.14);
-  --hero-glow-b: rgb(251 146 60 / 0.08);
-  /* Auction nav (tab-only until section ships) */
-  --auction-accent: #0d9488;
-  --auction-accent-subtle: #ccfbf1;
-  --auction-accent-foreground: #115e59;
+  --brand-subtle: var(--market-rent-soft);
+  --brand-glow: rgb(10 132 255 / 0.28);
+  --ring: var(--market-rent);
+  --hero-glow-a: rgb(10 132 255 / 0.07);
+  --hero-glow-b: rgb(17 17 17 / 0.02);
+  --auction-accent: var(--market-auction);
+  --auction-accent-subtle: var(--market-auction-soft);
+  --auction-accent-foreground: #5b21b6;
 
-  --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.04);
-  --shadow-raised:
-    0 1px 2px 0 rgb(0 0 0 / 0.05),
-    0 12px 32px -12px rgb(0 0 0 / 0.08);
-  --shadow-peek:
-    0 4px 12px 0 rgb(0 0 0 / 0.06),
-    0 24px 48px -20px rgb(0 0 0 / 0.12);
+  --color-add-property: var(--market-buy);
+  --color-add-property-hover: var(--market-buy-hover);
+  --color-add-property-soft: var(--market-buy-soft);
+  --color-add-property-glow: rgb(255 122 0 / 0.32);
 
-  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-ask-ai: var(--ai-accent);
+  --color-ask-ai-hover: var(--ai-accent-hover);
+  --color-ask-ai-soft: var(--ai-accent-soft);
+  --color-ask-ai-glow: var(--ai-accent-glow);
+
+  --shadow-subtle: 0 4px 18px rgba(20, 15, 10, 0.05);
+  --shadow-soft: var(--shadow-subtle);
+  --shtepit-listing-shadow:
+    0 1px 2px rgb(20 15 10 / 0.05),
+    0 7px 18px -10px rgb(20 15 10 / 0.08),
+    0 16px 34px -20px rgb(20 15 10 / 0.07);
+  --shadow-raised: 0 18px 50px rgba(20, 15, 10, 0.08);
+  --shadow-md: 0 18px 50px rgba(20, 15, 10, 0.08);
+  --shadow-peek: 0 30px 90px rgba(20, 15, 10, 0.11);
+
+  --font-display: var(--font-marketplace), ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-family: var(--font-display);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
-  --duration-hover: 180ms;
-  --duration-card: 320ms;
-  --duration-peek: 420ms;
-  --duration-reveal: 600ms;
+  --duration-hover: 200ms;
+  --duration-card: 420ms;
+  --duration-peek: 560ms;
+  --duration-reveal: 640ms;
 
-  --peek-rim: rgb(234 88 12 / 0.55);
+  --peek-rim: rgb(10 132 255 / 0.4);
 
-  --badge-size-bg: #dbeafe;
-  --badge-size-fg: #1d4ed8;
-  --badge-rooms-bg: #dcfce7;
-  --badge-rooms-fg: #15803d;
-  --badge-bathrooms-bg: #ede9fe;
-  --badge-bathrooms-fg: #6d28d9;
-  --badge-floor-bg: #ffedd5;
-  --badge-floor-fg: #c2410c;
-  --badge-parking-bg: #ccfbf1;
-  --badge-parking-fg: #0f766e;
-  --badge-furnished-bg: #fce7f3;
-  --badge-furnished-fg: #be185d;
-  --badge-amenity-bg: #e0e7ff;
-  --badge-amenity-fg: #4338ca;
-  --badge-meta-bg: #fff7ed;
-  --badge-meta-fg: #9a3412;
+  --mode-accent: var(--brand);
+  --market-accent: var(--brand);
+  --market-accent-hover: var(--brand-hover);
+  --market-accent-soft: var(--brand-subtle);
+  --market-accent-border: color-mix(in oklch, var(--brand) 35%, var(--border));
+  --market-accent-glow: var(--brand-glow);
+
+  --badge-size-bg: transparent;
+  --badge-size-fg: #6f6b65;
+  --badge-rooms-bg: transparent;
+  --badge-rooms-fg: #6f6b65;
+  --badge-bathrooms-bg: transparent;
+  --badge-bathrooms-fg: #6f6b65;
+  --badge-floor-bg: transparent;
+  --badge-floor-fg: #6f6b65;
+  --badge-parking-bg: transparent;
+  --badge-parking-fg: #6f6b65;
+  --badge-furnished-bg: transparent;
+  --badge-furnished-fg: #6f6b65;
+  --badge-amenity-bg: transparent;
+  --badge-amenity-fg: #6f6b65;
+  --badge-meta-bg: transparent;
+  --badge-meta-fg: #9a958d;
 
   transition:
     color var(--duration-hover) var(--ease-in-out),
@@ -81,81 +144,117 @@
     --peek-rim 300ms var(--ease-in-out);
 }
 
-/* Buy mode — vivid purple accent */
-.marketplace-theme[data-marketplace-mode="sale"] {
-  --brand: #9333ea;
-  --brand-hover: #7e22ce;
-  --brand-foreground: #ffffff;
-  --brand-subtle: #f3e8ff;
-  --brand-glow: rgb(147 51 234 / 0.35);
-  --ring: #9333ea;
-  --hero-glow-a: rgb(147 51 234 / 0.14);
-  --peek-rim: rgb(147 51 234 / 0.55);
-}
-
-/* Rent mode — explicit orange (browse default) */
+/* Rent mode — electric premium blue light */
 .marketplace-theme[data-marketplace-mode="rent"] {
-  --brand: #ea580c;
-  --brand-hover: #c2410c;
+  --brand: var(--market-rent);
+  --brand-hover: var(--market-rent-hover);
   --brand-foreground: #ffffff;
-  --brand-subtle: #ffedd5;
-  --brand-glow: rgb(234 88 12 / 0.35);
-  --ring: #ea580c;
-  --hero-glow-a: rgb(234 88 12 / 0.14);
-  --peek-rim: rgb(234 88 12 / 0.55);
+  --brand-subtle: var(--market-rent-soft);
+  --brand-glow: rgb(10 132 255 / 0.28);
+  --ring: var(--market-rent);
+  --mode-accent: var(--market-rent);
+  --market-accent: var(--market-rent);
+  --market-accent-hover: var(--market-rent-hover);
+  --market-accent-soft: var(--market-rent-soft);
+  --market-accent-border: rgba(10, 132, 255, 0.35);
+  --market-accent-glow: rgb(10 132 255 / 0.28);
+  --hero-glow-a: rgb(10 132 255 / 0.08);
+  --peek-rim: rgb(10 132 255 / 0.45);
 }
 
-/* Auction mode — teal glass tint (when live) */
+/* Buy mode — sunlight orange */
+.marketplace-theme[data-marketplace-mode="sale"] {
+  --brand: var(--market-buy);
+  --brand-hover: var(--market-buy-hover);
+  --brand-foreground: #ffffff;
+  --brand-subtle: var(--market-buy-soft);
+  --brand-glow: rgb(255 122 0 / 0.3);
+  --ring: var(--market-buy);
+  --mode-accent: var(--market-buy);
+  --market-accent: var(--market-buy);
+  --market-accent-hover: var(--market-buy-hover);
+  --market-accent-soft: var(--market-buy-soft);
+  --market-accent-border: rgba(255, 122, 0, 0.38);
+  --market-accent-glow: rgb(255 122 0 / 0.3);
+  --hero-glow-a: rgb(255 122 0 / 0.09);
+  --peek-rim: rgb(255 122 0 / 0.45);
+}
+
+/* Auction mode — luminous violet */
 .marketplace-theme[data-marketplace-mode="auction"] {
-  --brand: #0d9488;
-  --brand-hover: #0f766e;
+  --brand: var(--market-auction);
+  --brand-hover: var(--market-auction-hover);
   --brand-foreground: #ffffff;
-  --brand-subtle: #ccfbf1;
-  --brand-glow: rgb(13 148 136 / 0.35);
-  --ring: #0d9488;
-  --hero-glow-a: rgb(13 148 136 / 0.14);
-  --peek-rim: rgb(13 148 136 / 0.55);
+  --brand-subtle: var(--market-auction-soft);
+  --brand-glow: rgb(147 51 234 / 0.32);
+  --ring: var(--market-auction);
+  --mode-accent: var(--market-auction);
+  --market-accent: var(--market-auction);
+  --market-accent-hover: var(--market-auction-hover);
+  --market-accent-soft: var(--market-auction-soft);
+  --market-accent-border: rgba(147, 51, 234, 0.38);
+  --market-accent-glow: rgb(147 51 234 / 0.32);
+  --hero-glow-a: rgb(147 51 234 / 0.09);
+  --peek-rim: rgb(147 51 234 / 0.45);
 }
 
-/* Sell mode — rose (agency listing intent) */
+/* Sell / list — aligned with Add Property */
 .marketplace-theme[data-marketplace-mode="sell"] {
-  --brand: #e11d48;
-  --brand-hover: #be123c;
+  --brand: var(--market-buy);
+  --brand-hover: var(--market-buy-hover);
   --brand-foreground: #ffffff;
-  --brand-subtle: #ffe4e6;
-  --brand-glow: rgb(225 29 72 / 0.35);
-  --ring: #e11d48;
-  --hero-glow-a: rgb(225 29 72 / 0.14);
-  --peek-rim: rgb(225 29 72 / 0.55);
+  --brand-subtle: var(--market-buy-soft);
+  --brand-glow: rgb(255 122 0 / 0.32);
+  --ring: var(--market-buy);
+  --mode-accent: var(--market-buy);
+  --market-accent: var(--market-buy);
+  --hero-glow-a: rgb(255 122 0 / 0.1);
+  --peek-rim: rgb(255 122 0 / 0.48);
 }
 
 .marketplace-theme.dark {
   color-scheme: dark;
 
-  --background: #0c0a09;
-  --surface: #1c1917;
-  --surface-raised: #292524;
-  --foreground: #fafaf9;
-  --muted: #1c1917;
+  --background: #0b0b0c;
+  --surface: #111214;
+  --surface-raised: #17181a;
+  --surface-warm: #17181a;
+  --foreground: #f5f5f4;
+  --muted: #17181a;
   --muted-foreground: #a8a29e;
-  --subtle: #292524;
-  --border: #57534e;
-  --border-strong: #78716c;
-  --input: #1c1917;
-  /* Rent / default accent (vivid orange) */
-  --brand: #fb923c;
-  --brand-hover: #fdba74;
+  --subtle: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --input: #111214;
+
+  --market-rent: #409cff;
+  --market-rent-hover: #64b5ff;
+  --market-rent-soft: rgba(64, 156, 255, 0.16);
+  --market-buy: #ff9f0a;
+  --market-buy-hover: #ffb340;
+  --market-buy-soft: rgba(255, 159, 10, 0.18);
+  --market-auction: #a855f7;
+  --market-auction-hover: #c084fc;
+  --market-auction-soft: rgba(168, 85, 247, 0.18);
+
+  --brand: var(--market-rent);
+  --brand-hover: var(--market-rent-hover);
   --brand-foreground: #0c0a09;
-  --brand-subtle: #431407;
-  --brand-glow: rgb(251 146 60 / 0.4);
-  --ring: #fb923c;
-  --hero-glow-a: rgb(251 146 60 / 0.16);
-  --hero-glow-b: rgb(0 0 0 / 0.55);
-  --auction-accent: #2dd4bf;
-  --auction-accent-subtle: #042f2e;
-  --auction-accent-foreground: #99f6e4;
+  --brand-subtle: var(--market-rent-soft);
+  --brand-glow: rgb(64 156 255 / 0.38);
+  --ring: var(--market-rent);
+  --hero-glow-a: rgb(64 156 255 / 0.12);
+  --hero-glow-b: rgb(0 0 0 / 0.4);
+  --auction-accent: var(--market-auction);
+  --auction-accent-subtle: var(--market-auction-soft);
+  --auction-accent-foreground: #e9d5ff;
 
   --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shtepit-listing-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 8px 20px -10px rgb(0 0 0 / 0.5),
+    0 18px 36px -22px rgb(0 0 0 / 0.4);
   --shadow-raised:
     0 2px 4px 0 rgb(0 0 0 / 0.45),
     0 16px 40px -12px rgb(0 0 0 / 0.65);
@@ -163,7 +262,7 @@
     0 8px 24px 0 rgb(0 0 0 / 0.5),
     0 32px 64px -24px rgb(0 0 0 / 0.7);
 
-  --peek-rim: rgb(255 122 26 / 0.5);
+  --peek-rim: rgb(64 156 255 / 0.45);
 
   --badge-size-bg: rgb(47 74 102 / 0.22);
   --badge-size-fg: #9bb8d4;
@@ -183,48 +282,57 @@
   --badge-meta-fg: #d1d1d6;
 }
 
-.marketplace-theme.dark[data-marketplace-mode="sale"] {
-  --brand: #c084fc;
-  --brand-hover: #d8b4fe;
+.marketplace-theme.dark[data-marketplace-mode="rent"] {
+  --brand: var(--market-rent);
+  --brand-hover: var(--market-rent-hover);
   --brand-foreground: #0c0a09;
-  --brand-subtle: #3b0764;
-  --brand-glow: rgb(192 132 252 / 0.38);
-  --ring: #c084fc;
-  --hero-glow-a: rgb(192 132 252 / 0.16);
-  --peek-rim: rgb(192 132 252 / 0.55);
+  --brand-subtle: var(--market-rent-soft);
+  --brand-glow: rgb(64 156 255 / 0.38);
+  --ring: var(--market-rent);
+  --mode-accent: var(--market-rent);
+  --market-accent: var(--market-rent);
+  --market-accent-hover: var(--market-rent-hover);
+  --hero-glow-a: rgb(64 156 255 / 0.16);
+  --peek-rim: rgb(64 156 255 / 0.55);
 }
 
-.marketplace-theme.dark[data-marketplace-mode="rent"] {
-  --brand: #fb923c;
-  --brand-hover: #fdba74;
+.marketplace-theme.dark[data-marketplace-mode="sale"] {
+  --brand: var(--market-buy);
+  --brand-hover: var(--market-buy-hover);
   --brand-foreground: #0c0a09;
-  --brand-subtle: #431407;
-  --brand-glow: rgb(251 146 60 / 0.4);
-  --ring: #fb923c;
-  --hero-glow-a: rgb(251 146 60 / 0.16);
-  --peek-rim: rgb(251 146 60 / 0.55);
+  --brand-subtle: var(--market-buy-soft);
+  --brand-glow: rgb(255 159 10 / 0.38);
+  --ring: var(--market-buy);
+  --mode-accent: var(--market-buy);
+  --market-accent: var(--market-buy);
+  --market-accent-hover: var(--market-buy-hover);
+  --hero-glow-a: rgb(255 159 10 / 0.16);
+  --peek-rim: rgb(255 159 10 / 0.55);
 }
 
 .marketplace-theme.dark[data-marketplace-mode="auction"] {
-  --brand: #2dd4bf;
-  --brand-hover: #5eead4;
+  --brand: var(--market-auction);
+  --brand-hover: var(--market-auction-hover);
   --brand-foreground: #0c0a09;
-  --brand-subtle: #042f2e;
-  --brand-glow: rgb(45 212 191 / 0.38);
-  --ring: #2dd4bf;
-  --hero-glow-a: rgb(45 212 191 / 0.16);
-  --peek-rim: rgb(45 212 191 / 0.55);
+  --brand-subtle: var(--market-auction-soft);
+  --brand-glow: rgb(168 85 247 / 0.38);
+  --ring: var(--market-auction);
+  --mode-accent: var(--market-auction);
+  --market-accent: var(--market-auction);
+  --market-accent-hover: var(--market-auction-hover);
+  --hero-glow-a: rgb(168 85 247 / 0.16);
+  --peek-rim: rgb(168 85 247 / 0.55);
 }
 
 .marketplace-theme.dark[data-marketplace-mode="sell"] {
-  --brand: #fb7185;
-  --brand-hover: #fda4af;
+  --brand: var(--market-buy);
+  --brand-hover: var(--market-buy-hover);
   --brand-foreground: #0c0a09;
-  --brand-subtle: #4c0519;
-  --brand-glow: rgb(251 113 133 / 0.38);
-  --ring: #fb7185;
-  --hero-glow-a: rgb(251 113 133 / 0.16);
-  --peek-rim: rgb(251 113 133 / 0.55);
+  --brand-subtle: var(--market-buy-soft);
+  --brand-glow: rgb(255 159 10 / 0.38);
+  --ring: var(--market-buy);
+  --hero-glow-a: rgb(255 159 10 / 0.16);
+  --peek-rim: rgb(255 159 10 / 0.55);
 }
 
 .marketplace-theme .font-display {

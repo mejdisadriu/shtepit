@@ -179,7 +179,7 @@ export function CreateClientForm({
           <div className="space-y-3 rounded-[var(--radius-md)] border border-border p-4">
             <p className="text-[13px] font-semibold text-foreground">WhatsApp match alerts</p>
             <p className="text-[12px] text-muted-foreground">
-              Optional. When a new listing matches this client (70%+), NEXA can notify them on
+              Optional. When a new listing matches this client (70%+), Shtëpit can notify them on
               WhatsApp if they opted in.
             </p>
             <Field label="WhatsApp number" error={state.fieldErrors?.whatsappPhone}>

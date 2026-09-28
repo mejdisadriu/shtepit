@@ -2,7 +2,7 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import type * as React from "react";
+import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -27,18 +27,17 @@ export function DialogOverlay({
   );
 }
 
-export function DialogContent({
-  className,
-  children,
-  showClose = true,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
-  showClose?: boolean;
-}) {
+export const DialogContent = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    showClose?: boolean;
+  }
+>(function DialogContent({ className, children, showClose = true, ...props }, ref) {
   return (
     <DialogPrimitive.Portal>
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={ref}
         className={cn(
           "anim-pop fixed top-1/2 left-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2",
           "rounded-[var(--radius-xl)] border border-border bg-surface shadow-overlay",
@@ -49,7 +48,7 @@ export function DialogContent({
         {children}
         {showClose ? (
           <DialogPrimitive.Close
-            className="absolute top-4 right-4 rounded-[var(--radius-sm)] p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="absolute top-4 right-4 z-10 rounded-[var(--radius-sm)] p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label="Close"
           >
             <X className="size-4" />
@@ -58,7 +57,8 @@ export function DialogContent({
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );
-}
+});
+DialogContent.displayName = "DialogContent";
 
 export function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("space-y-1.5 px-6 pt-6 pb-4", className)} {...props} />;

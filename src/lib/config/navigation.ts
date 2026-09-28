@@ -137,7 +137,8 @@ export const NAV_GROUPS: NavGroup[] = [
         key: "conversations",
         label: "Conversations",
         icon: MessagesSquare,
-        status: "planned",
+        status: "available",
+        path: "conversations",
         description: "Every message with a client, in one thread",
       },
       {
@@ -212,7 +213,8 @@ export const NAV_GROUPS: NavGroup[] = [
         key: "documents",
         label: "Documents",
         icon: FileText,
-        status: "planned",
+        status: "available",
+        path: "documents",
         description: "Contracts, brochures, and signed paperwork",
       },
       {

@@ -60,7 +60,7 @@ async function notifyClientChannels(
       whatsappPhone: ctx.clientWhatsappPhone,
       whatsappConsentAt: ctx.clientWhatsappConsentAt,
     },
-    `NEXA: ${intro}\n\n${formatAppointmentBlock(ctx)}`,
+    `Shtëpit: ${intro}\n\n${formatAppointmentBlock(ctx)}`,
   );
 
   if (!wa.sent && ctx.clientEmail) {
@@ -104,13 +104,13 @@ async function notifyAgentFull(
 
   await sendAgentWhatsAppIfConsented({
     userId: agentId,
-    text: `NEXA: ${intro}\n\n${formatAppointmentBlock(ctx)}`,
+    text: `Shtëpit: ${intro}\n\n${formatAppointmentBlock(ctx)}`,
   });
 
   if (ctx.agentEmail && integrationStatus("email").configured) {
     await sendMail({
       to: ctx.agentEmail,
-      subject: `NEXA: ${subject}`,
+      subject: `Shtëpit: ${subject}`,
       text: `${intro}\n\n${formatAppointmentBlock(ctx)}`,
       html: `<p>${intro}</p><pre style="white-space:pre-wrap">${formatAppointmentBlock(ctx)}</pre>`,
     });

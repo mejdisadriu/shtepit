@@ -1,162 +1,206 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { notifyComingSoon } from "@/components/marketplace/listing-coming-soon-control";
-import { useMarketplaceListingTransactionType } from "@/components/marketplace/marketplace-accent";
+import {
+  useMarketplaceBrowseMode,
+  useMarketplaceListingTransactionType,
+} from "@/components/marketplace/marketplace-accent";
+import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
 import { MarketplaceModeIcon } from "@/components/marketplace/spatial/marketplace-mode-icon";
 import {
-  MARKETPLACE_MODE_CHANGED_EVENT,
-  readSellIntentFromSession,
-  setSellIntentInSession,
   clearSellIntentInSession,
+  marketplaceHrefForBrowseMode,
+  writeBrowseModeToSession,
+  type MarketplaceBrowseMode,
 } from "@/lib/marketplace/marketplace-mode";
 import { cn } from "@/lib/utils";
-import { marketplaceListQuerySchema, marketplaceQueryString } from "@/lib/validation/marketplace";
+import { marketplaceListQuerySchema } from "@/lib/validation/marketplace";
 
-const RENT_HREF = `/marketplace${marketplaceQueryString(marketplaceListQuerySchema.parse({ transactionType: "rent" }))}`;
-const SALE_HREF = `/marketplace${marketplaceQueryString(marketplaceListQuerySchema.parse({ transactionType: "sale" }))}`;
+type BrowseKey = MarketplaceBrowseMode;
 
-function subscribeSellIntent(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(MARKETPLACE_MODE_CHANGED_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(MARKETPLACE_MODE_CHANGED_EVENT, onChange);
-  };
+function parseListQueryFromParams(searchParams: URLSearchParams) {
+  const raw = Object.fromEntries(searchParams.entries());
+  const parsed = marketplaceListQuerySchema.safeParse(raw);
+  return parsed.success ? parsed.data : marketplaceListQuerySchema.parse({});
 }
 
-type NavKey = "rent" | "sale" | "auction" | "sell";
-
-type BrowseKey = "rent" | "sale" | "auction";
-
-function resolveBrowseMode(pathname: string, transaction: string | null): BrowseKey {
-  if (transaction === "sale") return "sale";
-  if (transaction === "rent") return "rent";
-  if (pathname.startsWith("/marketplace")) return "rent";
-  return "rent";
-}
-
-export function MarketplaceModeNav() {
+export function MarketplaceModeNav({
+  variant = "header",
+}: {
+  variant?: "header" | "hero" | "heroLandscape" | "headerBar";
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t } = useMarketplaceLocale();
   const listingTransaction = useMarketplaceListingTransactionType();
-  const transaction = searchParams.get("transactionType") ?? listingTransaction;
-  const browseMode = resolveBrowseMode(pathname, transaction);
-  const sellIntent = useSyncExternalStore(
-    subscribeSellIntent,
-    readSellIntentFromSession,
-    () => false,
-  );
+  const browseMode = useMarketplaceBrowseMode();
+  const listQuery =
+    pathname === "/marketplace" ? parseListQueryFromParams(searchParams) : undefined;
 
-  const activeKey: NavKey = sellIntent ? "sell" : browseMode;
-
-  const browseItems: {
+  const items: {
     key: BrowseKey;
     label: string;
-    href: string;
-    toneClass: string;
-    activeClass: string;
+    href?: string;
+    modeClass: string;
+    onClick?: () => void;
+    soon?: boolean;
   }[] = [
     {
       key: "rent",
-      label: "Rent",
-      href: RENT_HREF,
-      toneClass: "marketplace-mode-nav__item--rent",
-      activeClass: "marketplace-mode-nav__item--rent-active",
+      label: t.nav.rent,
+      href: marketplaceHrefForBrowseMode("rent", listQuery),
+      modeClass:
+        variant === "heroLandscape"
+          ? "shtepit-hero-mode__ctl--rent"
+          : variant === "headerBar"
+            ? "shtepit-header-mode__ctl--rent"
+            : "shtepit-mode-segment__item--rent",
     },
     {
       key: "sale",
-      label: "Buy",
-      href: SALE_HREF,
-      toneClass: "marketplace-mode-nav__item--sale",
-      activeClass: "marketplace-mode-nav__item--sale-active",
+      label: t.nav.buy,
+      href: marketplaceHrefForBrowseMode("sale", listQuery),
+      modeClass:
+        variant === "heroLandscape"
+          ? "shtepit-hero-mode__ctl--buy"
+          : variant === "headerBar"
+            ? "shtepit-header-mode__ctl--buy"
+            : "shtepit-mode-segment__item--buy",
+    },
+    {
+      key: "auction",
+      label: t.nav.auction,
+      href: marketplaceHrefForBrowseMode("auction", listQuery),
+      modeClass:
+        variant === "heroLandscape"
+          ? "shtepit-hero-mode__ctl--auction"
+          : variant === "headerBar"
+            ? "shtepit-header-mode__ctl--auction"
+            : "shtepit-mode-segment__item--auction",
+      soon: true,
+      onClick: () => {
+        writeBrowseModeToSession("auction");
+        clearSellIntentInSession();
+        notifyComingSoon();
+        router.push(marketplaceHrefForBrowseMode("auction", listQuery));
+      },
     },
   ];
 
+  const isLandscape = variant === "heroLandscape";
+  const isHeaderBar = variant === "headerBar";
+  const isWarmTextSquare = isHeaderBar || isLandscape;
+
   return (
     <nav
-      className="marketplace-mode-nav flex max-w-full items-end gap-0.5 overflow-x-auto sm:gap-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      aria-label="Marketplace mode"
+      className={cn(
+        isLandscape && "shtepit-hero-mode shtepit-hero-mode--text-only",
+        isHeaderBar && "shtepit-header-mode shtepit-header-mode--text-only",
+        !isLandscape && !isHeaderBar && "shtepit-mode-segment",
+        variant === "hero" && "shtepit-mode-segment--hero",
+        variant === "header" && "shtepit-mode-segment--header",
+      )}
+      aria-label={t.nav.modeAria}
     >
-      {browseItems.map((mode) => {
-        const isActive = activeKey === mode.key;
-        return (
-          <Link
-            key={mode.key}
-            href={mode.href}
-            className={cn(
-              "marketplace-mode-nav__item",
-              mode.toneClass,
-              isActive && mode.activeClass,
-              isActive && "marketplace-mode-nav__item--active",
-            )}
-            aria-current={isActive ? "page" : undefined}
-            onClick={() => {
-              clearSellIntentInSession();
-            }}
-          >
-            <span className="marketplace-mode-nav__icon-wrap" aria-hidden>
-              <MarketplaceModeIcon variant={mode.key} active={isActive} />
-            </span>
-            <span className="marketplace-mode-nav__label">{mode.label}</span>
-          </Link>
-        );
-      })}
-
-      <button
-        type="button"
-        aria-disabled="true"
+      <div
         className={cn(
-          "marketplace-mode-nav__item marketplace-mode-nav__item--auction cursor-not-allowed opacity-90",
-          activeKey === "auction" && "marketplace-mode-nav__item--auction-active marketplace-mode-nav__item--active",
+          isLandscape && "shtepit-hero-mode__row",
+          isHeaderBar && "shtepit-header-mode__row",
+          !isLandscape && !isHeaderBar && "shtepit-mode-segment__row",
         )}
-        onClick={() => notifyComingSoon()}
+        role="group"
+        aria-label={t.nav.modeAria}
       >
-        <span className="marketplace-mode-nav__icon-wrap" aria-hidden>
-          <MarketplaceModeIcon variant="auction" active={activeKey === "auction"} />
-        </span>
-        <span className="marketplace-mode-nav__label">Auction</span>
-        <span className="marketplace-mode-nav__soon">Soon</span>
-      </button>
+        {items.map((mode) => {
+          const isActive =
+            browseMode === mode.key ||
+            (mode.key !== "auction" &&
+              listingTransaction === mode.key &&
+              !searchParams.get("transactionType"));
+          const inner = isWarmTextSquare ? (
+            <>
+              <span className="shtepit-mode-cta-led__icon" aria-hidden>
+                <MarketplaceModeIcon
+                  variant={mode.key === "sale" ? "sale" : mode.key}
+                  active={isActive}
+                  presentation="heroLandscape"
+                  className="size-[1.15rem] shrink-0 text-white drop-shadow-[0_1px_2px_rgb(0_0_0/0.45)]"
+                />
+              </span>
+              <span
+                className={cn(
+                  isLandscape && "shtepit-hero-mode__label",
+                  isHeaderBar && "shtepit-header-mode__label",
+                )}
+              >
+                {mode.label}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="shtepit-mode-segment__icon-wrap" aria-hidden>
+                <MarketplaceModeIcon
+                  variant={mode.key === "sale" ? "sale" : mode.key}
+                  active={isActive}
+                  presentation="default"
+                />
+              </span>
+              <span className="shtepit-mode-segment__label">{mode.label}</span>
+              {mode.soon ? <span className="shtepit-mode-segment__soon">{t.nav.soon}</span> : null}
+            </>
+          );
+          const className = cn(
+            isLandscape && "shtepit-hero-mode__ctl",
+            isHeaderBar && "shtepit-header-mode__ctl",
+            !isLandscape && !isHeaderBar && "shtepit-mode-segment__item",
+            isWarmTextSquare && "shtepit-mode-cta-led",
+            mode.modeClass,
+            isActive && "is-active",
+          );
 
-      <div className="marketplace-mode-nav__sell-group relative">
-        <button
-          type="button"
-          className={cn(
-            "marketplace-mode-nav__item marketplace-mode-nav__item--sell",
-            activeKey === "sell" && "marketplace-mode-nav__item--sell-active marketplace-mode-nav__item--active",
-          )}
-          aria-describedby="marketplace-sell-hint"
-          onClick={() => {
-            setSellIntentInSession();
-            router.push("/sign-in");
-          }}
-        >
-          <span className="marketplace-mode-nav__icon-wrap" aria-hidden>
-            <MarketplaceModeIcon variant="sell" active={activeKey === "sell"} />
-          </span>
-          <span className="marketplace-mode-nav__label">Sell</span>
-        </button>
-        <div
-          id="marketplace-sell-hint"
-          role="tooltip"
-          className="marketplace-mode-nav__sell-hint"
-        >
-          <p className="text-[11px] leading-snug text-muted-foreground">
-            Listings on Shtepit are published by registered agencies on NEXA — not self-serve for
-            individuals yet.
-          </p>
-          <p className="mt-1.5 text-[11px]">
-            <Link href="/organizations/new" className="font-semibold text-brand hover:underline">
-              Register your agency →
-            </Link>
-          </p>
-        </div>
+          const ledLayers = isWarmTextSquare ? (
+            <span className="shtepit-mode-cta-led__halo" aria-hidden />
+          ) : null;
+
+          if (mode.key === "auction" && mode.onClick) {
+            return (
+              <button
+                key={mode.key}
+                type="button"
+                className={className}
+                aria-pressed={isActive}
+                onClick={mode.onClick}
+              >
+                {ledLayers}
+                {inner}
+              </button>
+            );
+          }
+
+          if (mode.href) {
+            return (
+              <Link
+                key={mode.key}
+                href={mode.href}
+                className={className}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => {
+                  writeBrowseModeToSession(mode.key);
+                  clearSellIntentInSession();
+                }}
+              >
+                {ledLayers}
+                {inner}
+              </Link>
+            );
+          }
+
+          return null;
+        })}
       </div>
     </nav>
   );

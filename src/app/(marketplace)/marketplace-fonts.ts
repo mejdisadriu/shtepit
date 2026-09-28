@@ -1,8 +1,16 @@
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Nunito } from "next/font/google";
 
-export const marketplaceFont = Plus_Jakarta_Sans({
+export const marketplaceFont = Inter({
   subsets: ["latin"],
-  variable: "--font-plus-jakarta",
-  weight: ["500", "600", "700", "800"],
+  variable: "--font-marketplace",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+/** Hero wordmark — rounded, warm brand type */
+export const marketplaceWordmarkFont = Nunito({
+  subsets: ["latin"],
+  variable: "--font-shtepit-display",
+  weight: ["800", "900"],
   display: "swap",
 });

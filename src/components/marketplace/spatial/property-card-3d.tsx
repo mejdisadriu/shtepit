@@ -1,47 +1,51 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { useCallback, type CSSProperties, type MouseEvent } from "react";
 
-import { ListingCardPeekImage } from "@/components/marketplace/listing-card-peek-image";
+import { ListingPrice } from "@/components/marketplace/listing-price";
+import { ListingCardPhotoCarousel } from "@/components/marketplace/listing-card-photo-carousel";
+import { ListingLocationPill } from "@/components/marketplace/listing-location-pill";
+import { ListingWhatsAppPill } from "@/components/marketplace/listing-whatsapp-pill";
+import { MarketplaceFavoriteControl } from "@/components/marketplace/marketplace-favorite-control";
 import { ListingSpecBadgeList } from "@/components/marketplace/listing-spec-badge";
+import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
 import { useReducedMotion } from "@/components/marketplace/spatial/use-reduced-motion";
-import { useCursorLightFieldRef } from "@/components/marketplace/spatial/use-cursor-light-field";
 import { buildListRowPrimarySpecs } from "@/lib/marketplace/list-row-specs";
+import { getMarketplaceAppOrigin } from "@/lib/marketplace/app-origin";
+import {
+  formatListingDisplayTitle,
+  formatListingLocationLine,
+} from "@/lib/marketplace/listing-presentation";
+import { buildListingWhatsAppHrefForListing } from "@/lib/marketplace/whatsapp-inquiry";
 import type { PublicListingSummary } from "@/lib/marketplace/queries";
+import { shouldIgnoreListingSurfaceClick } from "@/components/marketplace/listing-click-navigate";
 import {
   navigateWithListingMorph,
   storeListingMorph,
 } from "@/lib/marketplace/spatial/listing-morph";
 import {
   formatPropertyPrice,
-  PROPERTY_TYPE_LABELS,
   TRANSACTION_LABELS,
-  type PropertyType,
   type TransactionType,
 } from "@/lib/properties/domain";
-import { BedDouble, Bath, Maximize2, Layers, Heart, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Bath, BedDouble, Maximize2, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const CARD_ICONS: Record<string, LucideIcon> = {
+const CARD_ICONS = {
   bedrooms: BedDouble,
   size: Maximize2,
   bathrooms: Bath,
   floor: Layers,
-};
+} as const;
 
-const PROX_PAD = 48;
-
-function proximityStrength(node: HTMLElement, clientX: number, clientY: number, pad: number) {
-  const rect = node.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  const dx = Math.max(Math.abs(clientX - cx) - rect.width / 2, 0);
-  const dy = Math.max(Math.abs(clientY - cy) - rect.height / 2, 0);
-  const edgeDist = Math.hypot(dx, dy);
-  const t = 1 - Math.min(edgeDist / pad, 1);
-  return t * t;
+function ListingMediaPlaceholder({ label }: { label: string }) {
+  return (
+    <div className="shtepit-card__placeholder" aria-hidden>
+      <div className="shtepit-card__placeholder-lines" />
+      <p className="shtepit-card__placeholder-copy">{label}</p>
+    </div>
+  );
 }
 
 export function PropertyCard3D({
@@ -53,218 +57,114 @@ export function PropertyCard3D({
 }) {
   const reduced = useReducedMotion();
   const router = useRouter();
-  const auraRef = useRef<HTMLDivElement>(null);
-  const shellRef = useRef<HTMLAnchorElement>(null);
-  const mediaRef = useRef<HTMLDivElement>(null);
-  useCursorLightFieldRef(auraRef);
-  const [parallax, setParallax] = useState({
-    x: 0,
-    y: 0,
-    lift: 0,
-    rx: 0,
-    ry: 0,
-    imgX: 0,
-    imgY: 0,
-    veilX: 0,
-    veilY: 0,
-    lightX: 50,
-    lightY: 50,
-    proximity: 0,
-  });
+  const { t } = useMarketplaceLocale();
 
   const price = formatPropertyPrice(item.price, item.currency) ?? "Price on request";
-  const location = [item.neighborhood, item.city].filter(Boolean).join(", ") || "Location on request";
-  const transaction = TRANSACTION_LABELS[item.transactionType as TransactionType] ?? item.transactionType;
-  const propertyType =
-    item.propertyType && item.propertyType in PROPERTY_TYPE_LABELS
-      ? PROPERTY_TYPE_LABELS[item.propertyType as PropertyType]
-      : null;
+  const title = formatListingDisplayTitle(item);
+  const locationLine = formatListingLocationLine(item);
+  const transactionLabel =
+    item.transactionType === "sale"
+      ? t.nav.buy
+      : item.transactionType === "rent"
+        ? t.nav.rent
+        : (TRANSACTION_LABELS[item.transactionType as TransactionType] ?? item.transactionType);
+  const isSale = item.transactionType === "sale";
   const primarySpecs = buildListRowPrimarySpecs(item).slice(0, 3);
+  const photoUrls =
+    item.thumbUrls.length > 0
+      ? item.thumbUrls
+      : item.coverImageUrl
+        ? [item.coverImageUrl]
+        : [];
 
-  const onPointerMove = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      if (reduced) return;
-      const aura = auraRef.current;
-      const shell = shellRef.current;
-      if (!aura || !shell) return;
-      const prox = proximityStrength(aura, event.clientX, event.clientY, PROX_PAD);
-      const rect = shell.getBoundingClientRect();
-      const inside =
-        event.clientX >= rect.left &&
-        event.clientX <= rect.right &&
-        event.clientY >= rect.top &&
-        event.clientY <= rect.bottom;
-      const hoverStrength = inside ? 1 : prox * 0.75;
-      const damp = layout === "feature" ? 1.05 : 0.85;
-      const px = (event.clientX - rect.left) / rect.width - 0.5;
-      const py = (event.clientY - rect.top) / rect.height - 0.5;
-      setParallax({
-        x: px * 5 * hoverStrength * damp,
-        y: py * 4 * hoverStrength * damp,
-        lift: hoverStrength,
-        rx: -py * 3 * hoverStrength * damp,
-        ry: px * 3 * hoverStrength * damp,
-        imgX: px * 9 * hoverStrength * damp,
-        imgY: py * 7 * hoverStrength * damp,
-        veilX: px * 3 * hoverStrength * damp,
-        veilY: py * 2.5 * hoverStrength * damp,
-        lightX: 50 + px * 16,
-        lightY: 50 + py * 12,
-        proximity: prox,
-      });
-    },
-    [layout, reduced],
-  );
+  const whatsappHref = buildListingWhatsAppHrefForListing(item, getMarketplaceAppOrigin());
 
-  const onPointerLeave = useCallback(() => {
-    setParallax({
-      x: 0,
-      y: 0,
-      lift: 0,
-      rx: 0,
-      ry: 0,
-      imgX: 0,
-      imgY: 0,
-      veilX: 0,
-      veilY: 0,
-      lightX: 50,
-      lightY: 50,
-      proximity: 0,
-    });
-  }, []);
-
-  const shellLift = parallax.lift * 10 + parallax.proximity * 4;
   const href = `/marketplace/${item.id}`;
   const viewName = `listing-${item.id}`;
 
-  const onNavigate = useCallback(
-    (event: MouseEvent<HTMLAnchorElement>) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
-        return;
-      }
+  const openListing = useCallback(
+    (event: MouseEvent<HTMLElement>) => {
+      if (event.defaultPrevented) return;
+      if (shouldIgnoreListingSurfaceClick(event.target)) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       storeListingMorph({
         id: item.id,
         imageUrl: item.coverImageUrl,
         price,
-        location,
-        title: item.title,
+        location: locationLine,
+        title,
       });
-      event.preventDefault();
       navigateWithListingMorph(href, () => router.push(href));
     },
-    [href, item.coverImageUrl, item.id, item.title, location, price, router],
+    [href, item.coverImageUrl, item.id, locationLine, price, router, title],
   );
 
-  const shellStyle = {
-    transform: reduced
-      ? undefined
-      : `perspective(1100px) rotateX(${parallax.rx}deg) rotateY(${parallax.ry}deg) translate3d(${parallax.x}px, ${parallax.y}px, ${shellLift}px)`,
-    ["--card-glow-x" as string]: `${parallax.lightX}%`,
-    ["--card-glow-y" as string]: `${parallax.lightY}%`,
-    ["--card-light" as string]: parallax.lift + parallax.proximity * 0.35,
-    ["--card-shadow-x" as string]: `${-parallax.x * 1.2}px`,
-    ["--card-shadow-y" as string]: `${12 + parallax.y}px`,
-  } as CSSProperties;
-
-  const imageStyle = {
-    transform: reduced
-      ? undefined
-      : `translate3d(${parallax.imgX}px, ${parallax.imgY}px, 12px) scale(${1 + parallax.lift * 0.022 + parallax.proximity * 0.008})`,
-    filter: reduced
-      ? undefined
-      : `brightness(${1 + parallax.lift * 0.025}) contrast(${1 + parallax.lift * 0.02})`,
-  } as CSSProperties;
-
-  const veilStyle = {
-    transform: reduced
-      ? undefined
-      : `translate3d(${parallax.veilX}px, ${parallax.veilY}px, 24px)`,
-  } as CSSProperties;
-
-  const chipStyle = (z: number) =>
-    ({
-      transform: reduced
-        ? undefined
-        : `translate3d(${parallax.x * 0.35}px, ${parallax.y * 0.25}px, ${z}px)`,
-    }) as CSSProperties;
-
   return (
-    <div
-      ref={auraRef}
-      className="property-card-3d-aura"
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
+    <article
+      className={cn(
+        "shtepit-property-card group",
+        layout === "feature" && "shtepit-property-card--feature",
+        reduced && "shtepit-property-card--reduced-motion",
+      )}
     >
-      <Link
-        ref={shellRef}
-        href={href}
-        onClick={onNavigate}
-        className={cn("property-card-3d group block h-full", layout === "feature" && "property-card-3d--feature")}
-        style={shellStyle}
+      <div
+        className="shtepit-property-card__shell shtepit-listing-hover-frame flex h-full cursor-pointer flex-col overflow-hidden rounded-[var(--radius-lg)] bg-surface-primary"
+        onClick={openListing}
       >
-        <div className="property-card-3d__shell liquid-glass liquid-glass-material-architectural liquid-glass-depth-3 liquid-glass--elevated flex h-full flex-col overflow-hidden">
-          <div className="liquid-glass__edge" aria-hidden />
-          <div className="liquid-glass__specular" aria-hidden />
-          <div className="liquid-glass__reflection" aria-hidden />
-          <div className="liquid-glass__sheen" aria-hidden />
-          <div
-            ref={mediaRef}
-            className="property-card-3d__media relative aspect-[4/3] overflow-hidden [perspective:900px]"
-            style={{ viewTransitionName: viewName } as CSSProperties}
+        <div
+          className="shtepit-property-card__media relative aspect-[4/3] shrink-0"
+          style={{ viewTransitionName: viewName } as CSSProperties}
+        >
+          {photoUrls.length > 0 ? (
+            <ListingCardPhotoCarousel
+              urls={photoUrls}
+              imageCount={item.imageCount}
+              title={title}
+              className="absolute inset-0"
+            />
+          ) : (
+            <ListingMediaPlaceholder label={t.listing.photosSoon} />
+          )}
+          <div className="shtepit-property-card__scrim pointer-events-none" aria-hidden />
+          <span
+            className={cn(
+              "shtepit-property-card__badge pointer-events-none",
+              isSale ? "shtepit-property-card__badge--sale" : "shtepit-property-card__badge--rent",
+            )}
           >
-            <div className="property-card-3d__image-layer" style={imageStyle}>
-              {item.coverImageUrl ? (
-                <ListingCardPeekImage
-                  coverUrl={item.coverImageUrl}
-                  peekUrl={item.peekImageUrl}
-                  title={item.title}
-                />
-              ) : (
-                <div className="flex size-full items-center justify-center bg-muted text-muted-foreground">
-                  No photos yet
-                </div>
-              )}
-            </div>
-            <div className="property-card-3d__glass-veil" style={veilStyle} aria-hidden />
-            <span className="property-card-3d__float-badge" style={chipStyle(36)}>
-              {transaction}
-            </span>
-            <span className="property-card-3d__float-price spatial-type-price" style={chipStyle(42)}>
-              {price}
-            </span>
-            <button
-              type="button"
-              className="property-card-3d__favorite"
-              style={chipStyle(48)}
-              aria-label="Save property (coming soon)"
-              onClick={(event) => event.preventDefault()}
-            >
-              <Heart className="size-4" aria-hidden />
-            </button>
-          </div>
+            {transactionLabel}
+          </span>
+          <MarketplaceFavoriteControl listingId={item.id} variant="icon" />
+        </div>
 
-          <div className="property-card-3d__meta relative flex flex-1 flex-col gap-2.5 p-4 sm:p-5">
-            <span className="property-card-3d__location-chip spatial-type-location" style={chipStyle(18)}>
-              {location}
-            </span>
-            <h2 className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
-              {item.title}
-            </h2>
+        <div className="shtepit-property-card__body-link flex flex-1 flex-col">
+          <div className="shtepit-property-card__body">
+            <div className="shtepit-property-card__price-row flex flex-wrap items-center gap-2">
+              <ListingPrice className="shtepit-property-card__price tabular-nums">{price}</ListingPrice>
+              {locationLine ? (
+                <ListingLocationPill location={locationLine} compact className="min-w-0 max-w-full" />
+              ) : null}
+            </div>
+            <h2 className="shtepit-property-card__title">{title}</h2>
             {primarySpecs.length > 0 ? (
               <ListingSpecBadgeList
                 items={primarySpecs}
-                iconForKey={(key) => CARD_ICONS[key] ?? BedDouble}
+                iconForKey={(key) => CARD_ICONS[key as keyof typeof CARD_ICONS] ?? BedDouble}
+                variant="inline"
               />
-            ) : propertyType ? (
-              <p className="text-[12px] font-medium text-muted-foreground">{propertyType}</p>
             ) : null}
-
-            <div className="property-card-3d__cta mt-auto opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
-              View listing →
-            </div>
+            {whatsappHref ? (
+              <div className="shtepit-property-card__browse-actions pt-2">
+                <ListingWhatsAppPill href={whatsappHref} />
+              </div>
+            ) : null}
+            <p className="shtepit-property-card__cta" aria-hidden={false}>
+              {t.listing.viewProperty}
+              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+            </p>
           </div>
         </div>
-      </Link>
-    </div>
+      </div>
+    </article>
   );
 }

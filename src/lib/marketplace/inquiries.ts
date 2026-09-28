@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { and, eq, gte, sql } from "drizzle-orm";
 
 import { logClientActivity } from "@/lib/crm/activity-log";
+import { appendInboxMessage } from "@/lib/agency/inbox";
+import { resolveLeadAssignee } from "@/lib/agency/lead-routing";
 import { env } from "@/lib/config/env";
 import { integrationStatus } from "@/lib/config/integrations";
 import { clients, marketplaceInquiryAttempts, organizations, users } from "@/lib/db/schema";
@@ -84,6 +86,8 @@ export async function submitMarketplaceInquiry(
       .where(eq(organizations.id, listing.organizationId))
       .limit(1);
 
+    const assignedAgentId = await resolveLeadAssignee(orgTx, listing.organizationId, listing.listingAgentId);
+
     const [row] = await orgTx
       .insert(clients)
       .values({
@@ -96,7 +100,7 @@ export async function submitMarketplaceInquiry(
         sourcePropertyId: listing.id,
         requirements: requirementsParts.join("\n\n"),
         urgency: "high",
-        assignedAgentId: listing.listingAgentId,
+        assignedAgentId,
       })
       .returning({ id: clients.id });
 
@@ -110,20 +114,33 @@ export async function submitMarketplaceInquiry(
       metadata: { propertyId: listing.id, propertyTitle: listing.title },
     });
 
-    if (listing.listingAgentId) {
+    const inboxResult = await appendInboxMessage(orgTx, {
+      organizationId: listing.organizationId,
+      clientId: row!.id,
+      channel: "marketplace",
+      direction: "inbound",
+      body: [requirementsParts.join("\n\n"), input.message?.trim()].filter(Boolean).join("\n\n"),
+      authorUserId: null,
+      assignedAgentId,
+      subject: listing.title,
+    });
+
+    if (assignedAgentId) {
       await createNotification(orgTx, {
         organizationId: listing.organizationId,
-        userId: listing.listingAgentId,
+        userId: assignedAgentId,
         type: "marketplace_inquiry",
         title: "New marketplace inquiry",
         body: `${input.name} asked about ${listing.title}.`,
-        href: org?.slug ? `/${org.slug}/clients/${row!.id}` : null,
+        href: org?.slug
+          ? `/${org.slug}/conversations/${inboxResult.conversationId}`
+          : null,
       });
 
       const [agent] = await orgTx
         .select({ email: users.email })
         .from(users)
-        .where(eq(users.id, listing.listingAgentId))
+        .where(eq(users.id, assignedAgentId))
         .limit(1);
 
       if (agent?.email) {
@@ -147,8 +164,8 @@ export async function submitMarketplaceInquiry(
       return {
         clientId: row!.id,
         whatsapp: {
-          userId: listing.listingAgentId,
-          text: `NEXA: New marketplace inquiry from ${input.name} about "${listing.title}". ${clientHref}`,
+          userId: assignedAgentId,
+          text: `Shtëpit: New marketplace inquiry from ${input.name} about "${listing.title}". ${clientHref}`,
         },
       };
     }

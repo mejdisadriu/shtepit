@@ -1,45 +1,67 @@
-import Link from "next/link";
-import { MapPin } from "lucide-react";
+"use client";
 
+import Link from "next/link";
+
+import { ListingPrice } from "@/components/marketplace/listing-price";
+import { ListingLocationPill } from "@/components/marketplace/listing-location-pill";
+import { ListingWhatsAppPill } from "@/components/marketplace/listing-whatsapp-pill";
+import { ListingDetailFavoriteAction } from "@/components/marketplace/listing-detail-favorite-action";
+import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
 import type { PublicListingDetail } from "@/lib/marketplace/queries";
 import { formatPropertyPrice } from "@/lib/properties/domain";
 
-function listingSubline(listing: PublicListingDetail): string {
-  return [listing.neighborhood, listing.city].filter(Boolean).join(", ");
+function listingLocationLine(listing: PublicListingDetail): string {
+  return [listing.neighborhood, listing.city, listing.country?.trim() || null]
+    .filter(Boolean)
+    .join(", ");
 }
 
 export function ListingDetailHeader({
   listing,
   hasMap,
+  whatsappHref,
 }: {
   listing: PublicListingDetail;
   hasMap: boolean;
+  whatsappHref: string | null;
 }) {
+  const { t } = useMarketplaceLocale();
   const price = formatPropertyPrice(listing.price, listing.currency) ?? "Price on request";
-  const subline = listingSubline(listing);
+  const location = listingLocationLine(listing);
+  const isAgency = Boolean(listing.agency.showName && listing.agency.name?.trim());
+  const publisherLabel = isAgency ? t.listingDetail.agencyLabel : t.listingDetail.privateLabel;
+  const publisherName = isAgency ? listing.agency.name!.trim() : t.listingDetail.privateMember;
 
   return (
-    <header className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
-      <div className="min-w-0 flex-1 space-y-2">
-        <h1 className="font-display text-balance text-[1.35rem] font-semibold leading-snug tracking-[-0.02em] text-foreground sm:text-[1.65rem]">
+    <header className="listing-detail-header mt-8 space-y-4">
+      <div className="listing-detail-publisher">
+        <span className="listing-detail-publisher__label">{publisherLabel}</span>
+        <span className="listing-detail-publisher__name">{publisherName}</span>
+      </div>
+
+      <ListingPrice detail className="listing-detail-price-hero tabular-nums">
+        {price}
+      </ListingPrice>
+
+      <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+        <h1 className="shtepit-type-listing-title min-w-0 flex-1 font-display text-balance">
           {listing.title}
         </h1>
-        {subline ? (
-          <p className="spatial-type-location flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-foreground">
-            <MapPin className="size-4 shrink-0 text-brand" aria-hidden />
-            {hasMap ? (
-              <Link href="#listing-location" className="hover:text-foreground hover:underline">
-                {subline}
-              </Link>
-            ) : (
-              <span>{subline}</span>
-            )}
-          </p>
-        ) : null}
+        <div className="listing-detail-header__actions flex shrink-0 flex-col items-end gap-2">
+          {whatsappHref ? <ListingWhatsAppPill href={whatsappHref} /> : null}
+          <ListingDetailFavoriteAction listingId={listing.id} />
+        </div>
       </div>
-      <p className="spatial-detail-price spatial-type-price font-display shrink-0 text-[2rem] font-semibold leading-none tracking-[-0.03em] text-brand sm:text-[2.35rem]">
-        {price}
-      </p>
+
+      {location ? (
+        hasMap ? (
+          <Link href="#listing-location" className="inline-flex max-w-full">
+            <ListingLocationPill location={location} />
+          </Link>
+        ) : (
+          <ListingLocationPill location={location} />
+        )
+      ) : null}
     </header>
   );
 }

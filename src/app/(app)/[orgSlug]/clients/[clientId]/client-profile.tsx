@@ -14,6 +14,8 @@ import {
   updateClientAction,
 } from "@/app/(app)/[orgSlug]/crm/actions";
 import { StageBadge } from "@/components/crm/stage-badge";
+import { AgencyIosBackBar } from "@/components/shell/agency-ios-back-bar";
+import { useAppLocale } from "@/components/marketplace/marketplace-locale-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -39,6 +41,7 @@ import {
 } from "@/lib/crm/domain";
 import type { ActivityRow, NoteRow, TaskRow } from "@/lib/db/schema";
 import { MatchList } from "@/components/matching/match-card";
+import { BuyerShortlistPanel } from "@/components/agency/buyer-shortlist-panel";
 import { ViewingsSection } from "@/components/viewings/viewings-section";
 import type { MatchListItem } from "@/lib/matching/match-list-item";
 import type { ViewingListItem } from "@/lib/viewings/queries";
@@ -91,6 +94,7 @@ type ClientProfileProps = {
   canUpdateOwnViewing: boolean;
   currentUserId: string;
   defaultPropertyIdForViewing?: string | null;
+  conversationId?: string | null;
 };
 
 const TABS = [
@@ -109,10 +113,13 @@ export function ClientProfile(props: ClientProfileProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, startTransition] = useTransition();
 
+  const { app: t } = useAppLocale();
+
   const base = `/${orgSlug}/clients/${client.id}`;
 
   return (
     <div className="space-y-6">
+      <AgencyIosBackBar href={`/${orgSlug}/clients`} label={t.nav.items.clients} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -125,6 +132,11 @@ export function ClientProfile(props: ClientProfileProps) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {props.conversationId ? (
+            <Button asChild variant="secondary" size="sm">
+              <Link href={`/${orgSlug}/conversations/${props.conversationId}`}>Open inbox</Link>
+            </Button>
+          ) : null}
           {props.canCreateDeal &&
           (client.stage === "won" || client.stage === "offer" || client.stage === "viewing") ? (
             <Button asChild variant="primary" size="sm">
@@ -162,7 +174,13 @@ export function ClientProfile(props: ClientProfileProps) {
       {tab === "tasks" ? <TasksTab {...props} /> : null}
       {tab === "notes" ? <NotesTab {...props} /> : null}
       {tab === "properties" ? (
-        <PropertiesTab orgSlug={orgSlug} matches={props.propertyMatches} />
+        <PropertiesTab
+          orgSlug={orgSlug}
+          clientId={client.id}
+          clientName={client.name}
+          matches={props.propertyMatches}
+          canShare={props.canEdit}
+        />
       ) : null}
       {tab === "viewings" ? (
         <ViewingsSection
@@ -606,19 +624,34 @@ function NotesTab({ orgSlug, client, notes, canEdit }: ClientProfileProps) {
 
 function PropertiesTab({
   orgSlug,
+  clientId,
+  clientName,
   matches,
+  canShare,
 }: {
   orgSlug: string;
+  clientId: string;
+  clientName: string;
   matches: MatchListItem[];
+  canShare: boolean;
 }) {
   return (
-    <MatchList
-      orgSlug={orgSlug}
-      items={matches}
-      focus="property"
-      emptyTitle="No matching properties"
-      emptyDescription="Update requirements or listings to generate matches."
-    />
+    <div className="space-y-6">
+      <BuyerShortlistPanel
+        orgSlug={orgSlug}
+        clientId={clientId}
+        clientName={clientName}
+        matches={matches}
+        canShare={canShare}
+      />
+      <MatchList
+        orgSlug={orgSlug}
+        items={matches}
+        focus="property"
+        emptyTitle="No matching properties"
+        emptyDescription="Update requirements or listings to generate matches."
+      />
+    </div>
   );
 }
 

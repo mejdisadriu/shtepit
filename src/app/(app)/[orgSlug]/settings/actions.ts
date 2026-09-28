@@ -18,6 +18,10 @@ import {
   notificationSettingsSchema,
   toFieldErrors as notificationFieldErrors,
 } from "@/lib/validation/notifications";
+import { organizationNameRenameEligibility } from "@/lib/organizations/rename-policy";
+import { getOrganizationNameChangedAt } from "@/lib/organizations/name-changed-at";
+import { normalizeShtepitLocale } from "@/lib/i18n/shtepit-locale";
+import { getAppMessages } from "@/lib/i18n/app-messages";
 import { ROLE_RANK, type Role } from "@/lib/authz/roles";
 
 import type { SettingsActionState } from "./action-state";
@@ -57,11 +61,29 @@ export async function renameOrganization(
       return { status: "idle" };
     }
 
+    const locale = normalizeShtepitLocale(String(formData.get("locale") ?? ""));
+    const app = getAppMessages(locale);
+
+    const nameChangedAt = await getOrganizationNameChangedAt(context.organization.id);
+    const eligibility = organizationNameRenameEligibility(nameChangedAt);
+    if (!eligibility.allowed) {
+      return { status: "error", message: app.settings.renameCooldown };
+    }
+
+    const now = new Date();
+
     await withOrgContext(context.organization.id, async (tx) => {
-      await tx
-        .update(organizations)
-        .set({ name: parsed.data.name })
-        .where(eq(organizations.id, context.organization.id));
+      try {
+        await tx
+          .update(organizations)
+          .set({ name: parsed.data.name, nameChangedAt: now })
+          .where(eq(organizations.id, context.organization.id));
+      } catch {
+        await tx
+          .update(organizations)
+          .set({ name: parsed.data.name })
+          .where(eq(organizations.id, context.organization.id));
+      }
     });
 
     await recordAuditEvent({
@@ -75,7 +97,7 @@ export async function renameOrganization(
 
     revalidatePath(`/${slug}`, "layout");
 
-    return { status: "success", message: "Organization renamed." };
+    return { status: "success", message: app.settings.renameSuccess };
   } catch (error) {
     if (isAppError(error)) {
       return { status: "error", message: error.userMessage };

@@ -38,7 +38,7 @@ export default async function NotificationSettingsPage({
     <div className="space-y-8">
       <PageHeader
         title="Notifications"
-        description="Choose how NEXA reaches you outside the app. WhatsApp is optional and never enabled without your consent."
+        description="Choose how Shtëpit reaches you outside the app. WhatsApp is optional and never enabled without your consent."
       />
 
       {!canEdit ? (
@@ -66,12 +66,6 @@ export default async function NotificationSettingsPage({
           />
         </CardContent>
       </Card>
-
-      <p className="text-[12px] text-muted-foreground">
-        <Link href={`/${orgSlug}/settings`} className="text-brand hover:underline">
-          ← All organization settings
-        </Link>
-      </p>
     </div>
   );
 }

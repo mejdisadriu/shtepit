@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { FunnelMetricsPanel } from "@/components/agency/funnel-metrics-panel";
 import {
   AgentPerformanceCards,
   PerformancePeriodToolbar,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/performance/authorization";
 import { parsePerformanceQuery, resolvePerformanceRange } from "@/lib/performance/period";
 import { getAgentPerformanceMetrics } from "@/lib/performance/queries";
+import { getPipelineFunnelMetrics } from "@/lib/agency/funnel-metrics";
 
 export default async function MyPerformancePage({
   params,
@@ -35,6 +37,11 @@ export default async function MyPerformancePage({
     context.organization.id,
     context.user.id,
     range,
+  );
+  const funnel = await getPipelineFunnelMetrics(
+    context.organization.id,
+    range,
+    context.user.id,
   );
 
   const showTeamLink = canReadTeamPerformance(context.role);
@@ -61,6 +68,8 @@ export default async function MyPerformancePage({
       />
 
       <AgentPerformanceCards title={context.user.name ?? "You"} metrics={metrics} />
+
+      <FunnelMetricsPanel metrics={funnel} />
     </div>
   );
 }

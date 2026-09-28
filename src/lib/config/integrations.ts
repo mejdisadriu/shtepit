@@ -48,7 +48,7 @@ const DEFINITIONS: IntegrationDefinition[] = [
       "Delivers signup verification, password resets, and team invitations.",
     variables: ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "MAIL_FROM"],
     docsHint:
-      "Any SMTP provider works. Transactional services such as Resend, Postmark, or SES deliver far more reliably than a personal mailbox.",
+      "Any SMTP provider works (Resend: smtp.resend.com, user `resend`, password = API key). Set SMTP_PASS or SMTP_PASSWORD.",
   },
   {
     id: "object_storage",

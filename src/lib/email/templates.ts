@@ -22,7 +22,7 @@ function layout(heading: string, body: string, action?: { label: string; url: st
 <html>
   <body style="margin:0;padding:24px;background:#f6f6f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
     <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e7e5e4;border-radius:12px;padding:32px">
-      <p style="margin:0 0 24px;font-weight:700;letter-spacing:0.12em;font-size:12px;color:#0f2e26">NEXA</p>
+      <p style="margin:0 0 24px;font-weight:700;letter-spacing:0.12em;font-size:12px;color:#0f2e26">Shtëpit</p>
       <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#111827">${heading}</h1>
       <div style="font-size:15px;line-height:1.65;color:#374151">${body}</div>
       ${button}
@@ -33,11 +33,11 @@ function layout(heading: string, body: string, action?: { label: string; url: st
 
 export function verificationEmail(url: string): Omit<Mail, "to"> {
   return {
-    subject: "Verify your NEXA email address",
-    text: `Confirm your email address to finish setting up your NEXA account.\n\n${url}\n\nThis link expires in one hour. If you did not sign up, ignore this message.`,
+    subject: "Verify your Shtëpit email address",
+    text: `Confirm your email address to finish setting up your Shtëpit account.\n\n${url}\n\nThis link expires in one hour. If you did not sign up, ignore this message.`,
     html: layout(
       "Confirm your email address",
-      "<p>Confirm your email address to finish setting up your NEXA account. This link expires in one hour.</p>",
+      "<p>Confirm your email address to finish setting up your Shtëpit account. This link expires in one hour.</p>",
       { label: "Verify email", url },
     ),
   };
@@ -45,7 +45,7 @@ export function verificationEmail(url: string): Omit<Mail, "to"> {
 
 export function passwordResetEmail(url: string): Omit<Mail, "to"> {
   return {
-    subject: "Reset your NEXA password",
+    subject: "Reset your Shtëpit password",
     text: `Use the link below to choose a new password.\n\n${url}\n\nThis link expires in one hour. If you did not request a reset, you can ignore this message and your password will stay the same.`,
     html: layout(
       "Reset your password",
@@ -63,11 +63,11 @@ export function invitationEmail(params: {
 }): Omit<Mail, "to"> {
   const { organizationName, inviterName, roleLabel, url } = params;
   return {
-    subject: `${inviterName} invited you to ${organizationName} on NEXA`,
-    text: `${inviterName} invited you to join ${organizationName} on NEXA as ${roleLabel}.\n\n${url}\n\nIf you were not expecting this, you can ignore it.`,
+    subject: `${inviterName} invited you to ${organizationName} on Shtëpit`,
+    text: `${inviterName} invited you to join ${organizationName} on Shtëpit as ${roleLabel}.\n\n${url}\n\nIf you were not expecting this, you can ignore it.`,
     html: layout(
       `Join ${organizationName}`,
-      `<p><strong>${inviterName}</strong> invited you to join <strong>${organizationName}</strong> on NEXA as <strong>${roleLabel}</strong>.</p>`,
+      `<p><strong>${inviterName}</strong> invited you to join <strong>${organizationName}</strong> on Shtëpit as <strong>${roleLabel}</strong>.</p>`,
       { label: "Accept invitation", url },
     ),
   };

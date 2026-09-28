@@ -10,7 +10,7 @@ import "server-only";
  * The tenant role holds SELECT and INSERT on audit_logs and nothing else, so
  * history cannot be rewritten or erased through the application.
  */
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, like } from "drizzle-orm";
 import { headers } from "next/headers";
 
 import { auditLogs, users } from "@/lib/db/schema";
@@ -81,10 +81,32 @@ export type AuditEntry = {
   action: string;
   resourceType: string;
   resourceId: string | null;
+  metadata: Record<string, unknown>;
   createdAt: Date;
   actorName: string | null;
   actorEmail: string | null;
 };
+
+function mapAuditRows(
+  rows: {
+    id: string;
+    action: string;
+    resourceType: string;
+    resourceId: string | null;
+    metadata: unknown;
+    createdAt: Date;
+    actorName: string | null;
+    actorEmail: string | null;
+  }[],
+): AuditEntry[] {
+  return rows.map((row) => ({
+    ...row,
+    metadata:
+      row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata)
+        ? (row.metadata as Record<string, unknown>)
+        : {},
+  }));
+}
 
 export async function listAuditEvents(
   organizationId: string,
@@ -97,6 +119,7 @@ export async function listAuditEvents(
         action: auditLogs.action,
         resourceType: auditLogs.resourceType,
         resourceId: auditLogs.resourceId,
+        metadata: auditLogs.metadata,
         createdAt: auditLogs.createdAt,
         actorName: users.name,
         actorEmail: users.email,
@@ -106,6 +129,34 @@ export async function listAuditEvents(
       .orderBy(desc(auditLogs.createdAt))
       .limit(limit);
 
-    return rows;
+    return mapAuditRows(rows);
+  });
+}
+
+/** Audit rows whose action starts with a prefix, e.g. `member.` or `deal.`. */
+export async function listAuditEventsByActionPrefix(
+  organizationId: string,
+  actionPrefix: string,
+  limit = 12,
+): Promise<AuditEntry[]> {
+  return withOrgContext(organizationId, async (tx) => {
+    const rows = await tx
+      .select({
+        id: auditLogs.id,
+        action: auditLogs.action,
+        resourceType: auditLogs.resourceType,
+        resourceId: auditLogs.resourceId,
+        metadata: auditLogs.metadata,
+        createdAt: auditLogs.createdAt,
+        actorName: users.name,
+        actorEmail: users.email,
+      })
+      .from(auditLogs)
+      .leftJoin(users, eq(auditLogs.actorUserId, users.id))
+      .where(like(auditLogs.action, `${actionPrefix}%`))
+      .orderBy(desc(auditLogs.createdAt))
+      .limit(limit);
+
+    return mapAuditRows(rows);
   });
 }

@@ -8,6 +8,7 @@
  */
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { signJWT } from "better-auth/crypto";
 import { nextCookies } from "better-auth/next-js";
 import { organization } from "better-auth/plugins/organization";
 
@@ -27,11 +28,35 @@ import { accessControl, roles } from "./access";
 
 const DAY = 60 * 60 * 24;
 
+function verificationUrl(token: string, callbackPath = "/") {
+  const config = env();
+  const base = (config.AUTH_URL ?? config.APP_URL).replace(/\/$/, "");
+  const callbackURL = encodeURIComponent(callbackPath);
+  return `${base}/verify-email?token=${token}&callbackURL=${callbackURL}`;
+}
+
+async function deliverVerificationEmail(email: string, url: string) {
+  console.info("[nexa/auth] verification email: sendMail start", { to: email });
+  const result = await sendMail({ to: email, ...verificationEmail(url) });
+  console.info("[nexa/auth] verification email: sendMail finished", {
+    to: email,
+    ...result,
+  });
+  return result;
+}
+
 function build() {
   const config = env();
+  const googleOAuth =
+    config.GOOGLE_CLIENT_ID?.trim() && config.GOOGLE_CLIENT_SECRET?.trim()
+      ? {
+          clientId: config.GOOGLE_CLIENT_ID.trim(),
+          clientSecret: config.GOOGLE_CLIENT_SECRET.trim(),
+        }
+      : undefined;
 
   return betterAuth({
-    appName: "NEXA",
+    appName: "Shtëpit",
     baseURL: config.AUTH_URL ?? config.APP_URL,
     secret: config.AUTH_SECRET,
 
@@ -39,6 +64,20 @@ function build() {
       provider: "pg",
       schema: authSchema,
     }),
+
+    ...(googleOAuth
+      ? {
+          socialProviders: {
+            google: googleOAuth,
+          },
+          account: {
+            accountLinking: {
+              enabled: true,
+              trustedProviders: ["google"],
+            },
+          },
+        }
+      : {}),
 
     emailAndPassword: {
       enabled: true,
@@ -50,6 +89,29 @@ function build() {
       sendResetPassword: async ({ user, url }) => {
         await sendMail({ to: user.email, ...passwordResetEmail(url) });
       },
+      /**
+       * With requireEmailVerification, repeat sign-up for the same email returns
+       * a generic 200 without creating a user — and does not send mail unless
+       * we handle it here.
+       */
+      onExistingUserSignUp: async ({ user }) => {
+        if (user.emailVerified) {
+          console.info("[nexa/auth] sign-up: existing verified user (no email)", {
+            email: user.email,
+          });
+          return;
+        }
+        console.info("[nexa/auth] sign-up: existing unverified user, resending", {
+          email: user.email,
+        });
+        const expiresIn = 60 * 60;
+        const token = await signJWT(
+          { email: user.email.toLowerCase() },
+          config.AUTH_SECRET!,
+          expiresIn,
+        );
+        await deliverVerificationEmail(user.email, verificationUrl(token));
+      },
     },
 
     emailVerification: {
@@ -57,7 +119,10 @@ function build() {
       autoSignInAfterVerification: true,
       expiresIn: 60 * 60,
       sendVerificationEmail: async ({ user, url }) => {
-        await sendMail({ to: user.email, ...verificationEmail(url) });
+        console.info("[nexa/auth] sendVerificationEmail hook invoked", {
+          email: user.email,
+        });
+        await deliverVerificationEmail(user.email, url);
       },
     },
 

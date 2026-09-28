@@ -18,4 +18,9 @@ describe("marketplace results view (Phase 14)", () => {
     const q = marketplaceListQuerySchema.parse({ view: "grid" });
     expect(marketplaceQueryString(q)).not.toContain("view=");
   });
+
+  it("preserves map view in query string", () => {
+    const q = marketplaceListQuerySchema.parse({ view: "map" });
+    expect(marketplaceQueryString(q)).toContain("view=map");
+  });
 });

@@ -15,6 +15,21 @@ import { z } from "zod";
 
 const isProduction = process.env.NODE_ENV === "production";
 
+/** Canonical env input: apply aliases before Zod parse and production checks. */
+export function normalizeProcessEnv(
+  source: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const smtpPass =
+    source.SMTP_PASS?.trim() ||
+    source.SMTP_PASSWORD?.trim() ||
+    undefined;
+
+  return {
+    ...source,
+    ...(smtpPass ? { SMTP_PASS: smtpPass } : {}),
+  };
+}
+
 const schema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -29,6 +44,10 @@ const schema = z.object({
   AUTH_SECRET: z.string().min(32).optional(),
   AUTH_URL: z.url().optional(),
 
+  /** Google OAuth (optional). Redirect: {AUTH_URL}/api/auth/callback/google */
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+
   SMTP_HOST: z.string().min(1).optional(),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_SECURE: z
@@ -36,7 +55,10 @@ const schema = z.object({
     .default("false")
     .transform((v) => v === "true"),
   SMTP_USER: z.string().min(1).optional(),
+  /** Canonical SMTP password (set in production). */
   SMTP_PASS: z.string().min(1).optional(),
+  /** @deprecated Use SMTP_PASS — still read from the environment and merged in normalizeProcessEnv. */
+  SMTP_PASSWORD: z.string().min(1).optional(),
   MAIL_FROM: z.string().min(1).optional(),
 
   /** When true, explicit demo-data actions are enabled. Never enable in production. */
@@ -62,12 +84,31 @@ const schema = z.object({
 
   NOTARY_REMINDER_HOURS_BEFORE: z.coerce.number().int().min(1).max(168).optional().default(24),
   VIEWING_REMINDER_HOURS_BEFORE: z.coerce.number().int().min(1).max(168).optional().default(2),
-});
+}).transform((data) => ({
+  ...data,
+  SMTP_PASS: data.SMTP_PASS || data.SMTP_PASSWORD,
+}));
 
 export type ServerEnv = z.infer<typeof schema>;
 
+const PRODUCTION_REQUIRED_KEYS = [
+  "DATABASE_URL",
+  "AUTH_SECRET",
+  "SMTP_HOST",
+  "SMTP_USER",
+  "SMTP_PASS",
+  "MAIL_FROM",
+] as const satisfies readonly (keyof ServerEnv)[];
+
+export function missingProductionEnvKeys(data: ServerEnv): string[] {
+  return PRODUCTION_REQUIRED_KEYS.filter((key) => {
+    const value = data[key];
+    return typeof value !== "string" || value.length === 0;
+  });
+}
+
 function load(): ServerEnv {
-  const parsed = schema.safeParse(process.env);
+  const parsed = schema.safeParse(normalizeProcessEnv());
 
   if (!parsed.success) {
     const issues = parsed.error.issues
@@ -82,15 +123,7 @@ function load(): ServerEnv {
   const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 
   if (isProduction && !isBuildPhase) {
-    const required: (keyof ServerEnv)[] = [
-      "DATABASE_URL",
-      "AUTH_SECRET",
-      "SMTP_HOST",
-      "SMTP_USER",
-      "SMTP_PASS",
-      "MAIL_FROM",
-    ];
-    const missing = required.filter((key) => !parsed.data[key]);
+    const missing = missingProductionEnvKeys(parsed.data);
     if (missing.length > 0) {
       throw new Error(
         `Missing required production environment variables: ${missing.join(", ")}. ` +

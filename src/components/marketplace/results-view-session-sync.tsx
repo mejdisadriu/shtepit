@@ -22,9 +22,11 @@ export function MarketplaceResultsViewSessionSync({ query }: { query: Marketplac
     if (params.has("view")) return;
 
     const saved = sessionStorage.getItem(MARKETPLACE_RESULTS_VIEW_STORAGE_KEY);
-    if (saved !== "list") return;
+    if (saved !== "list" && saved !== "map") return;
 
-    router.replace(`/marketplace${marketplaceQueryString({ ...query, view: "list" })}`, {
+    router.replace(
+      `/marketplace${marketplaceQueryString({ ...query, view: saved as "list" | "map" })}`,
+      {
       scroll: false,
     });
   }, [query, router]);

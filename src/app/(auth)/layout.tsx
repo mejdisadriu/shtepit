@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           href="/"
           className="text-[11px] font-bold tracking-[0.22em] text-brand"
         >
-          NEXA
+          Shtëpit Business
         </Link>
 
         <div className="max-w-md">
@@ -25,7 +25,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </div>
 
         <p className="text-[11px] tracking-[0.08em] text-muted-foreground/70 uppercase">
-          Foundation release
+          Business release
         </p>
       </aside>
 
@@ -35,7 +35,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             href="/"
             className="mb-10 inline-block text-[11px] font-bold tracking-[0.22em] text-brand lg:hidden"
           >
-            NEXA
+            Shtëpit Business
           </Link>
           {children}
         </div>

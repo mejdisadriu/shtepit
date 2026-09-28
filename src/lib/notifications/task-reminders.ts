@@ -84,7 +84,7 @@ export async function processDueTaskReminders(options?: {
     await maybeNotifyAgentWhatsApp({
       userId: assigneeId,
       event: "task_reminder",
-      text: `NEXA: Task due soon — "${task.title}" (${dueLabel}). ${link}`,
+      text: `Shtëpit: Task due soon — "${task.title}" (${dueLabel}). ${link}`,
     });
 
     notified += 1;

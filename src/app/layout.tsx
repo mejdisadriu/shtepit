@@ -2,13 +2,15 @@ import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 
+import { FloatingActionsRoot } from "@/components/floating-actions/floating-actions-root";
 import { Providers } from "@/components/providers";
+import { isAiConfigured } from "@/lib/config/integrations";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "NEXA",
-    template: "%s · NEXA",
+    default: "Shtëpit",
+    template: "%s · Shtëpit",
   },
   description: "An AI operating system for real estate.",
   robots: { index: false, follow: false },
@@ -31,7 +33,10 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <FloatingActionsRoot aiConfigured={isAiConfigured()} />
+        </Providers>
       </body>
     </html>
   );

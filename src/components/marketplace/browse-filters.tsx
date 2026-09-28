@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SlidersHorizontal, X } from "lucide-react";
 
 import { ReactiveField } from "@/components/marketplace/spatial/reactive-field";
+import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
 import {
   SearchControlMachine,
   useSearchControlMachine,
@@ -121,13 +122,14 @@ function SpatialTextField({
 }
 
 function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPrefix: string }) {
+  const { t } = useMarketplaceLocale();
   return (
     <>
       <input type="hidden" name="q" value={query.q} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor={`${idPrefix}-transaction`} className="text-[12px] font-medium text-muted-foreground">
-            Transaction
+            {t.filters.transaction}
           </label>
           <select
             id={`${idPrefix}-transaction`}
@@ -135,7 +137,7 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
             className={inputClass}
             defaultValue={query.transactionType ?? ""}
           >
-            <option value="">Any</option>
+            <option value="">{t.filters.any}</option>
             {TRANSACTION_TYPES.map((t) => (
               <option key={t} value={t}>
                 {TRANSACTION_LABELS[t]}
@@ -145,7 +147,7 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
         </div>
         <div className="space-y-1.5">
           <label htmlFor={`${idPrefix}-type`} className="text-[12px] font-medium text-muted-foreground">
-            Property type
+            {t.filters.propertyType}
           </label>
           <select
             id={`${idPrefix}-type`}
@@ -153,7 +155,7 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
             className={inputClass}
             defaultValue={query.propertyType ?? ""}
           >
-            <option value="">Any</option>
+            <option value="">{t.filters.any}</option>
             {PROPERTY_TYPES.map((t) => (
               <option key={t} value={t}>
                 {PROPERTY_TYPE_LABELS[t]}
@@ -168,7 +170,7 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
           controlId="minPrice"
           id={`${idPrefix}-minPrice`}
           name="minPrice"
-          label="Min price (EUR)"
+          label={t.filters.minPrice}
           min={0}
           defaultValue={query.minPrice ?? ""}
         />
@@ -177,7 +179,7 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
           controlId="maxPrice"
           id={`${idPrefix}-maxPrice`}
           name="maxPrice"
-          label="Max price (EUR)"
+          label={t.filters.maxPrice}
           min={0}
           defaultValue={query.maxPrice ?? ""}
         />
@@ -188,13 +190,13 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
           controlId="bedrooms"
           id={`${idPrefix}-beds`}
           name="bedroomsMin"
-          label="Min bedrooms"
+          label={t.filters.minBedrooms}
           min={0}
           defaultValue={query.bedroomsMin ?? ""}
         />
         <div className="space-y-1.5">
           <label htmlFor={`${idPrefix}-baths`} className="text-[12px] font-medium text-muted-foreground">
-            Min bathrooms
+            {t.filters.minBathrooms}
           </label>
           <input
             id={`${idPrefix}-baths`}
@@ -248,6 +250,7 @@ function chipClass(active: boolean) {
 }
 
 function ActiveFilterChips({ query }: { query: MarketplaceListQuery }) {
+  const { t } = useMarketplaceLocale();
   const chips: { label: string; href: string }[] = [];
 
   if (query.propertyType) {
@@ -303,7 +306,7 @@ function ActiveFilterChips({ query }: { query: MarketplaceListQuery }) {
         </Link>
       ))}
       <Link href="/marketplace" className="text-[12px] font-medium text-brand hover:underline">
-        Clear all
+        {t.filters.clearAll}
       </Link>
     </div>
   );
@@ -311,6 +314,7 @@ function ActiveFilterChips({ query }: { query: MarketplaceListQuery }) {
 
 export function MarketplaceBrowseFilters({ query }: { query: MarketplaceListQuery }) {
   const [open, setOpen] = useState(false);
+  const { t } = useMarketplaceLocale();
 
   return (
     <div className="space-y-3">
@@ -342,7 +346,7 @@ export function MarketplaceBrowseFilters({ query }: { query: MarketplaceListQuer
             </button>
           </DialogTrigger>
           <DialogContent className="max-h-[90dvh] overflow-y-auto border-border/60 bg-surface/95 backdrop-blur-xl sm:max-w-lg">
-            <DialogTitle className="font-display text-xl">Refine search</DialogTitle>
+            <DialogTitle className="font-display text-xl">{t.filters.refine}</DialogTitle>
             <DialogDescription className="text-[13px] text-muted-foreground">
               Adjust filters and apply — results update instantly.
             </DialogDescription>
@@ -377,7 +381,7 @@ export function MarketplaceBrowseFilters({ query }: { query: MarketplaceListQuer
               controlId="minPrice"
               id="rail-minPrice"
               name="minPrice"
-              label="Min price"
+              label={t.filters.minPrice.replace(" (EUR)", "")}
               min={0}
               defaultValue={query.minPrice ?? ""}
             />
@@ -386,7 +390,7 @@ export function MarketplaceBrowseFilters({ query }: { query: MarketplaceListQuer
               controlId="maxPrice"
               id="rail-maxPrice"
               name="maxPrice"
-              label="Max price"
+              label={t.filters.maxPrice.replace(" (EUR)", "")}
               min={0}
               defaultValue={query.maxPrice ?? ""}
             />

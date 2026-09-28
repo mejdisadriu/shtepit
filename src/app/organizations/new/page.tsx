@@ -27,7 +27,7 @@ export default async function NewOrganizationPage() {
 
   return (
     <main className="mx-auto w-full max-w-lg px-6 py-16">
-      <p className="text-[11px] font-bold tracking-[0.2em] text-brand">NEXA</p>
+      <p className="text-[11px] font-bold tracking-[0.2em] text-brand">Shtëpit</p>
       <h1 className="mt-3 text-xl font-semibold tracking-[-0.015em]">
         Create your organization
       </h1>

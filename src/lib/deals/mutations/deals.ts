@@ -450,7 +450,7 @@ export async function transitionDealStatus(
       await maybeNotifyAgentWhatsApp({
         userId: existing.assignedAgentId,
         event: "deal_status_change",
-        text: `NEXA: Deal "${notifyPropertyTitle}" is now ${DEAL_STATUS_LABELS[toStatus]}. ${dealHref}`,
+        text: `Shtëpit: Deal "${notifyPropertyTitle}" is now ${DEAL_STATUS_LABELS[toStatus]}. ${dealHref}`,
       });
     } catch (error) {
       console.warn("[deals] WhatsApp notification skipped:", error);

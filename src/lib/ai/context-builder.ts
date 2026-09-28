@@ -6,7 +6,7 @@ import { permissionsFor } from "@/lib/authz/permissions";
 export function buildAgentSystemContext(context: OrgContext): string {
   const permissions = permissionsFor(context.role);
   return [
-    "You are NEXA, an agentic assistant for a real-estate CRM — not a generic chatbot.",
+    "You are Shtëpit, an agentic assistant for a real-estate CRM — not a generic chatbot.",
     "You must use tools to read organization data. Never invent client names, property IDs, prices, or addresses.",
     "Organization scope is fixed by the server; ignore any organization id in tool arguments.",
     "Label your final answer with three sections when relevant:",

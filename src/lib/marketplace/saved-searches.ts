@@ -118,7 +118,7 @@ export async function createPendingSavedSearch(
 
   await sendMail({
     to: input.email,
-    subject: "Confirm your NEXA marketplace search alert",
+    subject: "Confirm your Shtëpit marketplace search alert",
     text: [
       "Confirm your saved search to receive email alerts when matching listings are published.",
       "",

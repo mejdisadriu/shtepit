@@ -24,6 +24,7 @@ import {
   canUpdateViewing,
 } from "@/lib/viewings/authorization";
 import { listViewingsForClient } from "@/lib/viewings/queries";
+import { findLatestConversationForClient } from "@/lib/agency/inbox";
 
 export default async function ClientDetailPage({
   params,
@@ -39,13 +40,15 @@ export default async function ClientDetailPage({
   const client = await getClientById(context.organization.id, clientId);
   if (!client) notFound();
 
-  const [activities, notes, tasks, members, propertyMatches, viewings] = await Promise.all([
+  const [activities, notes, tasks, members, propertyMatches, viewings, conversationId] =
+    await Promise.all([
     listActivitiesForClient(context.organization.id, clientId),
     listNotesForClient(context.organization.id, clientId),
     listTasksForClient(context.organization.id, clientId),
     listMembers(context.organization.id),
     listMatchesForClient(context.organization.id, clientId),
     listViewingsForClient(context.organization.id, context.role, context.user.id, clientId),
+    findLatestConversationForClient(context.organization.id, clientId),
   ]);
 
   const access = { assignedAgentId: client.assignedAgentId };
@@ -79,6 +82,7 @@ export default async function ClientDetailPage({
         })}
         currentUserId={context.user.id}
         defaultPropertyIdForViewing={defaultPropertyIdForViewing ?? null}
+        conversationId={conversationId}
       />
     </div>
   );

@@ -302,6 +302,7 @@ export const ACTIVITY_TYPES = [
   "deal_status_changed",
   "deal_closed",
   "deal_cancelled",
+  "inbox_message",
 ] as const;
 
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
@@ -328,6 +329,7 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   deal_status_changed: "Deal status changed",
   deal_closed: "Deal closed",
   deal_cancelled: "Deal cancelled",
+  inbox_message: "Inbox message",
 };
 
 /* -------------------------------------------------------------------------

@@ -32,7 +32,7 @@ export default async function MarketIntelligencePage({
       />
 
       <Alert tone="info" title="Snapshot only (v1)" className="mb-6">
-        These figures reflect today&apos;s active, marketplace-visible listings on NEXA. We do not
+        These figures reflect today&apos;s active, marketplace-visible listings on Shtëpit. We do not
         store price history yet, so trend charts and time-series comparisons are not available. A
         future phase will add price snapshots over time.
       </Alert>

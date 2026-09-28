@@ -27,6 +27,19 @@ import type { Database } from "@/lib/db/client";
 import { withMarketplacePublicRead, runInMarketplacePublicRead, type AppTransaction } from "@/lib/db/tenant";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
 import { mergeMarketplaceFilters, parseMarketplaceQuery } from "@/lib/marketplace/text-search";
+import { EARTH_RADIUS_KM } from "@/lib/marketplace/geo-search";
+import {
+  parseDrawAreaParam,
+  pointInPolygon,
+  polygonBoundingBox,
+  type GeoPoint,
+} from "@/lib/marketplace/draw-area-polygon";
+
+/** Max rows considered when filtering by freehand polygon (bbox prefilter). */
+const POLYGON_SEARCH_CANDIDATE_CAP = 3000;
+
+/** Max pins returned on the map view (performance cap). */
+export const MARKETPLACE_MAP_PIN_LIMIT = 500;
 
 /** Public-safe listing card — no internal fields. */
 export type PublicListingSummary = {
@@ -57,9 +70,27 @@ export type PublicListingSummary = {
   furnished: boolean;
   parking: string | null;
   amenities: string[];
-  /** Up to four gallery URLs (cover first) for list view thumbnails. */
+  /** Up to eight gallery URLs (cover first) for list view thumbnails. */
   thumbUrls: string[];
   imageCount: number;
+  contactPhone: string | null;
+  /** When set on the listing, enables WhatsApp inquiry for this property only. */
+  whatsappPhone: string | null;
+};
+
+export type PublicListingMapItem = PublicListingSummary & {
+  latitude: number;
+  longitude: number;
+};
+
+export type PublicMapListingsResult = {
+  items: PublicListingMapItem[];
+  /** Listings matching filters (ignoring map radius). */
+  totalMatching: number;
+  /** Listings with coordinates matching filters + optional radius. */
+  totalOnMap: number;
+  /** Matching listings that cannot be shown as pins (missing coordinates). */
+  excludedMissingCoords: number;
 };
 
 export type PublicListingDetail = PublicListingSummary & {
@@ -86,7 +117,7 @@ export type PaginatedPublicListings = {
 export type PublicMarketplaceStats = {
   listingCount: number;
   agencyCount: number;
-  trustSuffix: "across Kosovo" | "on NEXA Marketplace";
+  trustSuffix: "across Kosovo" | "on Shtëpit Marketplace";
 };
 
 export type PopularMarketplaceLocation = {
@@ -141,7 +172,7 @@ async function loadPublicListingSummaries(
     countByProperty.set(propertyId, list.length);
     mediaByProperty.set(
       propertyId,
-      list.slice(0, 4).map((m) => `/api/marketplace/media/${propertyId}/${m.id}`),
+      list.slice(0, 8).map((m) => `/api/marketplace/media/${propertyId}/${m.id}`),
     );
   }
 
@@ -180,6 +211,8 @@ async function loadPublicListingSummaries(
       peekImageUrl: peekUrl,
       thumbUrls,
       imageCount,
+      contactPhone: row.settings.publicContactPhone,
+      whatsappPhone: row.property.marketplaceWhatsappPhone,
     };
   });
 }
@@ -212,7 +245,7 @@ export async function getPublicMarketplaceStats(dbOverride?: Database): Promise<
     const trustSuffix =
       countries.size === 1 && countries.has("Kosovo")
         ? "across Kosovo"
-        : "on NEXA Marketplace";
+        : "on Shtëpit Marketplace";
 
     return {
       listingCount: Number(listingRow?.value ?? 0),
@@ -286,7 +319,44 @@ export async function getLatestPublicListings(
   });
 }
 
-function buildFilters(query: MarketplaceListQuery): SQL | undefined {
+function geoBboxFilter(bbox: ReturnType<typeof polygonBoundingBox>): SQL {
+  return sql`(
+    ${properties.latitude} IS NOT NULL
+    AND ${properties.longitude} IS NOT NULL
+    AND ${properties.latitude}::double precision >= ${bbox.minLat}
+    AND ${properties.latitude}::double precision <= ${bbox.maxLat}
+    AND ${properties.longitude}::double precision >= ${bbox.minLng}
+    AND ${properties.longitude}::double precision <= ${bbox.maxLng}
+  )`;
+}
+
+function geoRadiusFilter(centerLat: number, centerLng: number, radiusKm: number): SQL {
+  return sql`(
+    ${properties.latitude} IS NOT NULL
+    AND ${properties.longitude} IS NOT NULL
+    AND (
+      ${EARTH_RADIUS_KM} * acos(
+        LEAST(
+          1.0,
+          GREATEST(
+            -1.0,
+            cos(radians(${centerLat})) * cos(radians(${properties.latitude}::double precision))
+            * cos(
+              radians(${properties.longitude}::double precision) - radians(${centerLng})
+            )
+            + sin(radians(${centerLat})) * sin(radians(${properties.latitude}::double precision))
+          )
+        )
+      )
+    ) <= ${radiusKm}
+  )`;
+}
+
+function buildFilters(
+  query: MarketplaceListQuery,
+  options?: { includeGeo?: boolean },
+): SQL | undefined {
+  const includeGeo = options?.includeGeo !== false;
   const parsed = mergeMarketplaceFilters(
     {
       transactionType: query.transactionType,
@@ -345,6 +415,22 @@ function buildFilters(query: MarketplaceListQuery): SQL | undefined {
     );
   }
 
+  if (
+    includeGeo &&
+    query.centerLat !== undefined &&
+    query.centerLng !== undefined &&
+    query.radiusKm !== undefined
+  ) {
+    parts.push(geoRadiusFilter(query.centerLat, query.centerLng, query.radiusKm));
+  }
+
+  if (includeGeo && query.drawArea?.trim()) {
+    const polygon = parseDrawAreaParam(query.drawArea);
+    if (polygon) {
+      parts.push(geoBboxFilter(polygonBoundingBox(polygon)));
+    }
+  }
+
   if (parts.length === 0) return undefined;
   return and(...parts);
 }
@@ -365,13 +451,18 @@ export async function searchPublicListings(
   query: MarketplaceListQuery,
   dbOverride?: Database,
 ): Promise<PaginatedPublicListings> {
+  const polygon = parseDrawAreaParam(query.drawArea);
+  if (polygon) {
+    return searchPublicListingsInPolygon(query, polygon, dbOverride);
+  }
+
   const run = dbOverride
     ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
         runInMarketplacePublicRead(dbOverride as never, fn)
     : withMarketplacePublicRead;
 
   return run(async (tx) => {
-    const filters = buildFilters(query);
+    const filters = buildFilters(query, { includeGeo: false });
     const where = filters ? and(filters) : undefined;
 
     const [countRow] = await tx
@@ -402,6 +493,176 @@ export async function searchPublicListings(
     const items = await loadPublicListingSummaries(tx, rows);
 
     return { items, total, page, pageSize: query.pageSize, totalPages };
+  });
+}
+
+async function searchPublicListingsInPolygon(
+  query: MarketplaceListQuery,
+  polygon: GeoPoint[],
+  dbOverride?: Database,
+): Promise<PaginatedPublicListings> {
+  const run = dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const filters = buildFilters(query, { includeGeo: true });
+    const where = filters ? and(filters) : undefined;
+
+    const rows = await tx
+      .select({
+        property: properties,
+        org: organizations,
+        settings: organizationMarketplaceSettings,
+      })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
+      .innerJoin(organizations, eq(organizations.id, properties.organizationId))
+      .where(where)
+      .orderBy(...sortClause(query))
+      .limit(POLYGON_SEARCH_CANDIDATE_CAP);
+
+    const matchingRows = rows.filter((row) => {
+      const lat = row.property.latitude != null ? Number(row.property.latitude) : NaN;
+      const lng = row.property.longitude != null ? Number(row.property.longitude) : NaN;
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+      return pointInPolygon(lat, lng, polygon);
+    });
+
+    const total = matchingRows.length;
+    const totalPages = Math.max(1, Math.ceil(total / query.pageSize));
+    const page = Math.min(query.page, totalPages);
+    const offset = (page - 1) * query.pageSize;
+    const pageRows = matchingRows.slice(offset, offset + query.pageSize);
+    const items = await loadPublicListingSummaries(tx, pageRows);
+
+    return { items, total, page, pageSize: query.pageSize, totalPages };
+  });
+}
+
+function rowToMapItem(
+  summary: PublicListingSummary,
+  row: ListingJoinRow,
+): PublicListingMapItem | null {
+  const lat = row.property.latitude != null ? Number(row.property.latitude) : NaN;
+  const lng = row.property.longitude != null ? Number(row.property.longitude) : NaN;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return { ...summary, latitude: lat, longitude: lng };
+}
+
+export async function searchPublicListingsForMap(
+  query: MarketplaceListQuery,
+  dbOverride?: Database,
+): Promise<PublicMapListingsResult> {
+  const run = dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const baseFilters = buildFilters(query, { includeGeo: false });
+    const mapFilters = buildFilters(query, { includeGeo: true });
+    const baseWhere = baseFilters ? and(baseFilters) : undefined;
+    const mapWhere = mapFilters ? and(mapFilters) : undefined;
+
+    const [totalMatchingRow] = await tx
+      .select({ value: count() })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
+      .where(baseWhere);
+
+    const [withCoordsRow] = await tx
+      .select({ value: count() })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
+      .where(
+        baseWhere
+          ? and(baseWhere, isNotNull(properties.latitude), isNotNull(properties.longitude))
+          : and(isNotNull(properties.latitude), isNotNull(properties.longitude)),
+      );
+
+    const [totalOnMapRow] = await tx
+      .select({ value: count() })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
+      .where(
+        mapWhere
+          ? and(mapWhere, isNotNull(properties.latitude), isNotNull(properties.longitude))
+          : and(isNotNull(properties.latitude), isNotNull(properties.longitude)),
+      );
+
+    const totalMatching = Number(totalMatchingRow?.value ?? 0);
+    const withCoords = Number(withCoordsRow?.value ?? 0);
+    const excludedMissingCoords = Math.max(0, totalMatching - withCoords);
+
+    const polygon = parseDrawAreaParam(query.drawArea);
+
+    const rows = await tx
+      .select({
+        property: properties,
+        org: organizations,
+        settings: organizationMarketplaceSettings,
+      })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
+      .innerJoin(organizations, eq(organizations.id, properties.organizationId))
+      .where(
+        mapWhere
+          ? and(mapWhere, isNotNull(properties.latitude), isNotNull(properties.longitude))
+          : and(isNotNull(properties.latitude), isNotNull(properties.longitude)),
+      )
+      .orderBy(...sortClause(query))
+      .limit(polygon ? POLYGON_SEARCH_CANDIDATE_CAP : MARKETPLACE_MAP_PIN_LIMIT);
+
+    const summaries = await loadPublicListingSummaries(tx, rows);
+    const items: PublicListingMapItem[] = [];
+    let polygonMatchCount = 0;
+    for (let i = 0; i < summaries.length; i += 1) {
+      const row = rows[i];
+      if (!row) continue;
+      const item = rowToMapItem(summaries[i]!, row);
+      if (!item) continue;
+      if (polygon && !pointInPolygon(item.latitude, item.longitude, polygon)) continue;
+      polygonMatchCount += 1;
+      if (items.length < MARKETPLACE_MAP_PIN_LIMIT) {
+        items.push(item);
+      }
+    }
+
+    const totalOnMap = polygon ? polygonMatchCount : Number(totalOnMapRow?.value ?? 0);
+
+    return { items, totalMatching, totalOnMap, excludedMissingCoords };
+  });
+}
+
+export async function getPublicListingSummariesByIds(
+  propertyIds: string[],
+  dbOverride?: Database,
+): Promise<PublicListingSummary[]> {
+  const unique = [...new Set(propertyIds)].slice(0, 48);
+  if (unique.length === 0) return [];
+
+  const run = dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const rows = await tx
+      .select({
+        property: properties,
+        org: organizations,
+        settings: organizationMarketplaceSettings,
+      })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
+      .innerJoin(organizations, eq(organizations.id, properties.organizationId))
+      .where(inArray(properties.id, unique));
+
+    const items = await loadPublicListingSummaries(tx, rows);
+    const byId = new Map(items.map((item) => [item.id, item]));
+    return unique.map((id) => byId.get(id)).filter(Boolean) as PublicListingSummary[];
   });
 }
 
@@ -477,6 +738,7 @@ export async function getPublicListingById(
       longitude: row.property.longitude,
       contactEmail: row.settings.publicContactEmail,
       contactPhone: row.settings.publicContactPhone,
+      whatsappPhone: row.property.marketplaceWhatsappPhone,
       agency: {
         name: row.settings.showAgencyName ? row.org.name : null,
         logo: row.settings.showLogo ? row.org.logo : null,

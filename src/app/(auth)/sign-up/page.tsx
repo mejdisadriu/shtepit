@@ -6,6 +6,7 @@ import {
   integrationStatus,
   unmetAuthRequirements,
 } from "@/lib/config/integrations";
+import { isGoogleOAuthConfigured } from "@/lib/auth/google-oauth";
 import { SignUpForm } from "./sign-up-form";
 
 export const metadata: Metadata = { title: "Create account" };
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 export default function SignUpPage() {
   const unmet = unmetAuthRequirements();
   const emailReady = integrationStatus("email").configured;
+  const googleOAuth = isGoogleOAuthConfigured();
 
   return (
     <div>
@@ -34,7 +36,10 @@ export default function SignUpPage() {
             intro="This instance cannot create accounts until the following is configured."
           />
         ) : (
-          <SignUpForm emailDeliveryConfigured={emailReady} />
+          <SignUpForm
+            emailDeliveryConfigured={emailReady}
+            googleOAuth={googleOAuth}
+          />
         )}
       </div>
 

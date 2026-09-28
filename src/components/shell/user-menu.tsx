@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useAppLocale } from "@/components/marketplace/marketplace-locale-provider";
 import { Avatar } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -16,14 +17,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth/client";
-import { ROLE_LABELS, type Role } from "@/lib/authz/roles";
+import type { Role } from "@/lib/authz/roles";
+import { formatAppMessage } from "@/lib/i18n/app-messages";
 import type { ShellUser } from "./types";
-
-const THEMES = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-] as const;
 
 export function UserMenu({
   user,
@@ -36,7 +32,14 @@ export function UserMenu({
 }) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
+  const { app: t } = useAppLocale();
   const [signingOut, setSigningOut] = useState(false);
+
+  const themes = [
+    { value: "light" as const, label: t.shell.themeLight, icon: Sun },
+    { value: "dark" as const, label: t.shell.themeDark, icon: Moon },
+    { value: "system" as const, label: t.shell.themeSystem, icon: Monitor },
+  ];
 
   async function signOut() {
     setSigningOut(true);
@@ -53,7 +56,7 @@ export function UserMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         className="rounded-full transition-opacity hover:opacity-85 disabled:opacity-50"
-        aria-label="Account menu"
+        aria-label={t.shell.accountMenu}
         disabled={signingOut}
       >
         <Avatar name={user.name || user.email} src={user.image} />
@@ -66,7 +69,7 @@ export function UserMenu({
           </p>
           <p className="truncate text-[12px] text-muted-foreground">{user.email}</p>
           <p className="mt-1.5 text-[11px] text-muted-foreground">
-            {ROLE_LABELS[role]} in this organization
+            {formatAppMessage(t.shell.roleInOrg, { role: t.roles[role] })}
           </p>
         </div>
 
@@ -74,15 +77,15 @@ export function UserMenu({
 
         <DropdownMenuItem asChild>
           <Link href={`/${orgSlug}/settings`}>
-            <Settings aria-hidden />
-            Organization settings
+            <Settings aria-hidden strokeWidth={1.65} />
+            {t.shell.orgSettings}
           </Link>
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuLabel>Appearance</DropdownMenuLabel>
-        {THEMES.map((option) => {
+        <DropdownMenuLabel>{t.shell.appearance}</DropdownMenuLabel>
+        {themes.map((option) => {
           const Icon = option.icon;
           return (
             <DropdownMenuItem
@@ -92,10 +95,12 @@ export function UserMenu({
                 setTheme(option.value);
               }}
             >
-              <Icon aria-hidden />
+              <Icon aria-hidden strokeWidth={1.65} />
               {option.label}
               {theme === option.value ? (
-                <span className="ml-auto text-[11px] text-brand">Active</span>
+                <span className="ml-auto text-[11px] font-semibold text-brand">
+                  {t.shell.themeActive}
+                </span>
               ) : null}
             </DropdownMenuItem>
           );
@@ -104,8 +109,8 @@ export function UserMenu({
         <DropdownMenuSeparator />
 
         <DropdownMenuItem destructive onSelect={() => void signOut()}>
-          <LogOut aria-hidden />
-          {signingOut ? "Signing out…" : "Sign out"}
+          <LogOut aria-hidden strokeWidth={1.65} />
+          {signingOut ? t.shell.signingOut : t.shell.signOut}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

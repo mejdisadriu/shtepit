@@ -47,6 +47,12 @@ export async function sendMail(mail: Mail): Promise<DeliveryResult> {
       throw new NotConfiguredError(status.name, status.missing);
     }
 
+    console.info("[nexa/mail] sendMail skipped (SMTP not configured)", {
+      to: mail.to,
+      subject: mail.subject,
+      missing: status.missing,
+    });
+
     console.warn(
       [
         "",
@@ -71,12 +77,32 @@ export async function sendMail(mail: Mail): Promise<DeliveryResult> {
     return { delivered: false, reason: "not_configured" };
   }
 
-  await transporter().sendMail({
-    from: env().MAIL_FROM,
+  console.info("[nexa/mail] sendMail SMTP transmit start", {
     to: mail.to,
     subject: mail.subject,
-    text: mail.text,
-    html: mail.html,
+    from: env().MAIL_FROM,
+  });
+
+  try {
+    await transporter().sendMail({
+      from: env().MAIL_FROM,
+      to: mail.to,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+    });
+  } catch (error) {
+    console.error("[nexa/mail] sendMail SMTP transmit failed", {
+      to: mail.to,
+      subject: mail.subject,
+      error,
+    });
+    throw error;
+  }
+
+  console.info("[nexa/mail] sendMail SMTP transmit ok", {
+    to: mail.to,
+    subject: mail.subject,
   });
 
   return { delivered: true };

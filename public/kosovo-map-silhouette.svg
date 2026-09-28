@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="kosovoFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B3B78" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#08152F" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#050B1C" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="kosovoRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFB84D" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#FFB84D" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#4CC9FF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#1688FF" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <path
+    d="M48 118 L72 82 L118 58 L168 44 L228 38 L278 52 L322 78 L358 118 L372 162 L368 208 L342 252 L298 288 L238 312 L178 318 L118 302 L72 268 L44 218 L38 168 Z"
+    fill="url(#kosovoFill)"
+    stroke="url(#kosovoRim)"
+    stroke-width="2.5"
+  />
+  <g opacity="0.35" fill="#F7FAFF">
+    <circle cx="118" cy="92" r="2"/>
+    <circle cx="132" cy="88" r="1.5"/>
+    <circle cx="146" cy="94" r="2"/>
+    <circle cx="160" cy="86" r="1.5"/>
+    <circle cx="174" cy="92" r="2"/>
+    <circle cx="188" cy="88" r="1.5"/>
+  </g>
+</svg>

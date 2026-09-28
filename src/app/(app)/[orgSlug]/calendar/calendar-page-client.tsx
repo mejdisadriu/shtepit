@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { ScheduleViewingDialog } from "@/components/viewings/viewings-section";
+import { viewingIcsHref } from "@/lib/viewings/ics-link";
 import { Button } from "@/components/ui/button";
 import { VIEWING_STATUS_LABELS } from "@/lib/viewings/domain";
 import type { ViewingListItem } from "@/lib/viewings/queries";
@@ -141,12 +142,13 @@ export function CalendarPageClient({
                 <th className="px-3 py-2">Property</th>
                 <th className="px-3 py-2">Agent</th>
                 <th className="px-3 py-2">Status</th>
+                <th className="px-3 py-2">Calendar</th>
               </tr>
             </thead>
             <tbody>
               {viewings.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-muted-foreground">
+                  <td colSpan={6} className="px-3 py-6 text-muted-foreground">
                     No viewings in this range.
                   </td>
                 </tr>
@@ -158,6 +160,20 @@ export function CalendarPageClient({
                     <td className="px-3 py-2">{v.propertyTitle}</td>
                     <td className="px-3 py-2">{v.assignedAgentName ?? "—"}</td>
                     <td className="px-3 py-2">{VIEWING_STATUS_LABELS[v.status]}</td>
+                    <td className="px-3 py-2">
+                      {v.status !== "cancelled" &&
+                      v.status !== "cancelled_by_user" &&
+                      v.status !== "cancelled_by_agency" ? (
+                        <a
+                          href={viewingIcsHref(orgSlug, v.id)}
+                          className="text-brand hover:underline"
+                        >
+                          .ics
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
                   </tr>
                 ))
               )}

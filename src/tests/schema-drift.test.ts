@@ -75,13 +75,27 @@ describe("schema and migrations agree", () => {
           "deal_activities",
           "notary_appointments",
           "viewings",
+          "visit_verification_claims",
+          "review_invitations",
+          "experience_reviews",
+          "review_responses",
+          "review_reports",
+          "review_moderation_events",
           "organization_marketplace_settings",
           "notifications",
+          "lead_routing_rules",
+          "crm_conversations",
+          "crm_messages",
+          "owner_portal_links",
+          "buyer_shortlists",
+          "buyer_shortlist_items",
+          "deal_commission_splits",
+          "document_templates",
         ],
       ],
     );
 
-    expect(result.rows).toHaveLength(23);
+    expect(result.rows).toHaveLength(37);
     for (const row of result.rows) {
       expect(
         row.relrowsecurity,

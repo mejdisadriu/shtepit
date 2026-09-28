@@ -11,10 +11,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-brand text-brand-foreground shadow-subtle hover:bg-brand-hover",
+          "bg-brand text-brand-foreground shadow-subtle hover:bg-brand-hover font-semibold",
         secondary:
-          "border border-border bg-surface text-foreground shadow-subtle hover:bg-muted",
-        ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
+          "border border-border bg-surface text-foreground font-semibold shadow-subtle hover:bg-muted",
+        ghost: "font-medium text-foreground/85 hover:bg-muted hover:text-foreground",
         danger: "bg-danger text-danger-foreground shadow-subtle hover:opacity-90",
         link: "text-brand underline-offset-4 hover:underline",
       },
