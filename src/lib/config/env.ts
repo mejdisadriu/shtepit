@@ -68,10 +68,14 @@ const schema = z.object({
     .default("false")
     .transform((v) => v === "true" || v === "1"),
 
-  /** Object storage driver: local (default), s3, r2, supabase — only local is implemented in Phase 3. */
-  STORAGE_DRIVER: z.enum(["local", "s3", "r2", "supabase"]).default("local"),
+  /** Object storage driver: local (dev), vercel_blob (Vercel production), s3/r2/supabase (planned). */
+  STORAGE_DRIVER: z
+    .enum(["local", "vercel_blob", "s3", "r2", "supabase"])
+    .default("local"),
   /** Directory for the local storage driver. Defaults to .data/storage under the project root. */
   LOCAL_STORAGE_PATH: z.string().min(1).optional(),
+  /** Vercel Blob read-write token (auto-injected on Vercel when a Blob store is linked). */
+  BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
 
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
   AI_MODEL: z.string().min(1).optional().default("claude-sonnet-4-20250514"),

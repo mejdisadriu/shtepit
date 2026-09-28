@@ -1,6 +1,15 @@
 import { getAuth } from "@/lib/auth/auth";
 import { unmetAuthRequirements } from "@/lib/config/integrations";
 
+function isSignUpRequest(request: Request): boolean {
+  try {
+    const path = new URL(request.url).pathname;
+    return path.includes("/sign-up");
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Authentication endpoints.
  *
@@ -22,7 +31,24 @@ async function handler(request: Request): Promise<Response> {
     );
   }
 
-  return getAuth().handler(request);
+  try {
+    const response = await getAuth().handler(request);
+
+    if (isSignUpRequest(request) && !response.ok) {
+      const body = await response.clone().text();
+      console.error("[nexa/auth] sign-up HTTP error", {
+        status: response.status,
+        body,
+      });
+    }
+
+    return response;
+  } catch (error) {
+    if (isSignUpRequest(request)) {
+      console.error("[nexa/auth] sign-up handler threw", { error });
+    }
+    throw error;
+  }
 }
 
 export { handler as GET, handler as POST };

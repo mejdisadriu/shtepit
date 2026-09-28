@@ -29,12 +29,14 @@ const MarketplaceThemeContext = createContext<MarketplaceThemeContextValue | nul
 const LOCAL_THEME_EVENT = "nexa-marketplace-theme";
 
 function readStoredPreference(): MarketplaceThemePreference {
+  if (typeof window === "undefined") return "system";
   const raw = window.localStorage.getItem(MARKETPLACE_THEME_STORAGE_KEY);
   if (raw === "light" || raw === "dark" || raw === "system") return raw;
   return "system";
 }
 
 function subscribePreference(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
   const onStorage = (event: StorageEvent) => {
     if (event.key === MARKETPLACE_THEME_STORAGE_KEY) onStoreChange();
   };
@@ -47,6 +49,7 @@ function subscribePreference(onStoreChange: () => void) {
 }
 
 function subscribeSystemDark(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
   mq.addEventListener("change", onStoreChange);
   return () => mq.removeEventListener("change", onStoreChange);
@@ -70,7 +73,9 @@ export function MarketplaceThemeProvider({ children }: { children: ReactNode }) 
   );
   const systemDark = useSyncExternalStore(
     subscribeSystemDark,
-    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches,
     () => false,
   );
 

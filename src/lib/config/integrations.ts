@@ -57,7 +57,7 @@ const DEFINITIONS: IntegrationDefinition[] = [
       "Stores property photos and documents. Listings work without uploads; media requires storage.",
     variables: ["STORAGE_DRIVER"],
     docsHint:
-      "Use STORAGE_DRIVER=local for development (writes to LOCAL_STORAGE_PATH). S3, R2, and Supabase drivers are planned; the abstraction is in lib/storage/.",
+      "Development: STORAGE_DRIVER=local (writes to LOCAL_STORAGE_PATH). Vercel production: link a Blob store and set STORAGE_DRIVER=vercel_blob (BLOB_READ_WRITE_TOKEN is injected automatically).",
   },
   {
     id: "ai",
@@ -115,11 +115,12 @@ export function isEmailConfigured(): boolean {
 
 export function isObjectStorageConfigured(): boolean {
   const status = integrationStatus("object_storage");
+  if (!status.configured) return false;
   const driver = env().STORAGE_DRIVER;
-  if (driver === "local") {
-    return status.configured;
+  if (driver === "local") return true;
+  if (driver === "vercel_blob") {
+    return Boolean(env().BLOB_READ_WRITE_TOKEN?.trim());
   }
-  // Cloud drivers need provider-specific variables in a later phase.
   return false;
 }
 

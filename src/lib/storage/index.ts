@@ -5,10 +5,12 @@ import { integrationStatus } from "@/lib/config/integrations";
 import { NotConfiguredError } from "@/lib/errors";
 
 import { localStorageDriver } from "./drivers/local";
+import { vercelBlobStorageDriver } from "./drivers/vercel-blob";
 import type { StorageDriver, StorageProviderId } from "./types";
 
 const drivers: Partial<Record<StorageProviderId, StorageDriver>> = {
   local: localStorageDriver,
+  vercel_blob: vercelBlobStorageDriver,
 };
 
 export function getStorageDriver(): StorageDriver {
@@ -19,9 +21,6 @@ export function getStorageDriver(): StorageDriver {
       "Object storage",
       [`STORAGE_DRIVER=${driverId} (not implemented yet)`],
     );
-  }
-  if (driverId !== "local") {
-    throw new NotConfiguredError("Object storage", [`${driverId} driver`]);
   }
   return driver;
 }

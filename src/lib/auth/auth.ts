@@ -37,12 +37,17 @@ function verificationUrl(token: string, callbackPath = "/") {
 
 async function deliverVerificationEmail(email: string, url: string) {
   console.info("[nexa/auth] verification email: sendMail start", { to: email });
-  const result = await sendMail({ to: email, ...verificationEmail(url) });
-  console.info("[nexa/auth] verification email: sendMail finished", {
-    to: email,
-    ...result,
-  });
-  return result;
+  try {
+    const result = await sendMail({ to: email, ...verificationEmail(url) });
+    console.info("[nexa/auth] verification email: sendMail finished", {
+      to: email,
+      ...result,
+    });
+    return result;
+  } catch (error) {
+    console.error("[nexa/auth] verification email: sendMail failed", { to: email, error });
+    throw error;
+  }
 }
 
 function build() {
@@ -95,22 +100,30 @@ function build() {
        * we handle it here.
        */
       onExistingUserSignUp: async ({ user }) => {
-        if (user.emailVerified) {
-          console.info("[nexa/auth] sign-up: existing verified user (no email)", {
+        try {
+          if (user.emailVerified) {
+            console.info("[nexa/auth] sign-up: existing verified user (no email)", {
+              email: user.email,
+            });
+            return;
+          }
+          console.info("[nexa/auth] sign-up: existing unverified user, resending", {
             email: user.email,
           });
-          return;
+          const expiresIn = 60 * 60;
+          const token = await signJWT(
+            { email: user.email.toLowerCase() },
+            config.AUTH_SECRET!,
+            expiresIn,
+          );
+          await deliverVerificationEmail(user.email, verificationUrl(token));
+        } catch (error) {
+          console.error("[nexa/auth] sign-up: onExistingUserSignUp failed", {
+            email: user.email,
+            error,
+          });
+          throw error;
         }
-        console.info("[nexa/auth] sign-up: existing unverified user, resending", {
-          email: user.email,
-        });
-        const expiresIn = 60 * 60;
-        const token = await signJWT(
-          { email: user.email.toLowerCase() },
-          config.AUTH_SECRET!,
-          expiresIn,
-        );
-        await deliverVerificationEmail(user.email, verificationUrl(token));
       },
     },
 
@@ -122,7 +135,15 @@ function build() {
         console.info("[nexa/auth] sendVerificationEmail hook invoked", {
           email: user.email,
         });
-        await deliverVerificationEmail(user.email, url);
+        try {
+          await deliverVerificationEmail(user.email, url);
+        } catch (error) {
+          console.error("[nexa/auth] sendVerificationEmail failed", {
+            email: user.email,
+            error,
+          });
+          throw error;
+        }
       },
     },
 

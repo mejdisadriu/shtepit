@@ -1,6 +1,7 @@
 "use client";
 
 import type { FormEvent, ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { HeroCinematicAtmosphere } from "@/components/marketplace/spatial/hero-cinematic-atmosphere";
@@ -10,11 +11,18 @@ import { MarketplaceLanguageSwitcher } from "@/components/marketplace/marketplac
 import { useMarketplaceBrowseMode } from "@/components/marketplace/marketplace-accent";
 import { MarketplaceModeNav } from "@/components/marketplace/spatial/marketplace-mode-nav";
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
-import { HeroDrawAreaOverlay } from "@/components/marketplace/hero-draw-area-overlay";
 import type { PopularMarketplaceLocation } from "@/lib/marketplace/queries";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
 import { MapPin, PenLine, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const HeroDrawAreaOverlay = dynamic(
+  () =>
+    import("@/components/marketplace/hero-draw-area-overlay").then(
+      (m) => m.HeroDrawAreaOverlay,
+    ),
+  { ssr: false },
+);
 
 const NEIGHBORHOOD_SUGGESTIONS = [
   "Ulpiana",

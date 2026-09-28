@@ -4,7 +4,7 @@
  * Implementations: local (Phase 3), s3/r2/supabase (future). Property and
  * media code depend only on this interface.
  */
-export type StorageProviderId = "local" | "s3" | "r2" | "supabase";
+export type StorageProviderId = "local" | "s3" | "r2" | "supabase" | "vercel_blob";
 
 export type StoredObjectRef = {
   provider: StorageProviderId;

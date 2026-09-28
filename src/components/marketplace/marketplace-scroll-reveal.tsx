@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 function subscribeReducedMotion(onChange: () => void) {
+  if (typeof window === "undefined") return () => {};
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
   mq.addEventListener("change", onChange);
   return () => mq.removeEventListener("change", onChange);
 }
 
 function getReducedMotion() {
+  if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 

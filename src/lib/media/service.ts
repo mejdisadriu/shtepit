@@ -139,12 +139,23 @@ export async function readPublicMarketplaceMedia(
     if (!row) return null;
 
     const driver = getStorageDriver();
-    const buffer = await driver.get({
-      provider: row.provider as StoredObjectRef["provider"],
-      key: row.storageKey,
-      bucket: row.bucket,
-    });
+    try {
+      const buffer = await driver.get({
+        provider: row.provider as StoredObjectRef["provider"],
+        key: row.storageKey,
+        bucket: row.bucket,
+      });
 
-    return { buffer, mimeType: row.mimeType, filename: row.originalFilename };
+      return { buffer, mimeType: row.mimeType, filename: row.originalFilename };
+    } catch (error) {
+      console.error("[nexa/media] readPublicMarketplaceMedia failed", {
+        propertyId,
+        mediaId,
+        provider: row.provider,
+        storageKey: row.storageKey,
+        error,
+      });
+      return null;
+    }
   });
 }
