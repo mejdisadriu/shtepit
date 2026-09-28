@@ -274,17 +274,107 @@
   border-top: none;
 }
 
+.shtepit-site-header--slim .shtepit-site-header__plate {
+  gap: 0.28rem;
+  padding: 0.32rem clamp(0.45rem, 1.2vw, 0.75rem) 0.38rem;
+  padding-right: 2.45rem;
+}
+
+.shtepit-site-header--slim .shtepit-site-header__theme-corner {
+  top: 0.38rem;
+  right: 0.45rem;
+}
+
 .shtepit-site-header__row--location {
   display: flex;
   justify-content: center;
   width: 100%;
-  padding: 0.05rem 0 0.45rem;
-  margin-top: -0.12rem;
+  padding: 0 0 0.22rem;
+  margin-top: 0;
 }
 
 .shtepit-site-header__location-dock--center {
-  width: min(100%, 40rem);
-  max-width: min(92vw, 40rem);
+  width: min(100%, 34rem);
+  max-width: min(88vw, 34rem);
+}
+
+.shtepit-header-location-dock--slim .shtepit-header-location-dock__label {
+  display: none;
+}
+
+.shtepit-header-location-dock--slim .shtepit-header-location-dock__shell {
+  min-height: 1.95rem;
+  padding-block: 0.15rem;
+}
+
+.shtepit-header-location-dock--slim .shtepit-header-location-dock__input {
+  font-size: 0.75rem;
+}
+
+.shtepit-header-location-dock--slim .shtepit-header-location-dock__submit {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.shtepit-site-header .shtepit-header-ask-ai-search--header-center {
+  width: min(100%, 26rem);
+  min-height: 2.75rem;
+  margin-inline: auto;
+  padding: 0.38rem 0.55rem 0.38rem 0.72rem;
+}
+
+.shtepit-site-header .shtepit-header-ask-ai-search--header-mini.shtepit-header-ask-ai-search--compact {
+  width: min(100%, 8.5rem);
+  max-width: 8.5rem;
+  min-height: 1.7rem;
+  max-height: 1.75rem;
+  margin-inline: auto;
+}
+
+.shtepit-site-header .shtepit-header-ask-ai-search--header-mini .shtepit-header-ask-ai-search__input {
+  font-size: 0.625rem;
+}
+
+.shtepit-site-header--slim .shtepit-header-mode--text-only .shtepit-header-mode__ctl {
+  min-height: 1.75rem;
+  padding: 0.12rem 0.5rem;
+  font-size: 10.5px;
+}
+
+.shtepit-site-header__mobile-compact {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: 2rem;
+  padding-right: 2.15rem;
+}
+
+.shtepit-site-header__modes--mobile-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.shtepit-site-header__modes--mobile-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.shtepit-site-header__actions--mobile-inline {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+}
+
+.shtepit-site-header__actions--mobile-inline .shtepit-add-property-cta--header .shtepit-add-property-cta__label,
+.shtepit-site-header__actions--mobile-inline .shtepit-favorites-nav__label {
+  display: none;
+}
+
+.shtepit-site-header__mobile-bar,
+.shtepit-site-header__menu-btn {
+  display: none !important;
 }
 
 .shtepit-site-header__row--nav-only {

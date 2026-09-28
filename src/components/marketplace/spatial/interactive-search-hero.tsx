@@ -240,7 +240,7 @@ export function InteractiveSearchHero({
         <li>
         <button
           type="button"
-          className="shtepit-hero-portal__quick-item"
+          className="shtepit-hero-portal__quick-item shtepit-hero-portal__quick-item--publish"
           onClick={() => navigateToAddProperty(router)}
         >
           <span className="shtepit-hero-portal__quick-icon" aria-hidden>
@@ -252,7 +252,7 @@ export function InteractiveSearchHero({
         <li>
         <button
           type="button"
-          className="shtepit-hero-portal__quick-item"
+          className="shtepit-hero-portal__quick-item shtepit-hero-portal__quick-item--map"
           onClick={openMapDraw}
         >
           <span className="shtepit-hero-portal__quick-icon" aria-hidden>
@@ -262,7 +262,7 @@ export function InteractiveSearchHero({
         </button>
         </li>
         <li>
-        <Link href="/marketplace/favorites" className="shtepit-hero-portal__quick-item">
+        <Link href="/marketplace/favorites" className="shtepit-hero-portal__quick-item shtepit-hero-portal__quick-item--fav">
           <span className="shtepit-hero-portal__quick-icon" aria-hidden>
             <Heart className="size-[21px]" strokeWidth={2.2} />
           </span>
