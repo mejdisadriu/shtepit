@@ -5924,6 +5924,7 @@
   font-size: 0.8125rem;
   text-shadow: 0 1px 0 rgb(255 255 255 / 0.65);
   color: var(--mode-cta-text);
+  filter: contrast(1.08);
 }
 
 .shtepit-site-header .shtepit-header-mode--text-only .shtepit-header-mode__ctl:hover,

@@ -1,38 +1,17 @@
 "use client";
 
 import type { FormEvent, ReactNode } from "react";
-import dynamic from "next/dynamic";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
-import { useFloatingActionsOptional } from "@/components/floating-actions/floating-actions-context";
-import { navigateToAddProperty } from "@/lib/marketplace/add-property-flow";
 import { ShtepitHeroLogo } from "@/components/marketplace/shtepit-hero-logo";
 import { HeroPropertyTypePicker } from "@/components/marketplace/spatial/hero-property-type-picker";
-import { MarketplaceLanguageSwitcher } from "@/components/marketplace/marketplace-language-switcher";
 import { useMarketplaceBrowseMode } from "@/components/marketplace/marketplace-accent";
 import { MarketplaceModeNav } from "@/components/marketplace/spatial/marketplace-mode-nav";
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
 import type { PopularMarketplaceLocation } from "@/lib/marketplace/queries";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
-import {
-  Heart,
-  PenLine,
-  Plus,
-  Search,
-  SlidersHorizontal,
-  Sparkles,
-} from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const HeroDrawAreaOverlay = dynamic(
-  () =>
-    import("@/components/marketplace/hero-draw-area-overlay").then(
-      (m) => m.HeroDrawAreaOverlay,
-    ),
-  { ssr: false },
-);
 
 export function InteractiveSearchHero({
   query,
@@ -45,12 +24,8 @@ export function InteractiveSearchHero({
 }) {
   const locationPanelId = useId();
   const locationInputRef = useRef<HTMLInputElement>(null);
-  const heroFormRef = useRef<HTMLFormElement>(null);
-  const router = useRouter();
-  const floating = useFloatingActionsOptional();
   const [locationOpen, setLocationOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [drawOverlayOpen, setDrawOverlayOpen] = useState(false);
 
   const focusLocation = useCallback(() => {
     locationInputRef.current?.focus();
@@ -88,17 +63,13 @@ export function InteractiveSearchHero({
         ? t.hero.searchListings
         : t.hero.searchRentals;
 
-  const openMapDraw = useCallback(() => {
-    setDrawOverlayOpen(true);
-  }, []);
-
   return (
     <div className="shtepit-hero-stack shtepit-hero-stack--portal">
+      <div className="shtepit-hero-portal__halo" aria-hidden />
       <form
-        ref={heroFormRef}
         method="get"
         action="/marketplace#listings"
-        className="shtepit-hero-form"
+        className="shtepit-hero-form shtepit-hero-form--portal"
         onSubmit={onSubmit}
       >
         <section className="shtepit-hero shtepit-hero--portal" aria-label="Shtepit.com">
@@ -223,63 +194,6 @@ export function InteractiveSearchHero({
           </div>
         </section>
       </form>
-
-      <ul className="shtepit-hero-portal__quick">
-        <li>
-          <button
-            type="button"
-            className="shtepit-hero-portal__quick-item shtepit-hero-portal__quick-item--ai"
-            onClick={() => floating?.openAiFinder()}
-          >
-          <span className="shtepit-hero-portal__quick-icon" aria-hidden>
-            <Sparkles className="size-[22px]" strokeWidth={2.1} />
-          </span>
-          <span className="shtepit-hero-portal__quick-label">{t.hero.quickAi}</span>
-        </button>
-        </li>
-        <li>
-        <button
-          type="button"
-          className="shtepit-hero-portal__quick-item shtepit-hero-portal__quick-item--publish"
-          onClick={() => navigateToAddProperty(router)}
-        >
-          <span className="shtepit-hero-portal__quick-icon" aria-hidden>
-            <Plus className="size-[22px]" strokeWidth={2.4} />
-          </span>
-          <span className="shtepit-hero-portal__quick-label">{t.hero.quickPublish}</span>
-        </button>
-        </li>
-        <li>
-        <button
-          type="button"
-          className="shtepit-hero-portal__quick-item shtepit-hero-portal__quick-item--map"
-          onClick={openMapDraw}
-        >
-          <span className="shtepit-hero-portal__quick-icon" aria-hidden>
-            <PenLine className="size-[21px]" strokeWidth={2.2} />
-          </span>
-          <span className="shtepit-hero-portal__quick-label">{t.hero.quickMap}</span>
-        </button>
-        </li>
-        <li>
-        <Link href="/marketplace/favorites" className="shtepit-hero-portal__quick-item shtepit-hero-portal__quick-item--fav">
-          <span className="shtepit-hero-portal__quick-icon" aria-hidden>
-            <Heart className="size-[21px]" strokeWidth={2.2} />
-          </span>
-          <span className="shtepit-hero-portal__quick-label">{t.hero.quickFavorites}</span>
-        </Link>
-        </li>
-        <li className="shtepit-hero-portal__quick-item shtepit-hero-portal__quick-item--lang">
-          <MarketplaceLanguageSwitcher className="shtepit-lang-switch--portal" />
-        </li>
-      </ul>
-
-      <HeroDrawAreaOverlay
-        open={drawOverlayOpen}
-        onOpenChange={setDrawOverlayOpen}
-        query={query}
-        heroFormRef={heroFormRef}
-      />
     </div>
   );
 }
