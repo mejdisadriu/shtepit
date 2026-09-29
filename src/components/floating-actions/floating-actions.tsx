@@ -6,7 +6,6 @@ import { MessageCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { useFloatingActions } from "@/components/floating-actions/floating-actions-context";
-import { MarketplaceAddPropertyButton } from "@/components/marketplace/marketplace-add-property-chip";
 import { MarketplaceAiFinderDialog } from "@/components/marketplace/marketplace-ai-finder";
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
 import { cn } from "@/lib/utils";
@@ -45,7 +44,6 @@ export function FloatingActions() {
         )}
         aria-hidden={aiOpen}
       >
-        <MarketplaceAddPropertyButton variant="dock" className="nexa-floating-actions__add-slot" />
         <AskAIAction onClick={openAiFinder} />
       </div>
 

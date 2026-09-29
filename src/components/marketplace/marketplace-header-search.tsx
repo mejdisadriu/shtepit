@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useId, useRef, useState } from "react";
+import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { Loader2, MapPin, Search, Sparkles } from "lucide-react";
 
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
@@ -45,9 +45,16 @@ export function MarketplaceHeaderLocationDock({ className }: { className?: strin
   const searchParams = useSearchParams();
   const panelId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const defaultQ = searchParams.get("q") ?? "";
+  const queryFromUrl = searchParams.get("q") ?? "";
+  const [value, setValue] = useState(queryFromUrl);
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    setValue(queryFromUrl);
+  }, [queryFromUrl]);
+
+  const hasValue = value.trim().length > 0;
 
   return (
     <form
@@ -82,11 +89,16 @@ export function MarketplaceHeaderLocationDock({ className }: { className?: strin
         <input
           ref={inputRef}
           id="shtepit-header-location-q"
-          type="search"
+          type="text"
           name="q"
-          defaultValue={defaultQ}
-          className="shtepit-header-location-dock__input"
-          placeholder="Prishtina, neighborhood or area"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          className={cn(
+            "shtepit-header-location-dock__input",
+            hasValue ? "has-value" : "is-empty",
+            focused && "is-focused",
+          )}
+          placeholder={t.hero.locationPlaceholderLong}
           autoComplete="off"
           aria-expanded={open}
           aria-controls={panelId}
@@ -96,7 +108,10 @@ export function MarketplaceHeaderLocationDock({ className }: { className?: strin
             setFocused(true);
           }}
           onBlur={() => {
-            window.setTimeout(() => setOpen(false), 140);
+            window.setTimeout(() => {
+              setOpen(false);
+              setFocused(false);
+            }, 140);
           }}
         />
         <button
@@ -122,10 +137,10 @@ export function MarketplaceHeaderLocationDock({ className }: { className?: strin
                   type="button"
                   className="shtepit-hero__location-option"
                   onClick={() => {
-                    if (inputRef.current) {
-                      inputRef.current.value = place;
-                    }
+                    setValue(place);
                     setOpen(false);
+                    setFocused(false);
+                    window.setTimeout(() => inputRef.current?.focus(), 0);
                   }}
                 >
                   {place}

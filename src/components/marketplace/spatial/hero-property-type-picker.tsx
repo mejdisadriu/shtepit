@@ -42,7 +42,7 @@ export function HeroPropertyTypePicker({
 }: {
   defaultValue?: string;
   onOpenChange?: (open: boolean) => void;
-  variant?: "default" | "dock" | "inline";
+  variant?: "default" | "dock" | "inline" | "glass";
 }) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -76,17 +76,35 @@ export function HeroPropertyTypePicker({
           "shtepit-type-trigger flex w-full min-w-0 items-center gap-2 text-left",
           variant === "dock" && "shtepit-type-trigger--dock",
           variant === "inline" && "shtepit-type-trigger--inline",
+          variant === "glass" && "shtepit-type-trigger--glass",
         )}
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((v) => !v)}
       >
-        <selected.icon className="size-[18px] shrink-0 text-[var(--mode-accent,#ff5a1f)]" aria-hidden />
-        <span className="min-w-0 flex-1 truncate text-[14px] font-medium tracking-[-0.01em]">
+        <selected.icon
+          className={cn(
+            "size-[18px] shrink-0",
+            variant === "glass" ? "text-[#60a5fa]" : "text-[var(--mode-accent,#ff5a1f)]",
+          )}
+          aria-hidden
+        />
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate tracking-[-0.01em]",
+            variant === "glass"
+              ? "text-[0.9375rem] font-bold text-white"
+              : "text-[14px] font-medium",
+          )}
+        >
           {value ? selected.label : "Apartment, house, villa…"}
         </span>
         <ChevronDown
-          className={cn("size-4 shrink-0 text-muted-foreground transition", open && "rotate-180")}
+          className={cn(
+            "size-4 shrink-0 transition",
+            variant === "glass" ? "text-white/45" : "text-muted-foreground",
+            open && "rotate-180",
+          )}
           aria-hidden
         />
       </button>

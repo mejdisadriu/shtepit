@@ -10,7 +10,6 @@ import {
 import { MarketplaceHeaderAuth } from "@/components/marketplace/marketplace-header-auth";
 import { MarketplaceAddPropertyButton } from "@/components/marketplace/marketplace-add-property-chip";
 import { MarketplaceFavoritesNavLink } from "@/components/marketplace/marketplace-favorites-nav-link";
-import { MarketplaceModeNav } from "@/components/marketplace/spatial/marketplace-mode-nav";
 import { MarketplaceThemeToggle } from "@/components/marketplace/theme-toggle";
 
 export function MarketplaceSiteHeader() {
@@ -27,9 +26,9 @@ export function MarketplaceSiteHeader() {
 
   return (
     <header
-      className={`shtepit-site-header shtepit-site-header--slim sticky top-0 z-40 w-full${scrolled ? " shtepit-site-header--scrolled" : ""}${overHero ? " shtepit-site-header--over-hero" : ""}`}
+      className={`shtepit-site-header shtepit-site-header--slim shtepit-site-header--liquid sticky top-0 z-40 w-full${scrolled ? " shtepit-site-header--scrolled" : ""}${overHero ? " shtepit-site-header--over-hero" : ""}`}
     >
-      <div className="shtepit-site-header__plate w-full max-w-none">
+      <div className="shtepit-site-header__plate shtepit-site-header__plate--liquid w-full max-w-none">
         <div className="shtepit-site-header__theme-corner">
           <MarketplaceThemeToggle />
         </div>
@@ -38,14 +37,14 @@ export function MarketplaceSiteHeader() {
           <MarketplaceHeaderLocationDock className="shtepit-header-location-dock--white shtepit-site-header__location-dock--center shtepit-header-location-dock--slim" />
         </div>
 
-        <div className="shtepit-site-header__row shtepit-site-header__row--nav shtepit-site-header__row--nav-only">
-          <div className="shtepit-site-header__modes">
-            <MarketplaceModeNav variant="headerBar" />
+        <div className="shtepit-site-header__row shtepit-site-header__row--nav shtepit-site-header__row--nav-only shtepit-site-header__row--liquid-bar">
+          <div className="shtepit-site-header__liquid-ask">
+            <MarketplaceHeaderAskAiSearch
+              compact
+              className="shtepit-header-ask-ai-search--liquid-mini"
+            />
           </div>
-          <div className="shtepit-site-header__nav-center">
-            <MarketplaceHeaderAskAiSearch className="shtepit-header-ask-ai-search--header-center" />
-          </div>
-          <div className="shtepit-header-control-ring shtepit-site-header__actions">
+          <div className="shtepit-header-control-ring shtepit-site-header__actions shtepit-site-header__actions--liquid">
             <MarketplaceFavoritesNavLink className="shtepit-favorites-nav--header" />
             <MarketplaceAddPropertyButton variant="header" />
             <MarketplaceHeaderAuth />

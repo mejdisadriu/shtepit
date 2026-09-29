@@ -20,7 +20,7 @@ export function MarketplaceThemeToggle() {
   if (!mounted) {
     return (
       <span
-        className="shtepit-theme-toggle inline-flex size-[2.55rem] shrink-0 items-center justify-center rounded-[12px]"
+        className="shtepit-theme-toggle inline-flex size-9 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 shadow-none"
         aria-hidden
       />
     );
@@ -30,7 +30,7 @@ export function MarketplaceThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="shtepit-theme-toggle inline-flex size-[2.55rem] shrink-0 items-center justify-center rounded-[12px] text-foreground transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+      className="shtepit-theme-toggle inline-flex size-9 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-foreground/90 shadow-none transition hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       {isDark ? <Sun className="size-[18px]" aria-hidden /> : <Moon className="size-[18px]" aria-hidden />}

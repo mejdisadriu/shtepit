@@ -16,6 +16,7 @@
     "test:live": "NEXA_LIVE_DB_TESTS=1 node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run src/tests/live-auth-flow.test.ts",
     "test:watch": "vitest",
     "db:migrate": "node --env-file-if-exists=.env.local --import ./scripts/node-preload.mjs scripts/migrate.ts",
+    "seed:luxury": "node --env-file-if-exists=.env.local --import ./scripts/node-preload.mjs scripts/seed-luxury-listings.ts",
     "dev:auth-link": "node --env-file-if-exists=.env.local --import ./scripts/node-preload.mjs scripts/dev-auth-link.ts",
     "dev:verify-email": "node --env-file-if-exists=.env.local --import ./scripts/node-preload.mjs scripts/dev-verify-email.ts",
     "dev:saved-search-link": "node --env-file-if-exists=.env.local --import ./scripts/node-preload.mjs scripts/dev-saved-search-link.ts",

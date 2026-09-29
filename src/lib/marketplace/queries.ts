@@ -27,6 +27,7 @@ import type { Database } from "@/lib/db/client";
 import { withMarketplacePublicRead, runInMarketplacePublicRead, type AppTransaction } from "@/lib/db/tenant";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
 import { mergeMarketplaceFilters, parseMarketplaceQuery } from "@/lib/marketplace/text-search";
+import { splitSearchLocationsForQuery } from "@/lib/marketplace/search-locations";
 import { EARTH_RADIUS_KM } from "@/lib/marketplace/geo-search";
 import {
   parseDrawAreaParam,
@@ -403,16 +404,23 @@ function buildFilters(
     parts.push(gte(properties.bathrooms, String(parsed.bathroomsMin)));
   }
 
-  if (parsed.tokens.length > 0 && query.q.trim()) {
-    const term = `%${query.q.trim().replace(/%/g, "")}%`;
-    parts.push(
-      or(
+  if (query.q.trim()) {
+    const locationSegments = splitSearchLocationsForQuery(query.q);
+    const textMatch = (segment: string) => {
+      const term = `%${segment.replace(/%/g, "")}%`;
+      return or(
         ilike(properties.title, term),
         ilike(properties.description, term),
         ilike(properties.city, term),
         ilike(properties.neighborhood, term),
-      )!,
-    );
+      )!;
+    };
+
+    if (locationSegments.length > 1) {
+      parts.push(or(...locationSegments.map(textMatch))!);
+    } else if (parsed.tokens.length > 0) {
+      parts.push(textMatch(locationSegments[0]!));
+    }
   }
 
   if (

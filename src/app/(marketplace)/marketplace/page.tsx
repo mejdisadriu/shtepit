@@ -39,7 +39,7 @@ export default async function MarketplaceBrowsePage({
   const prefillKey = marketplaceQueryString(query);
 
   return (
-    <div className="shtepit-browse space-y-6 sm:space-y-8">
+    <div className="shtepit-browse space-y-4 sm:space-y-5">
       <MarketplaceBrowseHero query={query} stats={stats} popular={popular} />
 
       <BrowseAllListingsSection query={query} result={result} />
