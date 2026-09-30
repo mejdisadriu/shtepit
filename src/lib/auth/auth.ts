@@ -7,6 +7,7 @@
  * carries the exact list of missing variables.
  */
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { signJWT } from "better-auth/crypto";
 import { nextCookies } from "better-auth/next-js";
@@ -24,6 +25,11 @@ import {
   verificationEmail,
 } from "@/lib/email/templates";
 import { NotConfiguredError } from "@/lib/errors";
+import { resolveAuthTrustedOrigins } from "./auth-trusted-origins";
+import {
+  normalizeResetPasswordLink,
+  normalizeVerificationLink,
+} from "./normalize-auth-links";
 import { accessControl, roles } from "./access";
 
 const DAY = 60 * 60 * 24;
@@ -35,9 +41,10 @@ function verificationUrl(token: string, callbackPath = "/") {
 }
 
 async function deliverVerificationEmail(email: string, url: string) {
+  const link = normalizeVerificationLink(url);
   console.info("[nexa/auth] verification email: sendMail start", { to: email });
   try {
-    const result = await sendMail({ to: email, ...verificationEmail(url) });
+    const result = await sendMail({ to: email, ...verificationEmail(link) });
     console.info("[nexa/auth] verification email: sendMail finished", {
       to: email,
       ...result,
@@ -45,7 +52,8 @@ async function deliverVerificationEmail(email: string, url: string) {
     return result;
   } catch (error) {
     console.error("[nexa/auth] verification email: sendMail failed", { to: email, error });
-    throw error;
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`verification email send failed: ${detail}`);
   }
 }
 
@@ -62,6 +70,7 @@ function build() {
   return betterAuth({
     appName: "Shtëpit",
     baseURL: resolvePublicAppUrl(),
+    trustedOrigins: async (request) => resolveAuthTrustedOrigins(config, request),
     secret: config.AUTH_SECRET,
 
     database: drizzleAdapter(getDb(), {
@@ -90,8 +99,16 @@ function build() {
       minPasswordLength: 12,
       maxPasswordLength: 128,
       resetPasswordTokenExpiresIn: 60 * 60,
+      revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        await sendMail({ to: user.email, ...passwordResetEmail(url) });
+        const link = normalizeResetPasswordLink(url);
+        try {
+          await sendMail({ to: user.email, ...passwordResetEmail(link) });
+        } catch (error) {
+          console.error("[nexa/auth] sendResetPassword failed", { email: user.email, error });
+          const detail = error instanceof Error ? error.message : String(error);
+          throw new Error(`password reset email send failed: ${detail}`);
+        }
       },
       /**
        * With requireEmailVerification, repeat sign-up for the same email returns
@@ -101,10 +118,12 @@ function build() {
       onExistingUserSignUp: async ({ user }) => {
         try {
           if (user.emailVerified) {
-            console.info("[nexa/auth] sign-up: existing verified user (no email)", {
+            console.info("[nexa/auth] sign-up: existing verified user", {
               email: user.email,
             });
-            return;
+            throw new APIError("UNPROCESSABLE_ENTITY", {
+              message: "USER_ALREADY_EXISTS",
+            });
           }
           console.info("[nexa/auth] sign-up: existing unverified user, resending", {
             email: user.email,

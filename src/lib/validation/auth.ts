@@ -50,7 +50,17 @@ export const organizationSlugSchema = z
   )
   // Reserved because these are real top-level routes.
   .refine(
-    (value) => !["api", "sign-in", "sign-up", "organizations", "invitations"].includes(value),
+    (value) =>
+      ![
+        "api",
+        "sign-in",
+        "sign-up",
+        "verify-email",
+        "forgot-password",
+        "reset-password",
+        "organizations",
+        "invitations",
+      ].includes(value),
     "That name is reserved",
   );
 

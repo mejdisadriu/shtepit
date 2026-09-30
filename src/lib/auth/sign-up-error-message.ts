@@ -15,7 +15,7 @@ export function signUpFailureMessage(error: AuthClientError): string {
     message.includes("already exists") ||
     message.includes("already registered")
   ) {
-    return "An account already exists for that email address.";
+    return "An account already exists for this email. Sign in instead, or use Forgot password if you do not remember it.";
   }
 
   if (error.status === 503) {
@@ -23,12 +23,24 @@ export function signUpFailureMessage(error: AuthClientError): string {
   }
 
   if (
+    error.status === 403 ||
+    code.includes("INVALID_ORIGIN") ||
+    message.includes("invalid origin")
+  ) {
+    return "Sign-up was blocked by a site configuration issue (domain mismatch). Try again after the site is redeployed, or contact support.";
+  }
+
+  if (
     error.status === 500 ||
     message.includes("smtp") ||
     message.includes("mail") ||
-    message.includes("email") && message.includes("send")
+    message.includes("verification email") ||
+    (message.includes("email") && message.includes("send")) ||
+    message.includes("testing emails") ||
+    message.includes("verify your domain") ||
+    message.includes("not authorized to send")
   ) {
-    return "We could not send the verification email. If you already tried once, check your inbox (and spam) or wait a minute and try again.";
+    return "We could not send the verification email. Check spam, wait a minute and try again, or ask the site admin to verify the sending domain in Resend/SMTP (without a verified domain, many providers only deliver to one test address).";
   }
 
   return "The account could not be created. Please try again.";

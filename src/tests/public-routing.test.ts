@@ -23,4 +23,11 @@ describe("public routing", () => {
     expect(isProtectedAgencyPath("/marketplace")).toBe(false);
     expect(isPublicPath("/marketplace")).toBe(true);
   });
+
+  it("allows email verification without a session", () => {
+    expect(isPublicPath("/verify-email")).toBe(true);
+    expect(isProtectedAgencyPath("/verify-email")).toBe(false);
+    expect(isPublicPath("/forgot-password")).toBe(true);
+    expect(isPublicPath("/reset-password")).toBe(true);
+  });
 });

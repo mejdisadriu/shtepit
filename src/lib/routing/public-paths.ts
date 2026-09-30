@@ -7,6 +7,9 @@ const PUBLIC_EXACT = new Set([
   "/",
   "/sign-in",
   "/sign-up",
+  "/verify-email",
+  "/forgot-password",
+  "/reset-password",
   "/agency",
 ]);
 
@@ -28,6 +31,9 @@ export const RESERVED_ROOT_SEGMENTS = new Set([
   "marketplace",
   "sign-in",
   "sign-up",
+  "verify-email",
+  "forgot-password",
+  "reset-password",
   "organizations",
   "invitations",
   "owner",

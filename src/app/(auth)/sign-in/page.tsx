@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AuthPageHeader } from "@/components/auth/auth-page-header";
 import { NotConfigured } from "@/components/feedback/not-configured";
 import { unmetAuthRequirements } from "@/lib/config/integrations";
 import { isGoogleOAuthConfigured } from "@/lib/auth/google-oauth";
@@ -8,26 +9,22 @@ import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-// Configuration is read per request, never baked into the build output.
 export const dynamic = "force-dynamic";
 
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; reset?: string }>;
 }) {
   const unmet = unmetAuthRequirements();
-  const { next } = await searchParams;
+  const { next, reset } = await searchParams;
   const googleOAuth = isGoogleOAuthConfigured();
 
   return (
-    <div>
-      <h1 className="text-xl font-semibold tracking-[-0.015em]">Sign in</h1>
-      <p className="mt-1.5 text-[13px] text-muted-foreground">
-        Welcome back. Enter your details to continue.
-      </p>
+    <div className="space-y-8">
+      <AuthPageHeader title="Sign in" description="Welcome back. Enter your details to continue." />
 
-      <div className="mt-8">
+      <div>
         {unmet.length > 0 ? (
           <NotConfigured
             statuses={unmet}
@@ -35,11 +32,15 @@ export default async function SignInPage({
             intro="This instance cannot authenticate anyone until the following is configured."
           />
         ) : (
-          <SignInForm next={next} googleOAuth={googleOAuth} />
+          <SignInForm
+            next={next}
+            googleOAuth={googleOAuth}
+            passwordResetSuccess={reset === "1"}
+          />
         )}
       </div>
 
-      <p className="mt-8 text-[13px] text-muted-foreground">
+      <p className="text-[13px] text-muted-foreground">
         No account yet?{" "}
         <Link href="/sign-up" className="font-medium text-brand hover:underline">
           Create one

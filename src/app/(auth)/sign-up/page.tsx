@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AuthPageHeader } from "@/components/auth/auth-page-header";
 import { NotConfigured } from "@/components/feedback/not-configured";
 import {
   integrationStatus,
@@ -11,7 +12,6 @@ import { SignUpForm } from "./sign-up-form";
 
 export const metadata: Metadata = { title: "Create account" };
 
-// Configuration is read per request, never baked into the build output.
 export const dynamic = "force-dynamic";
 
 export default function SignUpPage() {
@@ -20,15 +20,13 @@ export default function SignUpPage() {
   const googleOAuth = isGoogleOAuthConfigured();
 
   return (
-    <div>
-      <h1 className="text-xl font-semibold tracking-[-0.015em]">
-        Create your account
-      </h1>
-      <p className="mt-1.5 text-[13px] text-muted-foreground">
-        You will confirm your email address before the account becomes active.
-      </p>
+    <div className="space-y-8">
+      <AuthPageHeader
+        title="Create account"
+        description="You will confirm your email before your account is active."
+      />
 
-      <div className="mt-8">
+      <div>
         {unmet.length > 0 ? (
           <NotConfigured
             statuses={unmet}
@@ -43,7 +41,7 @@ export default function SignUpPage() {
         )}
       </div>
 
-      <p className="mt-8 text-[13px] text-muted-foreground">
+      <p className="text-[13px] text-muted-foreground">
         Already have an account?{" "}
         <Link href="/sign-in" className="font-medium text-brand hover:underline">
           Sign in

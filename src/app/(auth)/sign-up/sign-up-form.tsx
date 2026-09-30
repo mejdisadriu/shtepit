@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { MailCheck } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -25,6 +26,8 @@ export function SignUpForm({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [devLink, setDevLink] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+  const [resendNote, setResendNote] = useState<string | null>(null);
 
   useEffect(() => {
     if (!sentTo || emailDeliveryConfigured) return;
@@ -89,6 +92,22 @@ export function SignUpForm({
     setSentTo(parsed.data.email);
   }
 
+  async function resendVerification() {
+    if (!sentTo) return;
+    setResending(true);
+    setResendNote(null);
+    const { error } = await authClient.sendVerificationEmail({
+      email: sentTo,
+      callbackURL: "/",
+    });
+    setResending(false);
+    if (error) {
+      setResendNote("Could not resend right now. Wait a minute and try again.");
+      return;
+    }
+    setResendNote("We sent a fresh link. Check your inbox and spam.");
+  }
+
   if (sentTo) {
     return (
       <div className="space-y-4">
@@ -96,14 +115,34 @@ export function SignUpForm({
           <MailCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           <div className="space-y-1">
             <p className="text-[13px] font-semibold text-foreground">
-              Confirm your email address
+              Confirm your email
             </p>
             <p className="text-[13px] leading-relaxed text-muted-foreground">
-              We sent a verification link to{" "}
-              <span className="text-foreground">{sentTo}</span>. The link expires
-              in one hour.
+              We sent a link to{" "}
+              <span className="font-medium text-foreground">{sentTo}</span>. Open it on this
+              device to activate your account, then sign in.
             </p>
           </div>
+        </div>
+
+        {resendNote ? <Alert tone="info">{resendNote}</Alert> : null}
+
+        <div className="flex flex-col gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            loading={resending}
+            className="w-full"
+            onClick={() => void resendVerification()}
+          >
+            Resend email
+          </Button>
+          <Link
+            href="/sign-in"
+            className="block text-center text-[13px] font-medium text-brand hover:underline"
+          >
+            Already confirmed? Sign in
+          </Link>
         </div>
 
         {!emailDeliveryConfigured ? (

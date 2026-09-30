@@ -27,6 +27,7 @@ type FieldProps = {
   error?: string;
   required?: boolean;
   className?: string;
+  labelAction?: ReactNode;
   children: (ids: { id: string; describedBy: string | undefined }) => ReactNode;
 };
 
@@ -41,6 +42,7 @@ export function Field({
   error,
   required,
   className,
+  labelAction,
   children,
 }: FieldProps) {
   const id = useId();
@@ -60,6 +62,7 @@ export function Field({
             </span>
           ) : null}
         </Label>
+        {labelAction ? <div className="shrink-0">{labelAction}</div> : null}
       </div>
 
       {children({ id, describedBy })}

@@ -12,10 +12,12 @@ import { createAuthClient } from "better-auth/react";
 import { accessControl, roles } from "./access";
 import { publicAppOrigin } from "@/lib/config/public-app-url";
 
-const authBaseUrl = publicAppOrigin();
-
 export const authClient = createAuthClient({
-  ...(authBaseUrl ? { baseURL: authBaseUrl } : {}),
+  ...(typeof window !== "undefined"
+    ? { baseURL: window.location.origin.replace(/\/$/, "") }
+    : publicAppOrigin()
+      ? { baseURL: publicAppOrigin() }
+      : {}),
   plugins: [
     organizationClient({
       ac: accessControl,

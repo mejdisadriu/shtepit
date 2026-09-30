@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -10,14 +11,17 @@ import { Input } from "@/components/ui/input";
 import { AuthEmailDivider } from "@/components/auth/auth-email-divider";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { authClient } from "@/lib/auth/client";
+import { signInFailureMessage } from "@/lib/auth/sign-in-error-message";
 import { signInSchema, toFieldErrors } from "@/lib/validation/auth";
 
 export function SignInForm({
   next,
   googleOAuth,
+  passwordResetSuccess,
 }: {
   next?: string;
   googleOAuth?: boolean;
+  passwordResetSuccess?: boolean;
 }) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
@@ -48,13 +52,8 @@ export function SignInForm({
     setSubmitting(false);
 
     if (error) {
-      // Deliberately does not distinguish "no such account" from "wrong
-      // password", which would let anyone enumerate registered addresses.
-      setFormError(
-        error.status === 403
-          ? "Verify your email address before signing in."
-          : "Those details did not match an account.",
-      );
+      console.error("[nexa/auth] signIn.email client error", error);
+      setFormError(signInFailureMessage(error));
       return;
     }
 
@@ -64,6 +63,12 @@ export function SignInForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      {passwordResetSuccess ? (
+        <Alert tone="success" title="Password updated">
+          Sign in with your new password.
+        </Alert>
+      ) : null}
+
       {googleOAuth ? (
         <>
           <GoogleSignInButton
@@ -85,13 +90,25 @@ export function SignInForm({
             autoComplete="email"
             aria-describedby={describedBy}
             aria-invalid={Boolean(fieldErrors.email)}
-            placeholder="you@agency.com"
+            placeholder="you@example.com"
             required
           />
         )}
       </Field>
 
-      <Field label="Password" error={fieldErrors.password} required>
+      <Field
+        label="Password"
+        error={fieldErrors.password}
+        required
+        labelAction={
+          <Link
+            href="/forgot-password"
+            className="text-[12px] font-medium text-brand hover:underline"
+          >
+            Forgot password?
+          </Link>
+        }
+      >
         {({ id, describedBy }) => (
           <Input
             id={id}
