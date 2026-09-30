@@ -10,6 +10,7 @@ import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { signJWT } from "better-auth/crypto";
+import { eq } from "drizzle-orm";
 import { nextCookies } from "better-auth/next-js";
 import { organization } from "better-auth/plugins/organization";
 
@@ -96,7 +97,7 @@ function build() {
       enabled: true,
       // Nobody gets an active account from an address they cannot receive at.
       requireEmailVerification: true,
-      minPasswordLength: 12,
+      minPasswordLength: 6,
       maxPasswordLength: 128,
       resetPasswordTokenExpiresIn: 60 * 60,
       revokeSessionsOnPasswordReset: true,
@@ -109,6 +110,16 @@ function build() {
           const detail = error instanceof Error ? error.message : String(error);
           throw new Error(`password reset email send failed: ${detail}`);
         }
+      },
+      onPasswordReset: async ({ user }) => {
+        if (user.emailVerified) return;
+        await getDb()
+          .update(authSchema.users)
+          .set({ emailVerified: true, updatedAt: new Date() })
+          .where(eq(authSchema.users.id, user.id));
+        console.info("[nexa/auth] email marked verified after password reset", {
+          email: user.email,
+        });
       },
       /**
        * With requireEmailVerification, repeat sign-up for the same email returns

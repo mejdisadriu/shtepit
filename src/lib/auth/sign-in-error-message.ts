@@ -4,6 +4,15 @@ type AuthClientError = {
   code?: string;
 };
 
+export function isEmailVerificationRequired(error: AuthClientError): boolean {
+  const message = (error.message ?? "").toLowerCase();
+  const code = (error.code ?? "").toUpperCase();
+  if (code.includes("INVALID_ORIGIN") || message.includes("invalid origin")) return false;
+  if (code.includes("EMAIL_NOT_VERIFIED")) return true;
+  if (message.includes("verify") || message.includes("verification")) return true;
+  return error.status === 403;
+}
+
 export function signInFailureMessage(error: AuthClientError): string {
   const message = (error.message ?? "").toLowerCase();
   const code = (error.code ?? "").toUpperCase();
@@ -21,7 +30,7 @@ export function signInFailureMessage(error: AuthClientError): string {
     message.includes("verification") ||
     code.includes("EMAIL_NOT_VERIFIED")
   ) {
-    return "Confirm your email before signing in. Open the link we sent you, or tap Resend on the sign-up screen.";
+    return "Confirm your email before signing in. Use Resend verification below, or open the link in your inbox.";
   }
 
   return "Those details did not match an account. Check your email and password, or use Forgot password.";

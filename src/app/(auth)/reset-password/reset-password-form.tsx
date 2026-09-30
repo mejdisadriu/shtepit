@@ -98,7 +98,7 @@ export function ResetPasswordForm() {
     <div className="space-y-6">
       <AuthPageHeader
         title="Choose a new password"
-        description="Use at least 12 characters. After saving, sign in with your new password."
+        description="Use at least 6 characters. After saving, sign in with your new password."
       />
 
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
@@ -106,7 +106,7 @@ export function ResetPasswordForm() {
 
         <Field
           label="New password"
-          hint="At least 12 characters."
+          hint="At least 6 characters."
           error={fieldErrors.password}
           required
         >

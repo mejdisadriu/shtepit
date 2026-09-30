@@ -14,12 +14,11 @@ export const emailSchema = z
   .transform((value) => value.trim().toLowerCase());
 
 /**
- * Twelve characters minimum. Length beats composition rules for real-world
- * strength, so no character-class requirements are imposed.
+ * Six characters minimum (product choice). Server Better Auth uses the same floor.
  */
 export const passwordSchema = z
   .string()
-  .min(12, "Use at least 12 characters")
+  .min(6, "Use at least 6 characters")
   .max(128, "Use at most 128 characters");
 
 export const signInSchema = z.object({
@@ -27,11 +26,17 @@ export const signInSchema = z.object({
   password: z.string().min(1, "Enter your password"),
 });
 
-export const signUpSchema = z.object({
-  name: z.string().trim().min(1, "Enter your name").max(120),
-  email: emailSchema,
-  password: passwordSchema,
-});
+export const signUpSchema = z
+  .object({
+    name: z.string().trim().min(1, "Enter your name").max(120),
+    email: emailSchema,
+    password: passwordSchema,
+    confirmPassword: z.string().min(1, "Confirm your password"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 
 export const organizationNameSchema = z
   .string()

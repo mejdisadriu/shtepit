@@ -5,17 +5,26 @@ type AuthClientError = {
 };
 
 /** Maps Better Auth sign-up errors to safe user-facing copy. */
+export function isExistingAccountSignUpError(error: AuthClientError): boolean {
+  const message = (error.message ?? "").toLowerCase();
+  const code = (error.code ?? "").toUpperCase();
+  return (
+    error.status === 422 ||
+    code.includes("USER_ALREADY") ||
+    message.includes("user_already_exists") ||
+    message.includes("already exists") ||
+    message.includes("already registered")
+  );
+}
+
 export function signUpFailureMessage(error: AuthClientError): string {
   const message = (error.message ?? "").toLowerCase();
   const code = (error.code ?? "").toUpperCase();
 
   if (
-    error.status === 422 ||
-    code.includes("USER_ALREADY") ||
-    message.includes("already exists") ||
-    message.includes("already registered")
+    isExistingAccountSignUpError(error)
   ) {
-    return "An account already exists for this email. Sign in instead, or use Forgot password if you do not remember it.";
+    return "This email already has an account. Sign in instead — do not create another account with the same email.";
   }
 
   if (error.status === 503) {

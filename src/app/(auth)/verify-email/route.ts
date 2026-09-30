@@ -1,11 +1,19 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest } from "next/server";
+
+import { getAuth } from "@/lib/auth/auth";
 
 /**
- * Better Auth verifies via GET /api/auth/verify-email, but emails link to
- * /verify-email for a cleaner URL. Forward query params to the auth handler.
+ * Public /verify-email links proxy to Better Auth so Set-Cookie and redirects
+ * are returned in one hop (no extra redirect that can drop verification).
  */
-export function GET(request: NextRequest) {
+export async function GET(request: NextRequest) {
   const target = new URL("/api/auth/verify-email", request.url);
   target.search = request.nextUrl.search;
-  return NextResponse.redirect(target);
+
+  const proxied = new Request(target, {
+    method: "GET",
+    headers: request.headers,
+  });
+
+  return getAuth().handler(proxied);
 }

@@ -11,7 +11,10 @@ import { Input } from "@/components/ui/input";
 import { AuthEmailDivider } from "@/components/auth/auth-email-divider";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { authClient } from "@/lib/auth/client";
-import { signUpFailureMessage } from "@/lib/auth/sign-up-error-message";
+import {
+  isExistingAccountSignUpError,
+  signUpFailureMessage,
+} from "@/lib/auth/sign-up-error-message";
 import { signUpSchema, toFieldErrors } from "@/lib/validation/auth";
 
 export function SignUpForm({
@@ -23,6 +26,7 @@ export function SignUpForm({
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [existingAccount, setExistingAccount] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [devLink, setDevLink] = useState<string | null>(null);
@@ -61,6 +65,7 @@ export function SignUpForm({
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
+    setExistingAccount(false);
     setFieldErrors({});
 
     const form = new FormData(event.currentTarget);
@@ -68,6 +73,7 @@ export function SignUpForm({
       name: form.get("name"),
       email: form.get("email"),
       password: form.get("password"),
+      confirmPassword: form.get("confirmPassword"),
     });
 
     if (!parsed.success) {
@@ -85,6 +91,8 @@ export function SignUpForm({
 
     if (error) {
       console.error("[nexa/auth] signUp.email client error", error);
+      const existing = isExistingAccountSignUpError(error);
+      setExistingAccount(existing);
       setFormError(signUpFailureMessage(error));
       return;
     }
@@ -118,9 +126,10 @@ export function SignUpForm({
               Confirm your email
             </p>
             <p className="text-[13px] leading-relaxed text-muted-foreground">
-              We sent a link to{" "}
-              <span className="font-medium text-foreground">{sentTo}</span>. Open it on this
-              device to activate your account, then sign in.
+              We sent a confirmation link to{" "}
+              <span className="font-medium text-foreground">{sentTo}</span>. Open it on
+              this device, then sign in. If you already tried before, this is a fresh
+              link — you do not need a second account.
             </p>
           </div>
         </div>
@@ -135,7 +144,7 @@ export function SignUpForm({
             className="w-full"
             onClick={() => void resendVerification()}
           >
-            Resend email
+            Resend confirmation email
           </Button>
           <Link
             href="/sign-in"
@@ -182,6 +191,24 @@ export function SignUpForm({
 
       {formError ? <Alert tone="danger">{formError}</Alert> : null}
 
+      {existingAccount ? (
+        <div className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
+          <p className="text-[13px] font-medium text-foreground">Account already exists</p>
+          <p className="text-[13px] text-muted-foreground">
+            One email can only have one account. Use sign in or reset your password.
+          </p>
+          <Button asChild className="w-full">
+            <Link href="/sign-in">Go to sign in</Link>
+          </Button>
+          <Link
+            href="/forgot-password"
+            className="text-center text-[13px] font-medium text-brand hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
+      ) : null}
+
       {!emailDeliveryConfigured ? (
         <Alert tone="warning" title="Email delivery is not configured">
           Accounts can be created, but the verification link will be written to
@@ -212,7 +239,7 @@ export function SignUpForm({
             autoComplete="email"
             aria-describedby={describedBy}
             aria-invalid={Boolean(fieldErrors.email)}
-            placeholder="you@agency.com"
+            placeholder="you@example.com"
             required
           />
         )}
@@ -220,7 +247,7 @@ export function SignUpForm({
 
       <Field
         label="Password"
-        hint="At least 12 characters. Length matters more than symbols."
+        hint="At least 6 characters."
         error={fieldErrors.password}
         required
       >
@@ -232,6 +259,20 @@ export function SignUpForm({
             autoComplete="new-password"
             aria-describedby={describedBy}
             aria-invalid={Boolean(fieldErrors.password)}
+            required
+          />
+        )}
+      </Field>
+
+      <Field label="Confirm password" error={fieldErrors.confirmPassword} required>
+        {({ id, describedBy }) => (
+          <Input
+            id={id}
+            name="confirmPassword"
+            type="password"
+            autoComplete="new-password"
+            aria-describedby={describedBy}
+            aria-invalid={Boolean(fieldErrors.confirmPassword)}
             required
           />
         )}
