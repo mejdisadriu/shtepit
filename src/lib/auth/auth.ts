@@ -121,9 +121,9 @@ function build() {
         });
       },
       /**
-       * One email → one account. Repeat sign-up must fail visibly (Better Auth
-       * otherwise returns 200 for existing emails when requireEmailVerification
-       * is on). Unverified users should sign in and resend verification there.
+       * One email → one account. Better Auth still returns HTTP 200 for duplicates
+       * when requireEmailVerification is on (and swallows throws from this hook).
+       * Sign-up also checks the database in checkEmailAvailableForSignUp first.
        */
       onExistingUserSignUp: async ({ user }) => {
         console.info("[nexa/auth] sign-up: email already registered", {

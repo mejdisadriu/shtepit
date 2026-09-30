@@ -15,6 +15,7 @@ import {
   isExistingAccountSignUpError,
   signUpFailureMessage,
 } from "@/lib/auth/sign-up-error-message";
+import { checkEmailAvailableForSignUp } from "@/app/(auth)/sign-up/actions";
 import { signUpSchema, toFieldErrors } from "@/lib/validation/auth";
 
 export function SignUpForm({
@@ -82,6 +83,15 @@ export function SignUpForm({
     }
 
     setSubmitting(true);
+
+    const availability = await checkEmailAvailableForSignUp(parsed.data.email);
+    if (!availability.ok) {
+      setSubmitting(false);
+      setExistingAccount(true);
+      setFormError(availability.message);
+      return;
+    }
+
     const { error } = await authClient.signUp.email({
       name: parsed.data.name,
       email: parsed.data.email,
