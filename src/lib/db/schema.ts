@@ -240,6 +240,67 @@ export const marketplaceSavedSearchAttempts = pgTable(
   ],
 );
 
+/** Pending/published private-seller listings submitted without an account. */
+export const guestPropertyListings = pgTable(
+  "guest_property_listings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    status: text("status").notNull().default("pending"),
+    contactName: text("contact_name").notNull(),
+    contactEmail: text("contact_email").notNull(),
+    contactPhone: text("contact_phone"),
+    whatsappPhone: text("whatsapp_phone"),
+    title: text("title").notNull(),
+    transactionType: text("transaction_type").notNull().default("sale"),
+    price: numeric("price", { precision: 14, scale: 2 }),
+    currency: text("currency").notNull().default("EUR"),
+    addressLine1: text("address_line1"),
+    city: text("city"),
+    neighborhood: text("neighborhood"),
+    country: text("country").notNull().default(""),
+    propertyType: text("property_type"),
+    bedrooms: integer("bedrooms"),
+    bathrooms: numeric("bathrooms", { precision: 4, scale: 1 }),
+    sizeSqm: numeric("size_sqm", { precision: 12, scale: 2 }),
+    floor: integer("floor"),
+    furnished: boolean("furnished").notNull().default(false),
+    amenities: text("amenities").array().notNull().default([]),
+    description: text("description"),
+    confirmTokenHash: text("confirm_token_hash"),
+    confirmExpiresAt: timestamp("confirm_expires_at", { withTimezone: true }),
+    manageTokenHash: text("manage_token_hash"),
+    organizationId: text("organization_id").references(() => organizations.id, {
+      onDelete: "set null",
+    }),
+    propertyId: uuid("property_id"),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("guest_property_listings_email_idx").on(table.contactEmail),
+    index("guest_property_listings_status_idx").on(table.status),
+  ],
+);
+
+export const guestPropertyListingAttempts = pgTable(
+  "guest_property_listing_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ipHash: text("ip_hash").notNull(),
+    emailHash: text("email_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("guest_property_listing_attempts_rate_idx").on(
+      table.ipHash,
+      table.emailHash,
+      table.createdAt,
+    ),
+  ],
+);
+
 export const memberships = pgTable(
   "memberships",
   {
@@ -1157,6 +1218,8 @@ export const schema = {
   marketplaceSavedSearches,
   marketplaceSavedSearchAlerts,
   marketplaceSavedSearchAttempts,
+  guestPropertyListings,
+  guestPropertyListingAttempts,
   sessions,
   accounts,
   verifications,

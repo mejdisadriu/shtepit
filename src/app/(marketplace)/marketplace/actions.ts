@@ -3,14 +3,27 @@
 import { headers } from "next/headers";
 
 import { submitMarketplaceInquiry } from "@/lib/marketplace/inquiries";
+import {
+  createPendingGuestListing,
+  revokeGuestListingByManageToken,
+} from "@/lib/marketplace/guest-listings";
 import { createPendingSavedSearch } from "@/lib/marketplace/saved-searches";
 import { marketplaceInquirySchema, toFieldErrors as inquiryFieldErrors } from "@/lib/validation/marketplace";
+import {
+  guestPropertyListingFormSchema,
+  toFieldErrors as guestListingFieldErrors,
+} from "@/lib/validation/marketplace-guest-listing";
 import {
   savedSearchFormSchema,
   toFieldErrors as savedSearchFieldErrors,
 } from "@/lib/validation/marketplace-saved-search";
 
-import type { InquiryActionState, SavedSearchActionState } from "./action-state";
+import type {
+  GuestListingActionState,
+  GuestListingManageActionState,
+  InquiryActionState,
+  SavedSearchActionState,
+} from "./action-state";
 
 function clientIpFromHeaders(headerList: Headers): string {
   const forwarded = headerList.get("x-forwarded-for");
@@ -92,5 +105,55 @@ export async function saveMarketplaceSearchAction(
   return {
     status: "success",
     message: "Check your email to confirm alerts — nothing is sent until you confirm.",
+  };
+}
+
+export async function submitGuestPropertyListingAction(
+  _prev: GuestListingActionState,
+  formData: FormData,
+): Promise<GuestListingActionState> {
+  const raw = formObject(formData);
+  const amenitiesRaw = formData.getAll("amenities");
+  raw.amenities = amenitiesRaw.map(String);
+
+  const parsed = guestPropertyListingFormSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: guestListingFieldErrors(parsed.error) };
+  }
+
+  const headerList = await headers();
+  const result = await createPendingGuestListing(parsed.data, clientIpFromHeaders(headerList));
+
+  if (!result.ok) {
+    if (result.code === "rate_limited") {
+      return { status: "error", message: "Too many requests. Try again later." };
+    }
+    return { status: "error", message: "Could not submit your listing." };
+  }
+
+  return {
+    status: "success",
+    message:
+      "Check your email to confirm and publish — no account needed. The link expires in 7 days.",
+  };
+}
+
+export async function revokeGuestPropertyListingAction(
+  _prev: GuestListingManageActionState,
+  formData: FormData,
+): Promise<GuestListingManageActionState> {
+  const token = String(formData.get("token") ?? "");
+  if (!token) {
+    return { status: "error", message: "Missing manage token." };
+  }
+
+  const result = await revokeGuestListingByManageToken(token);
+  if (!result.ok) {
+    return { status: "error", message: "This manage link is invalid or already used." };
+  }
+
+  return {
+    status: "success",
+    message: "Your listing has been removed from the marketplace.",
   };
 }

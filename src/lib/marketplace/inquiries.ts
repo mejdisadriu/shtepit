@@ -170,6 +170,23 @@ export async function submitMarketplaceInquiry(
       };
     }
 
+    // Private listings (no agency members): notify the public contact email.
+    const contactEmail = listing.publicContactEmail?.trim();
+    if (contactEmail) {
+      if (integrationStatus("email").configured) {
+        await sendMail({
+          to: contactEmail,
+          subject: `Marketplace inquiry: ${listing.title}`,
+          text: `${input.name} (${input.email}${input.phone ? `, ${input.phone}` : ""}) inquired about ${listing.title}.\n\n${input.message ?? ""}`,
+          html: `<p><strong>${input.name}</strong> (${input.email}${input.phone ? `, ${input.phone}` : ""}) inquired about <strong>${listing.title}</strong>.</p><p>${input.message ?? ""}</p>`,
+        });
+      } else {
+        console.warn(
+          `[marketplace] Would email ${contactEmail} about inquiry for ${listing.title} (SMTP not configured).`,
+        );
+      }
+    }
+
     return { clientId: row!.id, whatsapp: null as { userId: string; text: string } | null };
   });
 

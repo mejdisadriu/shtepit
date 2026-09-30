@@ -791,8 +791,13 @@ export async function getPublicListingForInquiry(
         organizationId: properties.organizationId,
         title: properties.title,
         listingAgentId: properties.listingAgentId,
+        publicContactEmail: organizationMarketplaceSettings.publicContactEmail,
       })
       .from(properties)
+      .innerJoin(
+        organizationMarketplaceSettings,
+        eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
+      )
       .where(eq(properties.id, propertyId))
       .limit(1);
     return row ?? null;
