@@ -3,6 +3,7 @@ import type { Role } from "@/lib/authz/roles";
 
 export type PropertyAccessRow = {
   listingAgentId: string | null;
+  createdById?: string | null;
 };
 
 export function canReadProperties(role: Role): boolean {
@@ -31,9 +32,9 @@ export function canUpdateProperty(
   property: PropertyAccessRow,
 ): boolean {
   if (can(role, "property:update")) return true;
-  if (can(role, "property:update_own") && property.listingAgentId === userId) {
-    return true;
-  }
+  if (!can(role, "property:update_own")) return false;
+  if (property.listingAgentId === userId) return true;
+  if (property.createdById === userId) return true;
   return false;
 }
 

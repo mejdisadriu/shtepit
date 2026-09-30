@@ -30,6 +30,7 @@ import {
 import { listViewingsForProperty } from "@/lib/viewings/queries";
 import { listMembers } from "@/lib/organizations/queries";
 import { getPriceInsight } from "@/lib/market-intelligence/comparables";
+import type { PropertyStatus, PropertyType, TransactionType } from "@/lib/properties/domain";
 
 export default async function PropertyDetailPage({
   params,
@@ -44,31 +45,39 @@ export default async function PropertyDetailPage({
 
   const [media, documents, activities, clientMatches, marketplaceSettings, viewings, members, clientsResult] =
     await Promise.all([
-    listPropertyMedia(context.organization.id, propertyId),
-    listPropertyDocuments(context.organization.id, propertyId),
-    listPropertyActivities(context.organization.id, propertyId),
-    listMatchesForProperty(context.organization.id, propertyId),
-    getMarketplaceSettings(context.organization.id),
-    listViewingsForProperty(context.organization.id, context.role, context.user.id, propertyId),
-    listMembers(context.organization.id),
-    listClients(
-      context.organization.id,
-      clientListQuerySchema.parse({ sort: "name", dir: "asc", pageSize: 100 }),
-    ),
-  ]);
+      listPropertyMedia(context.organization.id, propertyId),
+      listPropertyDocuments(context.organization.id, propertyId),
+      listPropertyActivities(context.organization.id, propertyId),
+      listMatchesForProperty(context.organization.id, propertyId),
+      getMarketplaceSettings(context.organization.id),
+      listViewingsForProperty(context.organization.id, context.role, context.user.id, propertyId),
+      listMembers(context.organization.id),
+      listClients(
+        context.organization.id,
+        clientListQuerySchema.parse({ sort: "name", dir: "asc", pageSize: 100 }),
+      ),
+    ]);
 
-  const priceInsight =
-    property.city && property.propertyType && property.transactionType
-      ? await getPriceInsight({
-          city: property.city,
-          propertyType: property.propertyType,
-          transactionType: property.transactionType,
-          currency: property.currency,
-          neighborhood: property.neighborhood,
-          price: property.price,
-          excludePropertyId: property.id,
-        })
-      : null;
+  let priceInsight = null;
+  try {
+    if (property.city && property.propertyType && property.transactionType) {
+      priceInsight = await getPriceInsight({
+        city: property.city,
+        propertyType: property.propertyType,
+        transactionType: property.transactionType,
+        currency: property.currency,
+        neighborhood: property.neighborhood,
+        price: property.price,
+        excludePropertyId: property.id,
+      });
+    }
+  } catch (error) {
+    console.error("[nexa/properties] price insight failed", { propertyId, error });
+  }
+
+  const amenities = Array.isArray(property.amenities)
+    ? (property.amenities as string[])
+    : [];
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
@@ -77,18 +86,26 @@ export default async function PropertyDetailPage({
         property={{
           id: property.id,
           title: property.title,
-          status: property.status,
-          transactionType: property.transactionType,
+          status: property.status as PropertyStatus,
+          transactionType: property.transactionType as TransactionType,
+          propertyType: (property.propertyType as PropertyType | null) ?? null,
           price: property.price,
           currency: property.currency,
           addressLine1: property.addressLine1,
           city: property.city,
           neighborhood: property.neighborhood,
-          propertyType: property.propertyType,
-          description: property.description,
+          country: property.country,
           bedrooms: property.bedrooms,
           bathrooms: property.bathrooms,
           sizeSqm: property.sizeSqm,
+          floor: property.floor,
+          yearBuilt: property.yearBuilt,
+          parking: property.parking,
+          furnished: property.furnished,
+          latitude: property.latitude,
+          longitude: property.longitude,
+          amenities,
+          description: property.description,
           marketplaceVisible: property.marketplaceVisible,
           marketplaceWhatsappPhone: property.marketplaceWhatsappPhone,
           listingAgentId: property.listingAgentId,
@@ -106,6 +123,7 @@ export default async function PropertyDetailPage({
         }
         canEdit={canUpdateProperty(context.role, context.user.id, {
           listingAgentId: property.listingAgentId,
+          createdById: property.createdById,
         })}
         canDelete={canDeleteProperty(context.role)}
         clientMatches={clientMatches}

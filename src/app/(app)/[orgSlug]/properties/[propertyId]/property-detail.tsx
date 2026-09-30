@@ -19,7 +19,6 @@ import {
   setPropertyMarketplaceWhatsappAction,
   setPropertyStatusAction,
   uploadPropertyDocumentAction,
-  uploadPropertyImageAction,
 } from "@/app/(app)/[orgSlug]/properties/actions";
 import { PropertyStatusBadge } from "@/components/properties/status-badge";
 import { Button } from "@/components/ui/button";
@@ -51,6 +50,8 @@ import {
   type PropertyStatus,
 } from "@/lib/properties/domain";
 import { formatDateTime } from "@/lib/utils";
+import { EditPropertyForm, type EditPropertyValues } from "./edit-property-form";
+import { PropertyPhotoUpload } from "./property-photo-upload";
 import { Handshake } from "lucide-react";
 
 type MediaItem = {
@@ -101,23 +102,8 @@ export function PropertyDetailView({
   canAssignListingAgent,
 }: {
   orgSlug: string;
-  property: {
-    id: string;
-    title: string;
-    status: string;
-    transactionType: string;
-    price: string | null;
-    currency: string;
-    addressLine1: string | null;
-    city: string | null;
-    neighborhood: string | null;
-    propertyType: string | null;
-    description: string | null;
-    bedrooms: number | null;
-    bathrooms: string | null;
-    sizeSqm: string | null;
+  property: EditPropertyValues & {
     marketplaceVisible: boolean;
-    marketplaceWhatsappPhone: string | null;
     listingAgentId: string | null;
     listingAgentName: string | null;
     createdByName: string | null;
@@ -266,6 +252,8 @@ export function PropertyDetailView({
         listingAgentId={property.listingAgentId}
       />
 
+      {canEdit ? <EditPropertyForm orgSlug={orgSlug} property={property} /> : null}
+
       {canEdit ? (
         <Card>
           <CardHeader>
@@ -402,13 +390,19 @@ export function PropertyDetailView({
                 {canEdit ? (
                   <form
                     className="absolute top-2 right-2 opacity-0 transition group-hover:opacity-100"
-                    action={async (fd) => {
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const fd = new FormData();
                       fd.set("orgSlug", orgSlug);
                       fd.set("propertyId", property.id);
                       fd.set("mediaId", m.id);
-                      const r = await removePropertyMediaAction(fd);
-                      if (r.status === "success") toast.success(r.message);
-                      else toast.error(r.message);
+                      startTransition(async () => {
+                        const r = await removePropertyMediaAction(fd);
+                        if (r.status === "success") {
+                          toast.success(r.message);
+                          router.refresh();
+                        } else toast.error(r.message);
+                      });
                     }}
                   >
                     <Button type="submit" size="sm" variant="danger">
@@ -421,24 +415,7 @@ export function PropertyDetailView({
           </div>
         )}
         {canEdit && storageReady ? (
-          <form
-            className="flex flex-wrap items-end gap-3"
-            action={async (fd) => {
-              fd.set("orgSlug", orgSlug);
-              fd.set("propertyId", property.id);
-              const r = await uploadPropertyImageAction(fd);
-              if (r.status === "success") toast.success(r.message);
-              else toast.error(r.message);
-            }}
-          >
-            <div>
-              <Label htmlFor="file">Upload photo</Label>
-              <input id="file" name="file" type="file" accept="image/*" required className="text-[13px]" />
-            </div>
-            <Button type="submit" size="sm">
-              Upload
-            </Button>
-          </form>
+          <PropertyPhotoUpload orgSlug={orgSlug} propertyId={property.id} />
         ) : canEdit ? (
           storageNotConfiguredPanel
         ) : null}

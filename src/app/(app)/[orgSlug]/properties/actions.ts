@@ -29,6 +29,12 @@ import { parseStatus } from "@/lib/validation/properties";
 
 import type { PropertyActionState } from "./action-state";
 
+function actionErrorMessage(error: unknown, fallback: string): PropertyActionState {
+  if (isAppError(error)) return { status: "error", message: error.userMessage };
+  console.error("[nexa/properties] action failed", error);
+  return { status: "error", message: fallback };
+}
+
 function revalidateProperty(slug: string, propertyId?: string) {
   revalidatePath(`/${slug}/properties`);
   revalidatePath(`/${slug}/matching`);
@@ -69,12 +75,18 @@ export async function createPropertyAction(
       .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 
     let uploadedPhotos = 0;
+    let uploadError: string | null = null;
     for (const file of photoFiles) {
       try {
         await uploadPropertyImage(context, id, file);
         uploadedPhotos += 1;
-      } catch {
-        /* property exists; user can upload more on detail page */
+      } catch (error) {
+        const msg = actionErrorMessage(
+          error,
+          "Photo upload failed. Configure Vercel Blob (STORAGE_DRIVER=vercel_blob).",
+        );
+        uploadError ??= msg.message ?? null;
+        console.error("[nexa/properties] createProperty photo upload failed", error);
       }
     }
 
@@ -87,7 +99,7 @@ export async function createPropertyAction(
           ? `${baseMessage} ${uploadedPhotos} photo(s) added.`
           : uploadedPhotos > 0
             ? `${baseMessage} ${uploadedPhotos} of ${photoFiles.length} photos added — add the rest on the property page.`
-            : `${baseMessage} Photos could not be uploaded — check storage or add them on the property page.`;
+            : `${baseMessage} Photos could not be uploaded — ${uploadError ?? "check object storage on Vercel (Blob) and try again on the property page."}`;
     return { status: "success", propertyId: id, message };
   } catch (error) {
     if (isAppError(error)) return { status: "error", message: error.userMessage };
@@ -111,8 +123,7 @@ export async function updatePropertyAction(
     revalidateProperty(slug, propertyId);
     return { status: "success", message: "Saved." };
   } catch (error) {
-    if (isAppError(error)) return { status: "error", message: error.userMessage };
-    throw error;
+    return actionErrorMessage(error, "Could not save listing.");
   }
 }
 
@@ -219,8 +230,7 @@ export async function uploadPropertyImageAction(formData: FormData): Promise<Pro
     revalidateProperty(slug, propertyId);
     return { status: "success", message: "Photo uploaded." };
   } catch (error) {
-    if (isAppError(error)) return { status: "error", message: error.userMessage };
-    throw error;
+    return actionErrorMessage(error, "Could not upload photo.");
   }
 }
 
@@ -241,8 +251,7 @@ export async function uploadPropertyDocumentAction(
     revalidateProperty(slug, propertyId);
     return { status: "success", message: "Document uploaded." };
   } catch (error) {
-    if (isAppError(error)) return { status: "error", message: error.userMessage };
-    throw error;
+    return actionErrorMessage(error, "Could not upload document.");
   }
 }
 
@@ -256,8 +265,7 @@ export async function removePropertyMediaAction(formData: FormData): Promise<Pro
     revalidateProperty(slug, propertyId);
     return { status: "success", message: "Removed." };
   } catch (error) {
-    if (isAppError(error)) return { status: "error", message: error.userMessage };
-    throw error;
+    return actionErrorMessage(error, "Could not remove photo.");
   }
 }
 

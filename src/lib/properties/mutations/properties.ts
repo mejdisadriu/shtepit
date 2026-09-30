@@ -37,6 +37,7 @@ async function getAccess(organizationId: string, propertyId: string) {
         status: properties.status,
         price: properties.price,
         listingAgentId: properties.listingAgentId,
+        createdById: properties.createdById,
       })
       .from(properties)
       .where(eq(properties.id, propertyId))

@@ -17,7 +17,10 @@ const MAX_DOC_BYTES = 15 * 1024 * 1024;
 async function assertCanEdit(context: OrgContext, propertyId: string) {
   const [row] = await withOrgContext(context.organization.id, async (tx) => {
     return tx
-      .select({ listingAgentId: properties.listingAgentId })
+      .select({
+        listingAgentId: properties.listingAgentId,
+        createdById: properties.createdById,
+      })
       .from(properties)
       .where(eq(properties.id, propertyId))
       .limit(1);
