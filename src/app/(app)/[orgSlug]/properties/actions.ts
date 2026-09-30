@@ -39,7 +39,7 @@ function actionErrorMessage(error: unknown, fallback: string): PropertyActionSta
 function revalidateProperty(slug: string, propertyId?: string) {
   revalidatePath(`/${slug}/properties`);
   revalidatePath(`/${slug}/matching`);
-  revalidatePath("/marketplace");
+  revalidatePath("/");
   if (propertyId) revalidatePath(`/${slug}/properties/${propertyId}`);
 }
 

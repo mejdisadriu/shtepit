@@ -58,7 +58,7 @@ export function GlassMapFrame({
           >
             <LiquidGlassSurface material="architectural" depth={4} className="glass-map__preview-card overflow-hidden p-0">
               {propertyId ? (
-                <Link href={`/marketplace/${propertyId}`} className="block">
+                <Link href={`/listing/${propertyId}`} className="block">
                   {coverUrl ? (
                     <div className="glass-map__preview-media relative aspect-[16/9] overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}

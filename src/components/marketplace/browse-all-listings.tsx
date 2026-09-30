@@ -75,7 +75,7 @@ export function BrowseAllListingsSection({
             >
               {result.page > 1 ? (
                 <Link
-                  href={`/marketplace${marketplaceQueryString(query, { page: result.page - 1 })}`}
+                  href={`/${marketplaceQueryString(query, { page: result.page - 1 })}`}
                   className="font-medium text-brand hover:underline"
                 >
                   ← Previous
@@ -88,7 +88,7 @@ export function BrowseAllListingsSection({
               </span>
               {result.page < result.totalPages ? (
                 <Link
-                  href={`/marketplace${marketplaceQueryString(query, { page: result.page + 1 })}`}
+                  href={`/${marketplaceQueryString(query, { page: result.page + 1 })}`}
                   className="font-medium text-brand hover:underline"
                 >
                   Next →

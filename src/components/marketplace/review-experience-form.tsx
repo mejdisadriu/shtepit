@@ -77,7 +77,7 @@ export function ReviewExperienceForm({ token }: { token: string }) {
           setBusy(true);
           setError(null);
           try {
-            const res = await fetch("/api/marketplace/reviews/submit", {
+            const res = await fetch("/api/reviews/submit", {
               method: "POST",
               headers: { "content-type": "application/json" },
               body: JSON.stringify({

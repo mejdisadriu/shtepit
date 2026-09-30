@@ -16,6 +16,7 @@ import {
 import { propertyDocuments, propertyMedia, properties, storageObjects, users } from "@/lib/db/schema";
 import { alias } from "drizzle-orm/pg-core";
 import { withOrgContext } from "@/lib/db/tenant";
+import { sqlCityMatches } from "@/lib/geo/kosovo-cities";
 import type { PropertyStatus, TransactionType } from "@/lib/properties/domain";
 import type { PropertyListQuery } from "@/lib/validation/properties";
 import { publicUrlForObject } from "@/lib/media/service";
@@ -64,7 +65,7 @@ function buildWhere(query: PropertyListQuery): SQL | undefined {
   if (query.status) parts.push(eq(properties.status, query.status));
   if (query.transactionType) parts.push(eq(properties.transactionType, query.transactionType));
   if (query.propertyType) parts.push(eq(properties.propertyType, query.propertyType));
-  if (query.city) parts.push(ilike(properties.city, `%${query.city}%`));
+  if (query.city) parts.push(sqlCityMatches(properties.city, query.city));
   if (query.minPrice !== undefined) parts.push(gte(properties.price, String(query.minPrice)));
   if (query.maxPrice !== undefined) parts.push(lte(properties.price, String(query.maxPrice)));
 

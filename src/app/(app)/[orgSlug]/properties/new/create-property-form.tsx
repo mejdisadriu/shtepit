@@ -10,6 +10,7 @@ import { initialPropertyActionState } from "@/app/(app)/[orgSlug]/properties/act
 import { PriceInsightFormWatcher } from "@/components/market-intelligence/price-insight-panel";
 import { useAppLocale } from "@/components/marketplace/marketplace-locale-provider";
 import { AgencyIosBackBar } from "@/components/shell/agency-ios-back-bar";
+import { KosovoCitySelect } from "@/components/geo/kosovo-city-select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert } from "@/components/ui/feedback";
@@ -150,14 +151,16 @@ export function CreatePropertyForm({
                 <Field label="Address">
                   {({ id }) => <Input id={id} name="addressLine1" />}
                 </Field>
-                <Field label="City">
-                  {({ id }) => <Input id={id} name="city" />}
+                <Field label="City" error={state.fieldErrors?.city} required>
+                  {({ id }) => (
+                    <KosovoCitySelect id={id} name="city" required placeholder="Choose city" />
+                  )}
                 </Field>
                 <Field label="Neighborhood">
                   {({ id }) => <Input id={id} name="neighborhood" />}
                 </Field>
                 <Field label="Country">
-                  {({ id }) => <Input id={id} name="country" />}
+                  {({ id }) => <Input id={id} name="country" defaultValue="Kosovo" />}
                 </Field>
               </div>
 

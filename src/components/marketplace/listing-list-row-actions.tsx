@@ -31,7 +31,7 @@ export function ListingListRowActions({
     <>
       <div className="flex flex-wrap gap-2 pt-1">
         {whatsappHref ? <ListingWhatsAppPill href={whatsappHref} /> : null}
-        <Link href={`/marketplace/${propertyId}`} className={pillClass}>
+        <Link href={`/listing/${propertyId}`} className={pillClass}>
           {t.listing.viewProperty}
           <ArrowUpRight className="size-4 shrink-0 text-brand" aria-hidden />
         </Link>

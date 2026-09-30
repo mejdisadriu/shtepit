@@ -7,6 +7,7 @@ import {
   TRANSACTION_TYPES,
   type PropertyStatus,
 } from "@/lib/properties/domain";
+import { KOSOVO_CITIES, resolveKosovoCity } from "@/lib/geo/kosovo-cities";
 
 const trimmed = (min: number, max: number) =>
   z.string().trim().min(min).max(max);
@@ -42,7 +43,7 @@ export const propertyListQuerySchema = z.object({
   status: z.enum(PROPERTY_STATUSES).optional(),
   transactionType: z.enum(TRANSACTION_TYPES).optional(),
   propertyType: z.enum(PROPERTY_TYPES).optional(),
-  city: z.string().trim().max(80).optional(),
+  city: z.enum(KOSOVO_CITIES).optional(),
   minPrice: z.coerce.number().optional(),
   maxPrice: z.coerce.number().optional(),
   sort: z
@@ -64,7 +65,7 @@ export const propertyFormSchema = z.object({
   currency: z.string().trim().max(8).optional().default("EUR"),
   addressLine1: optionalTrimmed(240),
   addressLine2: optionalTrimmed(240),
-  city: optionalTrimmed(120),
+  city: z.enum(KOSOVO_CITIES, { message: "Choose a city in Kosovo" }),
   neighborhood: optionalTrimmed(120),
   country: optionalTrimmed(80).transform((v) => v ?? ""),
   latitude: numericField,

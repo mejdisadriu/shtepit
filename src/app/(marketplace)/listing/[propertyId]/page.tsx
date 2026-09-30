@@ -71,7 +71,7 @@ export default async function MarketplaceListingPage({
     <MarketplaceListingAccent transactionType={listing.transactionType} />
     <div className="pb-4 listing-detail-stage">
       <nav className="mb-5 text-[13px] text-muted-foreground">
-        <Link href="/marketplace" className="font-medium text-brand hover:underline">
+        <Link href="/" className="font-medium text-brand hover:underline">
           ← All listings
         </Link>
       </nav>

@@ -8,9 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/misc";
 import { propertyQueryString } from "@/lib/properties/list-params";
+import { sortedKosovoCitiesForPicker } from "@/lib/geo/kosovo-cities";
 import {
   PROPERTY_STATUSES,
   PROPERTY_STATUS_LABELS,
+  PROPERTY_TYPES,
+  PROPERTY_TYPE_LABELS,
   TRANSACTION_TYPES,
   TRANSACTION_LABELS,
 } from "@/lib/properties/domain";
@@ -102,6 +105,40 @@ export function PropertyListToolbar({
           {TRANSACTION_TYPES.map((t) => (
             <option key={t} value={t}>
               {TRANSACTION_LABELS[t]}
+            </option>
+          ))}
+        </select>
+        <select
+          className={selectClass}
+          defaultValue={query.propertyType ?? ""}
+          onChange={(e) =>
+            push({
+              propertyType: e.target.value
+                ? (e.target.value as PropertyListQuery["propertyType"])
+                : undefined,
+            })
+          }
+        >
+          <option value="">All types</option>
+          {PROPERTY_TYPES.map((t) => (
+            <option key={t} value={t}>
+              {PROPERTY_TYPE_LABELS[t]}
+            </option>
+          ))}
+        </select>
+        <select
+          className={selectClass}
+          defaultValue={query.city ?? ""}
+          onChange={(e) =>
+            push({
+              city: e.target.value ? (e.target.value as PropertyListQuery["city"]) : undefined,
+            })
+          }
+        >
+          <option value="">All cities</option>
+          {sortedKosovoCitiesForPicker().map((city) => (
+            <option key={city} value={city}>
+              {city}
             </option>
           ))}
         </select>

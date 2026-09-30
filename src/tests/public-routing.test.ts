@@ -6,10 +6,10 @@ import {
 } from "@/lib/routing/public-paths";
 
 describe("public routing", () => {
-  it("treats marketplace and home as public", () => {
+  it("treats consumer site paths as public", () => {
     expect(isPublicPath("/")).toBe(true);
-    expect(isPublicPath("/marketplace")).toBe(true);
-    expect(isPublicPath("/marketplace/abc-123")).toBe(true);
+    expect(isPublicPath("/listing/abc-123")).toBe(true);
+    expect(isPublicPath("/favorites")).toBe(true);
     expect(isPublicPath("/share/token")).toBe(true);
   });
 
@@ -20,8 +20,8 @@ describe("public routing", () => {
   });
 
   it("does not protect marketplace paths as agency", () => {
-    expect(isProtectedAgencyPath("/marketplace")).toBe(false);
-    expect(isPublicPath("/marketplace")).toBe(true);
+    expect(isProtectedAgencyPath("/")).toBe(false);
+    expect(isPublicPath("/")).toBe(true);
   });
 
   it("allows email verification without a session", () => {

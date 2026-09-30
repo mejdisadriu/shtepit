@@ -25,7 +25,7 @@ describe("marketplace WhatsApp inquiry", () => {
     const message = buildListingWhatsAppMessage(baseListing, "https://shtepit.com");
     expect(message).toContain("Modern home");
     expect(message).toContain(baseListing.id);
-    expect(message).toContain("https://shtepit.com/marketplace/");
+    expect(message).toContain("https://shtepit.com/listing/");
     expect(message).toContain("https://shtepit.com/api/marketplace/media/");
     expect(message).toContain("Demo Agency");
   });

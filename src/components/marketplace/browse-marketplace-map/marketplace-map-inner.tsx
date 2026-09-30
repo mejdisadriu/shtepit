@@ -273,7 +273,7 @@ function ListingMapPopup({ item }: { item: PublicListingMapItem }) {
       <p className="mt-0.5 text-[11px] font-medium tracking-wide text-muted-foreground">{location}</p>
       {specs ? <p className="mt-1 text-[12px] text-muted-foreground">{specs}</p> : null}
       <Link
-        href={`/marketplace/${item.id}`}
+        href={`/listing/${item.id}`}
         className="mt-2 inline-flex text-[13px] font-semibold text-brand hover:underline"
       >
         {t.listing.viewProperty}
@@ -301,7 +301,7 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
     queueMicrotask(() => setDrawing(true));
     params.delete(MARKETPLACE_MAP_DRAW_PARAM);
     const rest = params.toString();
-    router.replace(`/marketplace${rest ? `?${rest}` : ""}#listings`, { scroll: false });
+    router.replace(`/${rest ? `?${rest}` : ""}#listings`, { scroll: false });
   }, [router]);
 
   const circleFromQuery = useMemo((): MapCircle | null => {
@@ -354,7 +354,7 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
     (circle: MapCircle | null) => {
       setPreviewCircle(null);
       router.replace(
-        `/marketplace${marketplaceQueryString({
+        `/${marketplaceQueryString({
           ...query,
           view: "map",
           page: 1,

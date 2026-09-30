@@ -32,7 +32,7 @@ export function ShtepitWordmark({
     );
     if (!asLink) return sharp;
     return (
-      <Link href="/marketplace" className="inline-flex min-w-0">
+      <Link href="/" className="inline-flex min-w-0">
         {sharp}
       </Link>
     );
@@ -68,7 +68,7 @@ export function ShtepitWordmark({
   if (!asLink) return inner;
 
   return (
-    <Link href="/marketplace" className="group min-w-0 shrink-0">
+    <Link href="/" className="group min-w-0 shrink-0">
       {inner}
     </Link>
   );

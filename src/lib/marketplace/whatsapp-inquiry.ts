@@ -26,7 +26,7 @@ export function buildListingWhatsAppMessage(
   appOrigin: string,
 ): string {
   const origin = appOrigin.replace(/\/$/, "");
-  const listingUrl = `${origin}/marketplace/${listing.id}`;
+  const listingUrl = `${origin}/listing/${listing.id}`;
   const price = formatPropertyPrice(listing.price, listing.currency) ?? "Price on request";
   const location = listingLocationLine(listing) || "Kosovo";
   const agencyLine =

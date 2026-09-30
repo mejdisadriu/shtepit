@@ -40,14 +40,14 @@ export function MarketplaceEmptyResults({ query }: { query: MarketplaceListQuery
             <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
               {hasFilters ? (
                 <Link
-                  href="/marketplace"
+                  href="/"
                   className="magnetic-control brand-glow-button inline-flex h-10 items-center rounded-full px-5 text-[13px] font-semibold"
                 >
                   View all listings
                 </Link>
               ) : null}
               <Link
-                href={`/marketplace${marketplaceQueryString(marketplaceListQuerySchema.parse({ transactionType: "rent" }))}`}
+                href={`/${marketplaceQueryString(marketplaceListQuerySchema.parse({ transactionType: "rent" }))}`}
                 className="magnetic-control brand-glow-button inline-flex h-10 items-center rounded-full px-5 text-[13px] font-semibold"
               >
                 Browse rentals

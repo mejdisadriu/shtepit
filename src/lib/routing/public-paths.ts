@@ -1,23 +1,26 @@
 /**
- * Routes reachable without signing in (marketplace-first product).
- * Shared by middleware and tests.
+ * Routes reachable without signing in (consumer site + auth + marketplace APIs).
  */
-
 const PUBLIC_EXACT = new Set([
   "/",
   "/sign-in",
   "/sign-up",
+  "/sign-up/private",
+  "/sign-up/agency",
   "/verify-email",
   "/forgot-password",
   "/reset-password",
   "/agency",
+  "/favorites",
 ]);
 
 const PUBLIC_PREFIXES = [
-  "/marketplace",
+  "/listing/",
   "/owner/",
   "/share/",
   "/invitations/",
+  "/alerts/",
+  "/review/",
   "/api/auth",
   "/api/marketplace",
   "/api/health",
@@ -25,10 +28,10 @@ const PUBLIC_PREFIXES = [
   "/favicon.ico",
 ] as const;
 
-/** First URL segment reserved for product routes — not organization slugs. */
+/** First URL segment reserved — not organization slugs. */
 export const RESERVED_ROOT_SEGMENTS = new Set([
   "api",
-  "marketplace",
+  "listing",
   "sign-in",
   "sign-up",
   "verify-email",
@@ -40,6 +43,9 @@ export const RESERVED_ROOT_SEGMENTS = new Set([
   "share",
   "agency",
   "overview",
+  "favorites",
+  "alerts",
+  "review",
 ]);
 
 export function isPublicPath(pathname: string): boolean {

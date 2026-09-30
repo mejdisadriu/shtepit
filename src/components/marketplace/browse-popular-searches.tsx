@@ -23,7 +23,7 @@ export function MarketplacePopularSearches({
         {locations.map((loc) => (
           <li key={loc.city}>
             <Link
-              href={`/marketplace${marketplaceQueryString(
+              href={`/${marketplaceQueryString(
                 marketplaceListQuerySchema.parse({ city: loc.city }),
               )}`}
               className="shtepit-destination-card group"

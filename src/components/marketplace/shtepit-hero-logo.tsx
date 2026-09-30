@@ -34,7 +34,7 @@ export function ShtepitHeroLogo({
   if (!asLink) return mark;
 
   return (
-    <Link href="/marketplace" className="shtepit-hero-logo-link inline-flex min-w-0 justify-center">
+    <Link href="/" className="shtepit-hero-logo-link inline-flex min-w-0 justify-center">
       {mark}
     </Link>
   );

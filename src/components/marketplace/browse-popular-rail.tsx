@@ -24,7 +24,7 @@ export function MarketplacePopularRail({
           return (
           <li key={loc.visualKey}>
             <Link
-              href={`/marketplace${marketplaceQueryString(
+              href={`/${marketplaceQueryString(
                 marketplaceListQuerySchema.parse({ city: loc.city }),
               )}`}
               className="shtepit-popular-rail__card shtepit-glass-card group block"

@@ -25,6 +25,7 @@ import {
 } from "@/lib/db/schema";
 import type { Database } from "@/lib/db/client";
 import { withMarketplacePublicRead, runInMarketplacePublicRead, type AppTransaction } from "@/lib/db/tenant";
+import { sqlCityMatches } from "@/lib/geo/kosovo-cities";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
 import { mergeMarketplaceFilters, parseMarketplaceQuery } from "@/lib/marketplace/text-search";
 import { splitSearchLocationsForQuery } from "@/lib/marketplace/search-locations";
@@ -381,12 +382,7 @@ function buildFilters(
     parts.push(eq(properties.propertyType, parsed.propertyType));
   }
   if (parsed.city) {
-    parts.push(
-      or(
-        ilike(properties.city, `%${parsed.city}%`),
-        ilike(properties.neighborhood, `%${parsed.city}%`),
-      )!,
-    );
+    parts.push(sqlCityMatches(properties.city, parsed.city));
   }
   if (parsed.neighborhood && parsed.neighborhood !== parsed.city) {
     parts.push(ilike(properties.neighborhood, `%${parsed.neighborhood}%`));

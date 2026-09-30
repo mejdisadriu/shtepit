@@ -35,6 +35,18 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+
+  async redirects() {
+    return [
+      { source: "/marketplace", destination: "/", permanent: true },
+      {
+        source: "/marketplace/:propertyId",
+        destination: "/listing/:propertyId",
+        permanent: true,
+      },
+      { source: "/marketplace/:path*", destination: "/:path*", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

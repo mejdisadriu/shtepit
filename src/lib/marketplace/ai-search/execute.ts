@@ -11,6 +11,8 @@ import {
 } from "@/lib/marketplace/queries";
 import type { MarketplaceAiListingCard } from "@/lib/marketplace/ai-finder-types";
 import { matchesHardRequirements, scoreListing } from "@/lib/marketplace/ai-search/rank";
+import { listingPublicPath } from "@/lib/routing/site-paths";
+import { resolveKosovoCity } from "@/lib/geo/kosovo-cities";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
 
 export type RankedListing = {
@@ -22,7 +24,7 @@ export type RankedListing = {
 function toCard(item: PublicListingSummary): MarketplaceAiListingCard {
   return {
     id: item.id,
-    href: `/marketplace/${item.id}`,
+    href: listingPublicPath(item.id),
     title: formatListingDisplayTitle(item),
     location: formatListingLocationLine(item),
     price: item.price,
@@ -42,7 +44,7 @@ function stateToQuery(state: PropertySearchState, overrides?: Partial<Marketplac
     q: state.freeText ?? "",
     transactionType: state.transactionType,
     propertyType: state.propertyType,
-    city: state.city,
+    city: state.city ? resolveKosovoCity(state.city) ?? undefined : undefined,
     neighborhood: state.neighborhood,
     minPrice: state.minPrice,
     maxPrice: state.maxPrice,

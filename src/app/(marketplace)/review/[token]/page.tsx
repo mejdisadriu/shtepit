@@ -23,7 +23,7 @@ export default async function MarketplaceReviewPage({
   const { token } = await params;
   const session = await getSession();
   if (!session) {
-    redirect(`/sign-in?next=/marketplace/review/${encodeURIComponent(token)}`);
+    redirect(`/sign-in?next=/review/${encodeURIComponent(token)}`);
   }
 
   const tokenHash = hashReviewToken(token, env().AUTH_SECRET ?? "dev-review-secret");

@@ -4,6 +4,7 @@ import {
   type MarketplaceListQuery,
 } from "@/lib/validation/marketplace";
 import { encodeDrawAreaParam, type GeoPoint } from "@/lib/marketplace/draw-area-polygon";
+import { marketplaceBrowseHref } from "@/lib/routing/site-paths";
 
 /** One-shot flag: open map view with circle draw mode active (stripped after mount). */
 export const MARKETPLACE_MAP_DRAW_PARAM = "mapDraw";
@@ -37,16 +38,18 @@ export function marketplaceDrawAreaBrowseHref(
   polygon: GeoPoint[],
   options?: { view?: MarketplaceListQuery["view"] },
 ): string {
-  const qs = marketplaceQueryString({
-    ...query,
-    view: options?.view ?? query.view ?? "grid",
-    page: 1,
-    centerLat: undefined,
-    centerLng: undefined,
-    radiusKm: undefined,
-    drawArea: encodeDrawAreaParam(polygon),
-  });
-  return `/marketplace${qs}#listings`;
+  return marketplaceBrowseHref(
+    {
+      ...query,
+      view: options?.view ?? query.view ?? "grid",
+      page: 1,
+      centerLat: undefined,
+      centerLng: undefined,
+      radiusKm: undefined,
+      drawArea: encodeDrawAreaParam(polygon),
+    },
+    {},
+  );
 }
 
 export function marketplaceMapDrawBrowseHref(query: MarketplaceListQuery): string {
@@ -61,5 +64,5 @@ export function marketplaceMapDrawBrowseHref(query: MarketplaceListQuery): strin
   });
   const params = new URLSearchParams(qs.startsWith("?") ? qs.slice(1) : qs);
   params.set(MARKETPLACE_MAP_DRAW_PARAM, "1");
-  return `/marketplace?${params.toString()}#listings`;
+  return `/?${params.toString()}#listings`;
 }

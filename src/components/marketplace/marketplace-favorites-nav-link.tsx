@@ -13,7 +13,7 @@ export function MarketplaceFavoritesNavLink({ className }: { className?: string 
 
   return (
     <Link
-      href="/marketplace/favorites"
+      href="/favorites"
       className={cn("shtepit-favorites-nav", className)}
       aria-label={
         count > 0 ? `${t.favorites.nav} — ${count}` : t.favorites.nav

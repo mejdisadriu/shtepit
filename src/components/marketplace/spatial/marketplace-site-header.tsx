@@ -15,7 +15,7 @@ import { MarketplaceThemeToggle } from "@/components/marketplace/theme-toggle";
 export function MarketplaceSiteHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const overHero = pathname === "/marketplace";
+  const overHero = pathname === "/";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

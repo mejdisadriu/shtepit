@@ -58,8 +58,8 @@ export default async function MarketplaceSettingsPage({
           <CardTitle>Public storefront</CardTitle>
           <CardDescription>
             When enabled, active listings marked visible appear at{" "}
-            <Link href="/marketplace" className="text-brand hover:underline">
-              /marketplace
+            <Link href="/" className="text-brand hover:underline">
+              shtepit.com
             </Link>
             . Per-property visibility is still controlled on each listing.
           </CardDescription>

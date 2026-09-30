@@ -223,7 +223,7 @@ function DrawAreaListingPopup({ item }: { item: PublicListingMapItem }) {
       <p className="text-[12px] font-semibold leading-snug text-foreground">{title}</p>
       <p className="mt-0.5 text-[11px] text-muted-foreground">{location}</p>
       <a
-        href={`/marketplace/${item.id}`}
+        href={`/listing/${item.id}`}
         className="mt-2 inline-flex text-[12px] font-semibold text-brand hover:underline"
       >
         {t.listing.viewProperty}

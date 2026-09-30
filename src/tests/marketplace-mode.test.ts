@@ -37,7 +37,7 @@ describe("resolveMarketplaceBrowseMode", () => {
       resolveMarketplaceBrowseMode({
         urlTransactionType: "sale",
         listingTransactionType: "rent",
-        pathname: "/marketplace",
+        pathname: "/",
       }),
     ).toBe("sale");
   });
@@ -47,7 +47,7 @@ describe("resolveMarketplaceBrowseMode", () => {
       resolveMarketplaceBrowseMode({
         urlTransactionType: null,
         listingTransactionType: "rent",
-        pathname: "/marketplace/abc-123",
+        pathname: "/listing/abc-123",
       }),
     ).toBe("rent");
   });
@@ -57,7 +57,7 @@ describe("resolveMarketplaceBrowseMode", () => {
       resolveMarketplaceBrowseMode({
         urlTransactionType: null,
         listingTransactionType: null,
-        pathname: "/marketplace",
+        pathname: "/",
       }),
     ).toBe("rent");
   });
@@ -73,8 +73,8 @@ describe("browseModeToAccentMode", () => {
 
 describe("marketplaceHrefForBrowseMode", () => {
   it("does not filter listings by browse mode", () => {
-    expect(marketplaceHrefForBrowseMode("rent")).toBe("/marketplace");
-    expect(marketplaceHrefForBrowseMode("sale")).toBe("/marketplace");
-    expect(marketplaceHrefForBrowseMode("auction")).toBe("/marketplace");
+    expect(marketplaceHrefForBrowseMode("rent")).toBe("/");
+    expect(marketplaceHrefForBrowseMode("sale")).toBe("/");
+    expect(marketplaceHrefForBrowseMode("auction")).toBe("/");
   });
 });

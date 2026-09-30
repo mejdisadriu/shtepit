@@ -256,37 +256,37 @@ function ActiveFilterChips({ query }: { query: MarketplaceListQuery }) {
   if (query.propertyType) {
     chips.push({
       label: PROPERTY_TYPE_LABELS[query.propertyType],
-      href: `/marketplace${marketplaceQueryString(query, { propertyType: undefined, page: 1 })}`,
+      href: `/${marketplaceQueryString(query, { propertyType: undefined, page: 1 })}`,
     });
   }
   if (query.minPrice !== undefined) {
     chips.push({
       label: `Min €${query.minPrice.toLocaleString()}`,
-      href: `/marketplace${marketplaceQueryString(query, { minPrice: undefined, page: 1 })}`,
+      href: `/${marketplaceQueryString(query, { minPrice: undefined, page: 1 })}`,
     });
   }
   if (query.maxPrice !== undefined) {
     chips.push({
       label: `Max €${query.maxPrice.toLocaleString()}`,
-      href: `/marketplace${marketplaceQueryString(query, { maxPrice: undefined, page: 1 })}`,
+      href: `/${marketplaceQueryString(query, { maxPrice: undefined, page: 1 })}`,
     });
   }
   if (query.bedroomsMin !== undefined) {
     chips.push({
       label: `${query.bedroomsMin}+ beds`,
-      href: `/marketplace${marketplaceQueryString(query, { bedroomsMin: undefined, page: 1 })}`,
+      href: `/${marketplaceQueryString(query, { bedroomsMin: undefined, page: 1 })}`,
     });
   }
   if (query.bathroomsMin !== undefined) {
     chips.push({
       label: `${query.bathroomsMin}+ baths`,
-      href: `/marketplace${marketplaceQueryString(query, { bathroomsMin: undefined, page: 1 })}`,
+      href: `/${marketplaceQueryString(query, { bathroomsMin: undefined, page: 1 })}`,
     });
   }
   if (query.city) {
     chips.push({
       label: query.city,
-      href: `/marketplace${marketplaceQueryString(query, { city: undefined, page: 1 })}`,
+      href: `/${marketplaceQueryString(query, { city: undefined, page: 1 })}`,
     });
   }
 
@@ -305,7 +305,7 @@ function ActiveFilterChips({ query }: { query: MarketplaceListQuery }) {
           <span className="sr-only">Remove filter</span>
         </Link>
       ))}
-      <Link href="/marketplace" className="text-[12px] font-medium text-brand hover:underline">
+      <Link href="/" className="text-[12px] font-medium text-brand hover:underline">
         {t.filters.clearAll}
       </Link>
     </div>
@@ -322,8 +322,8 @@ export function MarketplaceBrowseFilters({ query }: { query: MarketplaceListQuer
         {TRANSACTION_TYPES.map((t) => {
           const active = query.transactionType === t;
           const href = active
-            ? `/marketplace${marketplaceQueryString(query, { transactionType: undefined, page: 1 })}`
-            : `/marketplace${marketplaceQueryString(query, { transactionType: t, page: 1 })}`;
+            ? `/${marketplaceQueryString(query, { transactionType: undefined, page: 1 })}`
+            : `/${marketplaceQueryString(query, { transactionType: t, page: 1 })}`;
           return (
             <Link
               key={t}

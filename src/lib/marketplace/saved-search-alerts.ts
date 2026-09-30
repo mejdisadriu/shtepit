@@ -111,7 +111,7 @@ export async function notifyMarketplaceSavedSearchesForProperty(
   }
 
   const propertyProfile = propertyProfileFromRow(propertyRow);
-  const listingUrl = `${appBaseUrl()}/marketplace/${propertyId}`;
+  const listingUrl = `${appBaseUrl()}/listing/${propertyId}`;
   const priceLabel =
     formatPropertyPrice(propertyRow.price, propertyRow.currency) ?? "Price on request";
 

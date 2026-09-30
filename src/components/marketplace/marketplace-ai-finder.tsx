@@ -83,7 +83,7 @@ export function MarketplaceAiFinderDialog({
   aiConfigured: boolean;
 }) {
   const pathname = usePathname();
-  const isMarketplace = pathname.startsWith("/marketplace");
+  const isMarketplace = pathname.startsWith("/");
   const formId = useId();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
