@@ -2,15 +2,24 @@
 
 import { headers } from "next/headers";
 
+import { revalidatePath } from "next/cache";
+
 import { submitMarketplaceInquiry } from "@/lib/marketplace/inquiries";
 import { createPendingSavedSearch } from "@/lib/marketplace/saved-searches";
+import { isObjectStorageConfigured } from "@/lib/config/integrations";
+import { createGuestListing } from "@/lib/properties/guest-listings";
+import { uploadGuestPropertyImage } from "@/lib/properties/guest-media";
 import { marketplaceInquirySchema, toFieldErrors as inquiryFieldErrors } from "@/lib/validation/marketplace";
+import {
+  guestPropertyFormSchema,
+  toGuestFieldErrors,
+} from "@/lib/validation/guest-property";
 import {
   savedSearchFormSchema,
   toFieldErrors as savedSearchFieldErrors,
 } from "@/lib/validation/marketplace-saved-search";
 
-import type { InquiryActionState, SavedSearchActionState } from "./action-state";
+import type { InquiryActionState, SavedSearchActionState, GuestListingActionState } from "./action-state";
 
 function clientIpFromHeaders(headerList: Headers): string {
   const forwarded = headerList.get("x-forwarded-for");
@@ -92,5 +101,67 @@ export async function saveMarketplaceSearchAction(
   return {
     status: "success",
     message: "Check your email to confirm alerts — nothing is sent until you confirm.",
+  };
+}
+
+export async function submitGuestListingAction(
+  _prev: GuestListingActionState,
+  formData: FormData,
+): Promise<GuestListingActionState> {
+  const parsed = guestPropertyFormSchema.safeParse(formObject(formData));
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: toGuestFieldErrors(parsed.error) };
+  }
+
+  const headerList = await headers();
+  const result = await createGuestListing(parsed.data, clientIpFromHeaders(headerList));
+
+  if (!result.ok) {
+    if (result.code === "rate_limited") {
+      return { status: "error", message: "Shumë përpjekje. Provo përsëri më vonë." };
+    }
+    if (result.code === "spam") {
+      return { status: "error", message: "Nuk u ruajt listimi." };
+    }
+    return { status: "error", message: "Shërbimi nuk është i disponueshëm." };
+  }
+
+  const photoFiles = formData
+    .getAll("photos")
+    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+
+  let photoNote = "";
+  if (photoFiles.length > 0) {
+    if (!isObjectStorageConfigured()) {
+      photoNote = " Ruajtëm listimin — shto foto pasi të konfigurohet storage.";
+    } else {
+      let uploaded = 0;
+      for (const file of photoFiles) {
+        try {
+          await uploadGuestPropertyImage(result.propertyId, file);
+          uploaded += 1;
+        } catch (error) {
+          console.error("[nexa/guest-listing] photo upload failed", error);
+        }
+      }
+      if (uploaded > 0) {
+        photoNote = ` ${uploaded} foto u ngarkuan.`;
+      }
+    }
+  }
+
+  revalidatePath("/");
+  revalidatePath(result.listingUrl);
+
+  const manageHref = parsed.data.contactEmail
+    ? `/sign-up/private?email=${encodeURIComponent(parsed.data.contactEmail)}`
+    : "/sign-up/private";
+
+  return {
+    status: "success",
+    message: `Listimi u publikua.${photoNote} Kur të krijohet llogaria me të njëjtin email, pronat e tua lidhen automatikisht.`,
+    propertyId: result.propertyId,
+    listingUrl: result.listingUrl,
+    manageHref,
   };
 }

@@ -178,6 +178,16 @@ export const marketplaceInquiryAttempts = pgTable(
   ],
 );
 
+export const guestListingAttempts = pgTable(
+  "guest_listing_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ipHash: text("ip_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("guest_listing_attempts_ip_created_idx").on(table.ipHash, table.createdAt)],
+);
+
 export const marketplaceSavedSearches = pgTable(
   "marketplace_saved_searches",
   {
@@ -510,6 +520,10 @@ export const properties = pgTable(
     internalRef: text("internal_ref"),
     marketplaceVisible: boolean("marketplace_visible").notNull().default(true),
     marketplaceWhatsappPhone: text("marketplace_whatsapp_phone"),
+
+    guestContactEmail: text("guest_contact_email"),
+    guestContactPhone: text("guest_contact_phone"),
+    guestClaimedAt: timestamp("guest_claimed_at", { withTimezone: true }),
 
     publishedAt: timestamp("published_at", { withTimezone: true }),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
@@ -1154,6 +1168,7 @@ export const schema = {
   organizationMarketplaceSettings,
   notifications,
   marketplaceInquiryAttempts,
+  guestListingAttempts,
   marketplaceSavedSearches,
   marketplaceSavedSearchAlerts,
   marketplaceSavedSearchAttempts,

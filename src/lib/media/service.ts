@@ -13,7 +13,7 @@ import { buildStorageKey, type StoredObjectRef } from "@/lib/storage/types";
 
 export type MediaUploadInput = {
   organizationId: string;
-  actorUserId: string;
+  actorUserId: string | null;
   category: "media" | "documents";
   filename: string;
   mimeType: string;

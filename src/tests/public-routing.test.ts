@@ -10,6 +10,7 @@ describe("public routing", () => {
     expect(isPublicPath("/")).toBe(true);
     expect(isPublicPath("/listing/abc-123")).toBe(true);
     expect(isPublicPath("/favorites")).toBe(true);
+    expect(isPublicPath("/list-property")).toBe(true);
     expect(isPublicPath("/share/token")).toBe(true);
   });
 

@@ -13,3 +13,14 @@ export type SavedSearchActionState = {
 };
 
 export const initialSavedSearchActionState: SavedSearchActionState = { status: "idle" };
+
+export type GuestListingActionState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+  fieldErrors?: Record<string, string>;
+  propertyId?: string;
+  listingUrl?: string;
+  manageHref?: string;
+};
+
+export const initialGuestListingActionState: GuestListingActionState = { status: "idle" };

@@ -22,10 +22,12 @@ export function SignUpForm({
   emailDeliveryConfigured,
   googleOAuth,
   signupIntent = "private",
+  defaultEmail = "",
 }: {
   emailDeliveryConfigured: boolean;
   googleOAuth?: boolean;
   signupIntent?: "private" | "agency";
+  defaultEmail?: string;
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -257,6 +259,7 @@ export function SignUpForm({
             aria-invalid={Boolean(fieldErrors.email)}
             placeholder="you@example.com"
             required
+            defaultValue={defaultEmail}
           />
         )}
       </Field>

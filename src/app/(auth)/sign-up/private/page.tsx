@@ -11,10 +11,16 @@ export const metadata: Metadata = { title: "Private account" };
 
 export const dynamic = "force-dynamic";
 
-export default function SignUpPrivatePage() {
+export default async function SignUpPrivatePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ email?: string }>;
+}) {
   const unmet = unmetAuthRequirements();
   const emailReady = integrationStatus("email").configured;
   const googleOAuth = isGoogleOAuthConfigured();
+  const params = await searchParams;
+  const defaultEmail = params.email?.trim() ?? "";
 
   return (
     <div className="space-y-8">
@@ -37,6 +43,7 @@ export default function SignUpPrivatePage() {
             emailDeliveryConfigured={emailReady}
             googleOAuth={googleOAuth}
             signupIntent="private"
+            defaultEmail={defaultEmail}
           />
         )}
       </div>

@@ -740,8 +740,8 @@ export async function getPublicListingById(
       country: row.property.country,
       latitude: row.property.latitude,
       longitude: row.property.longitude,
-      contactEmail: row.settings.publicContactEmail,
-      contactPhone: row.settings.publicContactPhone,
+      contactEmail: row.property.guestContactEmail ?? row.settings.publicContactEmail,
+      contactPhone: row.property.guestContactPhone ?? row.settings.publicContactPhone,
       whatsappPhone: row.property.marketplaceWhatsappPhone,
       agency: {
         name: row.settings.showAgencyName ? row.org.name : null,
