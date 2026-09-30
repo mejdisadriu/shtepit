@@ -14,6 +14,25 @@ import { getStorageDriver } from "@/lib/storage";
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_DOC_BYTES = 15 * 1024 * 1024;
 
+const IMAGE_NAME_PATTERN = /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i;
+
+function isImageFile(file: File): boolean {
+  if (file.type.startsWith("image/")) return true;
+  return IMAGE_NAME_PATTERN.test(file.name);
+}
+
+function imageMimeType(file: File): string {
+  if (file.type.startsWith("image/")) return file.type;
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".webp")) return "image/webp";
+  if (lower.endsWith(".gif")) return "image/gif";
+  if (lower.endsWith(".heic")) return "image/heic";
+  if (lower.endsWith(".heif")) return "image/heif";
+  if (lower.endsWith(".avif")) return "image/avif";
+  return "image/jpeg";
+}
+
 async function assertCanEdit(context: OrgContext, propertyId: string) {
   const [row] = await withOrgContext(context.organization.id, async (tx) => {
     return tx
@@ -37,8 +56,8 @@ export async function uploadPropertyImage(
   file: File,
 ): Promise<void> {
   await assertCanEdit(context, propertyId);
-  if (!file.type.startsWith("image/")) {
-    throw new ForbiddenError("Only image files are allowed here.");
+  if (!isImageFile(file)) {
+    throw new ForbiddenError("Only image files are allowed here (JPEG, PNG, WebP, HEIC).");
   }
   if (file.size > MAX_IMAGE_BYTES) {
     throw new ForbiddenError("Image must be 8 MB or smaller.");
@@ -50,7 +69,7 @@ export async function uploadPropertyImage(
     actorUserId: context.user.id,
     category: "media",
     filename: file.name,
-    mimeType: file.type,
+    mimeType: imageMimeType(file),
     body: buffer,
   });
 

@@ -24,7 +24,7 @@ export function signUpFailureMessage(error: AuthClientError): string {
   if (
     isExistingAccountSignUpError(error)
   ) {
-    return "This email already has an account. Sign in instead — do not create another account with the same email.";
+    return "This email already has an account. Sign in instead — each email can only be registered once. If you never confirmed your email, sign in and use “Resend verification email”.";
   }
 
   if (error.status === 503) {

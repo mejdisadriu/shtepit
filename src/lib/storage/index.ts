@@ -1,7 +1,7 @@
 import "server-only";
 
 import { env } from "@/lib/config/env";
-import { integrationStatus } from "@/lib/config/integrations";
+import { isObjectStorageConfigured } from "@/lib/config/integrations";
 import { NotConfiguredError } from "@/lib/errors";
 
 import { localStorageDriver } from "./drivers/local";
@@ -28,7 +28,7 @@ export function getStorageDriver(): StorageDriver {
 export function isStorageReady(): boolean {
   try {
     getStorageDriver();
-    return integrationStatus("object_storage").configured;
+    return isObjectStorageConfigured();
   } catch {
     return false;
   }

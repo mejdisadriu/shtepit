@@ -195,7 +195,8 @@ export function SignUpForm({
         <div className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
           <p className="text-[13px] font-medium text-foreground">Account already exists</p>
           <p className="text-[13px] text-muted-foreground">
-            One email can only have one account. Use sign in or reset your password.
+            One email can only have one account. Sign in, or reset your password. If you
+            never confirmed your email, sign in and tap “Resend verification email”.
           </p>
           <Button asChild className="w-full">
             <Link href="/sign-in">Go to sign in</Link>

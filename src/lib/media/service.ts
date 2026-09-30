@@ -6,7 +6,8 @@ import { and, eq } from "drizzle-orm";
 import type { OrgContext } from "@/lib/authz/guards";
 import { propertyMedia, storageObjects } from "@/lib/db/schema";
 import { withMarketplacePublicRead, withOrgContext } from "@/lib/db/tenant";
-import { NotConfiguredError, NotFoundError } from "@/lib/errors";
+import { NotConfiguredError, NotFoundError, AppError } from "@/lib/errors";
+import { isObjectStorageConfigured, objectStorageMissingEnv } from "@/lib/config/integrations";
 import { getStorageDriver, isStorageReady } from "@/lib/storage";
 import { buildStorageKey, type StoredObjectRef } from "@/lib/storage/types";
 
@@ -33,8 +34,8 @@ export function publicUrlForObject(organizationId: string, objectId: string): st
 }
 
 export async function storeObject(input: MediaUploadInput): Promise<StoredMediaRecord> {
-  if (!isStorageReady()) {
-    throw new NotConfiguredError("Object storage", ["STORAGE_DRIVER"]);
+  if (!isObjectStorageConfigured()) {
+    throw new NotConfiguredError("Photo uploads", objectStorageMissingEnv());
   }
 
   const driver = getStorageDriver();
@@ -48,22 +49,48 @@ export async function storeObject(input: MediaUploadInput): Promise<StoredMediaR
     mimeType: input.mimeType,
   });
 
-  const [row] = await withOrgContext(input.organizationId, async (tx) => {
-    return tx
-      .insert(storageObjects)
-      .values({
-        organizationId: input.organizationId,
-        provider: driver.provider,
-        storageKey: handle.key,
-        bucket: handle.bucket ?? null,
-        originalFilename: input.filename,
-        mimeType: input.mimeType,
-        byteSize: handle.byteSize,
-        checksumSha256: checksum,
-        createdById: input.actorUserId,
-      })
-      .returning();
-  });
+  let row;
+  try {
+    [row] = await withOrgContext(input.organizationId, async (tx) => {
+      return tx
+        .insert(storageObjects)
+        .values({
+          organizationId: input.organizationId,
+          provider: driver.provider,
+          storageKey: handle.key,
+          bucket: handle.bucket ?? null,
+          originalFilename: input.filename,
+          mimeType: input.mimeType,
+          byteSize: handle.byteSize,
+          checksumSha256: checksum,
+          createdById: input.actorUserId,
+        })
+        .returning();
+    });
+  } catch (error) {
+    console.error("[nexa/media] storage_objects insert failed", error);
+    try {
+      await driver.delete({
+        provider: handle.provider,
+        key: handle.key,
+        bucket: handle.bucket,
+      });
+    } catch {
+      // orphaned blob is preferable to a dangling DB row
+    }
+    const detail = error instanceof Error ? error.message : String(error);
+    if (/provider_valid|vercel_blob|check constraint/i.test(detail)) {
+      throw new AppError(
+        "internal",
+        "Database is missing the photo-storage migration. Run migration 0016_storage_vercel_blob on Neon, then try again.",
+        { cause: error, message: detail },
+      );
+    }
+    throw new AppError("internal", "Could not save the photo record. Try again.", {
+      cause: error,
+      message: detail,
+    });
+  }
 
   const ref: StoredObjectRef = {
     provider: row!.provider as StoredObjectRef["provider"],

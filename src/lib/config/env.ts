@@ -15,6 +15,26 @@ import { z } from "zod";
 
 const isProduction = process.env.NODE_ENV === "production";
 
+/** Vercel may inject BLOB_READ_WRITE_TOKEN or a prefixed *_READ_WRITE_TOKEN when Blob is linked. */
+export function resolveBlobReadWriteToken(
+  source: NodeJS.ProcessEnv = process.env,
+): string | undefined {
+  const direct = source.BLOB_READ_WRITE_TOKEN?.trim();
+  if (direct) return direct;
+
+  const tokens = Object.entries(source)
+    .filter(
+      (entry): entry is [string, string] =>
+        typeof entry[1] === "string" && entry[1].trim().length > 0,
+    )
+    .filter(([key]) => key.endsWith("_READ_WRITE_TOKEN"));
+
+  const blobNamed = tokens.find(([key]) => key.includes("BLOB"));
+  if (blobNamed) return blobNamed[1].trim();
+  if (tokens.length === 1) return tokens[0][1].trim();
+  return undefined;
+}
+
 /** Canonical env input: apply aliases before Zod parse and production checks. */
 export function normalizeProcessEnv(
   source: NodeJS.ProcessEnv = process.env,
@@ -24,9 +44,12 @@ export function normalizeProcessEnv(
     source.SMTP_PASSWORD?.trim() ||
     undefined;
 
+  const blobToken = resolveBlobReadWriteToken(source);
+
   return {
     ...source,
     ...(smtpPass ? { SMTP_PASS: smtpPass } : {}),
+    ...(blobToken ? { BLOB_READ_WRITE_TOKEN: blobToken } : {}),
   };
 }
 

@@ -31,7 +31,8 @@ import type { PropertyActionState } from "./action-state";
 
 function actionErrorMessage(error: unknown, fallback: string): PropertyActionState {
   if (isAppError(error)) return { status: "error", message: error.userMessage };
-  console.error("[nexa/properties] action failed", error);
+  const detail = error instanceof Error ? error.message : String(error);
+  console.error("[nexa/properties] action failed", { detail, error });
   return { status: "error", message: fallback };
 }
 
@@ -230,6 +231,11 @@ export async function uploadPropertyImageAction(formData: FormData): Promise<Pro
     revalidateProperty(slug, propertyId);
     return { status: "success", message: "Photo uploaded." };
   } catch (error) {
+    console.error("[nexa/properties] uploadPropertyImageAction failed", {
+      propertyId,
+      slug,
+      error,
+    });
     return actionErrorMessage(error, "Could not upload photo.");
   }
 }

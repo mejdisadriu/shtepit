@@ -10,7 +10,7 @@
  * LLM providers, object storage, and maps are absent on purpose — listing them
  * as "not configured" would imply the surrounding feature exists.
  */
-import { env } from "./env";
+import { env, resolveBlobReadWriteToken } from "./env";
 import type { IntegrationId, IntegrationStatus } from "./integration-types";
 
 export type { IntegrationId, IntegrationStatus } from "./integration-types";
@@ -57,7 +57,7 @@ const DEFINITIONS: IntegrationDefinition[] = [
       "Stores property photos and documents. Listings work without uploads; media requires storage.",
     variables: ["STORAGE_DRIVER"],
     docsHint:
-      "Development: STORAGE_DRIVER=local (writes to LOCAL_STORAGE_PATH). Vercel production: link a Blob store and set STORAGE_DRIVER=vercel_blob (BLOB_READ_WRITE_TOKEN is injected automatically).",
+      "Development: STORAGE_DRIVER=local (writes to LOCAL_STORAGE_PATH). Vercel production: create a Blob store in the Vercel project, set STORAGE_DRIVER=vercel_blob (BLOB_READ_WRITE_TOKEN is injected when the store is linked), then redeploy.",
   },
   {
     id: "ai",
@@ -87,10 +87,41 @@ function missingVariables(definition: IntegrationDefinition): string[] {
   });
 }
 
+/** Env keys still needed before property photo/document uploads can run. */
+export function objectStorageMissingEnv(): string[] {
+  const driver = env().STORAGE_DRIVER;
+  const onVercel = process.env.VERCEL === "1";
+  const hasBlobToken = Boolean(resolveBlobReadWriteToken());
+
+  if (onVercel) {
+    if (driver !== "vercel_blob") {
+      return ["STORAGE_DRIVER=vercel_blob", "BLOB_READ_WRITE_TOKEN"];
+    }
+    if (!hasBlobToken) {
+      return ["BLOB_READ_WRITE_TOKEN (enable read-write token when linking Blob store)"];
+    }
+    return [];
+  }
+
+  if (driver === "vercel_blob") {
+    if (!hasBlobToken) {
+      return ["BLOB_READ_WRITE_TOKEN"];
+    }
+    return [];
+  }
+
+  if (driver === "local") {
+    return [];
+  }
+
+  return [`STORAGE_DRIVER=${driver} (driver not implemented yet)`];
+}
+
 export function integrationStatus(id: IntegrationId): IntegrationStatus {
   const definition = DEFINITIONS.find((d) => d.id === id);
   if (!definition) throw new Error(`Unknown integration: ${id}`);
-  const missing = missingVariables(definition);
+  const missing =
+    id === "object_storage" ? objectStorageMissingEnv() : missingVariables(definition);
   return {
     id: definition.id,
     name: definition.name,
@@ -114,14 +145,7 @@ export function isEmailConfigured(): boolean {
 }
 
 export function isObjectStorageConfigured(): boolean {
-  const status = integrationStatus("object_storage");
-  if (!status.configured) return false;
-  const driver = env().STORAGE_DRIVER;
-  if (driver === "local") return true;
-  if (driver === "vercel_blob") {
-    return Boolean(env().BLOB_READ_WRITE_TOKEN?.trim());
-  }
-  return false;
+  return objectStorageMissingEnv().length === 0;
 }
 
 /** Authentication needs both a database to persist sessions and a signing secret. */

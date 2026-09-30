@@ -9,7 +9,6 @@
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { signJWT } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { nextCookies } from "better-auth/next-js";
 import { organization } from "better-auth/plugins/organization";
@@ -122,37 +121,18 @@ function build() {
         });
       },
       /**
-       * With requireEmailVerification, repeat sign-up for the same email returns
-       * a generic 200 without creating a user — and does not send mail unless
-       * we handle it here.
+       * One email → one account. Repeat sign-up must fail visibly (Better Auth
+       * otherwise returns 200 for existing emails when requireEmailVerification
+       * is on). Unverified users should sign in and resend verification there.
        */
       onExistingUserSignUp: async ({ user }) => {
-        try {
-          if (user.emailVerified) {
-            console.info("[nexa/auth] sign-up: existing verified user", {
-              email: user.email,
-            });
-            throw new APIError("UNPROCESSABLE_ENTITY", {
-              message: "USER_ALREADY_EXISTS",
-            });
-          }
-          console.info("[nexa/auth] sign-up: existing unverified user, resending", {
-            email: user.email,
-          });
-          const expiresIn = 60 * 60;
-          const token = await signJWT(
-            { email: user.email.toLowerCase() },
-            config.AUTH_SECRET!,
-            expiresIn,
-          );
-          await deliverVerificationEmail(user.email, verificationUrl(token));
-        } catch (error) {
-          console.error("[nexa/auth] sign-up: onExistingUserSignUp failed", {
-            email: user.email,
-            error,
-          });
-          throw error;
-        }
+        console.info("[nexa/auth] sign-up: email already registered", {
+          email: user.email,
+          emailVerified: user.emailVerified,
+        });
+        throw new APIError("UNPROCESSABLE_ENTITY", {
+          message: "USER_ALREADY_EXISTS",
+        });
       },
     },
 

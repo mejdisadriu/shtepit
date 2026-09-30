@@ -3,7 +3,7 @@ import "server-only";
 import { del, get, put } from "@vercel/blob";
 
 import { env } from "@/lib/config/env";
-import { NotConfiguredError, NotFoundError } from "@/lib/errors";
+import { AppError, NotConfiguredError, NotFoundError } from "@/lib/errors";
 
 import type { PutObjectInput, StorageDriver, StoredObjectRef } from "../types";
 
@@ -19,6 +19,25 @@ function commandOptions() {
   return { token, access: "private" as const };
 }
 
+function wrapBlobSdkError(error: unknown, operation: "upload" | "read" | "delete"): never {
+  const detail = error instanceof Error ? error.message : String(error);
+  console.error(`[nexa/storage] vercel blob ${operation} failed`, { detail, error });
+
+  if (/token|unauthorized|forbidden|401|403|access denied/i.test(detail)) {
+    throw new NotConfiguredError("Photo uploads", [
+      "BLOB_READ_WRITE_TOKEN (link Blob store with read-write token, then redeploy)",
+    ]);
+  }
+
+  throw new AppError(
+    "internal",
+    operation === "upload"
+      ? "Photo storage rejected the upload. Check Vercel Blob is linked to this project and redeploy."
+      : "Photo storage is unavailable. Try again later.",
+    { message: detail, cause: error },
+  );
+}
+
 async function streamToBuffer(stream: ReadableStream<Uint8Array>): Promise<Buffer> {
   const arrayBuffer = await new Response(stream).arrayBuffer();
   return Buffer.from(arrayBuffer);
@@ -29,19 +48,23 @@ export const vercelBlobStorageDriver: StorageDriver = {
 
   async put(input: PutObjectInput) {
     const buffer = Buffer.isBuffer(input.body) ? input.body : Buffer.from(input.body);
-    const result = await put(input.key, buffer, {
-      ...commandOptions(),
-      contentType: input.mimeType,
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    });
+    try {
+      const result = await put(input.key, buffer, {
+        ...commandOptions(),
+        contentType: input.mimeType,
+        addRandomSuffix: false,
+        allowOverwrite: true,
+      });
 
-    return {
-      provider: "vercel_blob",
-      key: result.pathname,
-      bucket: null,
-      byteSize: buffer.byteLength,
-    };
+      return {
+        provider: "vercel_blob" as const,
+        key: result.pathname,
+        bucket: null,
+        byteSize: buffer.byteLength,
+      };
+    } catch (error) {
+      wrapBlobSdkError(error, "upload");
+    }
   },
 
   async get(ref: StoredObjectRef) {
@@ -49,16 +72,25 @@ export const vercelBlobStorageDriver: StorageDriver = {
       throw new NotConfiguredError("Object storage", ["STORAGE_DRIVER"]);
     }
 
-    const result = await get(ref.key, commandOptions());
-    if (!result?.stream) {
-      throw new NotFoundError("File not found.");
-    }
+    try {
+      const result = await get(ref.key, commandOptions());
+      if (!result?.stream) {
+        throw new NotFoundError("File not found.");
+      }
 
-    return streamToBuffer(result.stream);
+      return streamToBuffer(result.stream);
+    } catch (error) {
+      if (error instanceof NotFoundError) throw error;
+      wrapBlobSdkError(error, "read");
+    }
   },
 
   async delete(ref: StoredObjectRef) {
     if (ref.provider !== "vercel_blob") return;
-    await del(ref.key, commandOptions());
+    try {
+      await del(ref.key, commandOptions());
+    } catch (error) {
+      wrapBlobSdkError(error, "delete");
+    }
   },
 };
