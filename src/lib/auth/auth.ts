@@ -114,9 +114,9 @@ function build() {
       onPasswordReset: async ({ user }) => {
         if (user.emailVerified) return;
         await getDb()
-          .update(authSchema.users)
+          .update(authSchema.user)
           .set({ emailVerified: true, updatedAt: new Date() })
-          .where(eq(authSchema.users.id, user.id));
+          .where(eq(authSchema.user.id, user.id));
         console.info("[nexa/auth] email marked verified after password reset", {
           email: user.email,
         });
