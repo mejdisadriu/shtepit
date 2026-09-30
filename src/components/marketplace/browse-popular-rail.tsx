@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
+import { resolveKosovoCity } from "@/lib/geo/kosovo-cities";
 import type { PopularMarketplaceLocation } from "@/lib/marketplace/queries";
 import {
   buildFeaturedPopularAreas,
@@ -21,11 +22,13 @@ export function MarketplacePopularRail({
       <ul className="shtepit-popular-rail__grid">
         {cards.map((loc) => {
           const visual = POPULAR_AREA_VISUALS[loc.visualKey];
+          const cityQuery = resolveKosovoCity(loc.city);
+          if (!cityQuery) return null;
           return (
           <li key={loc.visualKey}>
             <Link
               href={`/${marketplaceQueryString(
-                marketplaceListQuerySchema.parse({ city: loc.city }),
+                marketplaceListQuerySchema.parse({ city: cityQuery }),
               )}`}
               className="shtepit-popular-rail__card shtepit-glass-card group block"
             >

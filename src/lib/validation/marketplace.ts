@@ -2,13 +2,18 @@ import { z } from "zod";
 
 import { PROPERTY_TYPES } from "@/lib/crm/domain";
 import { TRANSACTION_TYPES } from "@/lib/properties/domain";
-import { KOSOVO_CITIES } from "@/lib/geo/kosovo-cities";
+import { resolveKosovoCity } from "@/lib/geo/kosovo-cities";
 
 export const marketplaceListQuerySchema = z.object({
   q: z.string().trim().max(200).optional().default(""),
   transactionType: z.enum(TRANSACTION_TYPES).optional(),
   propertyType: z.enum(PROPERTY_TYPES).optional(),
-  city: z.enum(KOSOVO_CITIES).optional(),
+  city: z
+    .string()
+    .trim()
+    .max(80)
+    .optional()
+    .transform((value) => resolveKosovoCity(value)),
   neighborhood: z.string().trim().max(80).optional(),
   minPrice: z.coerce.number().optional(),
   maxPrice: z.coerce.number().optional(),

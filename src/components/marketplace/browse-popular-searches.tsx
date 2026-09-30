@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import { resolveKosovoCity } from "@/lib/geo/kosovo-cities";
 import type { PopularMarketplaceLocation } from "@/lib/marketplace/queries";
 import { marketplaceListQuerySchema, marketplaceQueryString } from "@/lib/validation/marketplace";
 
@@ -20,11 +21,14 @@ export function MarketplacePopularSearches({
         </p>
       </div>
       <ul className="shtepit-destination-grid">
-        {locations.map((loc) => (
+        {locations.map((loc) => {
+          const cityQuery = resolveKosovoCity(loc.city);
+          if (!cityQuery) return null;
+          return (
           <li key={loc.city}>
             <Link
               href={`/${marketplaceQueryString(
-                marketplaceListQuerySchema.parse({ city: loc.city }),
+                marketplaceListQuerySchema.parse({ city: cityQuery }),
               )}`}
               className="shtepit-destination-card group"
             >
@@ -40,7 +44,8 @@ export function MarketplacePopularSearches({
               </span>
             </Link>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   );

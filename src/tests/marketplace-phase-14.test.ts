@@ -11,7 +11,7 @@ describe("marketplace results view (Phase 14)", () => {
   it("preserves list view in query string", () => {
     const q = marketplaceListQuerySchema.parse({ view: "list", city: "Pristina" });
     expect(marketplaceQueryString(q)).toContain("view=list");
-    expect(marketplaceQueryString(q)).toContain("city=Pristina");
+    expect(marketplaceQueryString(q)).toContain("city=Prishtin%C3%AB");
   });
 
   it("omits grid view from query string", () => {
