@@ -91,11 +91,16 @@ export async function createProperty(
   }
 
   const id = await withOrgContext(context.organization.id, async (tx) => {
+    const listingAgentId =
+      data.listingAgentId === null
+        ? null
+        : (data.listingAgentId ?? context.user.id);
+
     const [row] = await tx
       .insert(properties)
       .values({
         ...rowToValues(data, context.organization.id, context),
-        listingAgentId: data.listingAgentId ?? context.user.id,
+        listingAgentId,
       })
       .returning({ id: properties.id });
 
@@ -110,15 +115,19 @@ export async function createProperty(
     return row!.id;
   });
 
-  await regenerateMatchesForProperty(context.organization.id, id);
+  try {
+    await regenerateMatchesForProperty(context.organization.id, id);
 
-  const after = await loadPropertyPublicSnapshot(context.organization.id, id);
-  await maybeNotifySavedSearchAlertsOnEligibilityChange(
-    context.organization.id,
-    id,
-    null,
-    after,
-  );
+    const after = await loadPropertyPublicSnapshot(context.organization.id, id);
+    await maybeNotifySavedSearchAlertsOnEligibilityChange(
+      context.organization.id,
+      id,
+      null,
+      after,
+    );
+  } catch (error) {
+    console.error("[nexa/properties] post-create hooks failed", error);
+  }
 
   return { id };
 }

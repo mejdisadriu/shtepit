@@ -26,6 +26,8 @@ import {
 } from "@/lib/email/templates";
 import { NotConfiguredError } from "@/lib/errors";
 import { claimGuestListingsForUser } from "@/lib/properties/guest-listings";
+import { ensureGuestListingsMembership } from "@/lib/properties/guest-listings-org";
+import { ensurePrivateSellerRouting } from "@/lib/auth/private-seller-routing";
 import { resolveAuthTrustedOrigins } from "./auth-trusted-origins";
 import {
   normalizeResetPasswordLink,
@@ -186,12 +188,14 @@ function build() {
             const userId = session.userId;
             if (!userId) return;
             try {
+              await ensurePrivateSellerRouting(userId);
               const [user] = await getDb()
                 .select({ email: authSchema.user.email, emailVerified: authSchema.user.emailVerified })
                 .from(authSchema.user)
                 .where(eq(authSchema.user.id, userId))
                 .limit(1);
               if (!user?.emailVerified || !user.email) return;
+              await ensureGuestListingsMembership(userId);
               await claimGuestListingsForUser({ userId, email: user.email });
             } catch (error) {
               console.error("[nexa/auth] guest listing claim after sign-in failed", error);

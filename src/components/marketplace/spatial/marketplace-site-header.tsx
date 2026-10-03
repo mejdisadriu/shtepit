@@ -8,11 +8,16 @@ import {
   MarketplaceHeaderLocationDock,
 } from "@/components/marketplace/marketplace-header-search";
 import { MarketplaceHeaderAuth } from "@/components/marketplace/marketplace-header-auth";
+import type { MarketplaceSessionContext } from "@/lib/marketplace/marketplace-session-context";
 import { MarketplaceAddPropertyButton } from "@/components/marketplace/marketplace-add-property-chip";
 import { MarketplaceFavoritesNavLink } from "@/components/marketplace/marketplace-favorites-nav-link";
 import { MarketplaceThemeToggle } from "@/components/marketplace/theme-toggle";
 
-export function MarketplaceSiteHeader() {
+export function MarketplaceSiteHeader({
+  session,
+}: {
+  session: MarketplaceSessionContext | null;
+}) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const overHero = pathname === "/";
@@ -47,7 +52,7 @@ export function MarketplaceSiteHeader() {
           <div className="shtepit-header-control-ring shtepit-site-header__actions shtepit-site-header__actions--liquid">
             <MarketplaceFavoritesNavLink className="shtepit-favorites-nav--header" />
             <MarketplaceAddPropertyButton variant="header" />
-            <MarketplaceHeaderAuth />
+            <MarketplaceHeaderAuth session={session} />
           </div>
         </div>
       </div>

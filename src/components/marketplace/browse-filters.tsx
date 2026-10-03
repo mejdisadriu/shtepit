@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SlidersHorizontal, X } from "lucide-react";
 
 import { ReactiveField } from "@/components/marketplace/spatial/reactive-field";
+import { KosovoCitySelect } from "@/components/geo/kosovo-city-select";
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
 import {
   SearchControlMachine,
@@ -91,31 +92,29 @@ function SpatialNumberField({
   );
 }
 
-function SpatialTextField({
-  accent,
+function SpatialCityField({
   controlId,
   id,
   name,
   label,
   defaultValue,
-  placeholder,
+  anyOptionLabel,
 }: {
-  accent: "location";
   controlId: string;
   id: string;
   name: string;
   label: string;
   defaultValue?: string;
-  placeholder?: string;
+  anyOptionLabel: string;
 }) {
   return (
-    <InstrumentField controlId={controlId} accent={accent} label={label}>
-      <input
+    <InstrumentField controlId={controlId} accent="location" label={label}>
+      <KosovoCitySelect
         id={id}
         name={name}
-        className={inputInnerClass}
-        defaultValue={defaultValue ?? ""}
-        placeholder={placeholder}
+        defaultValue={defaultValue}
+        anyOptionLabel={anyOptionLabel}
+        className="h-10 w-full border-0 bg-transparent px-3 text-sm text-foreground focus:outline-none"
       />
     </InstrumentField>
   );
@@ -209,14 +208,13 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
           />
         </div>
       </div>
-      <SpatialTextField
-        accent="location"
+      <SpatialCityField
         controlId="city"
         id={`${idPrefix}-city`}
         name="city"
-        label="City or area"
+        label={t.filters.city}
         defaultValue={query.city ?? ""}
-        placeholder="e.g. Pristina"
+        anyOptionLabel={t.filters.any}
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
@@ -403,14 +401,13 @@ export function MarketplaceBrowseFilters({ query }: { query: MarketplaceListQuer
               min={0}
               defaultValue={query.bedroomsMin ?? ""}
             />
-            <SpatialTextField
-              accent="location"
+            <SpatialCityField
               controlId="city"
               id="rail-city"
               name="city"
-              label="Area"
+              label={t.filters.city}
               defaultValue={query.city ?? ""}
-              placeholder="City"
+              anyOptionLabel={t.filters.any}
             />
             <div className="sm:col-span-2 lg:col-span-4">
               <button

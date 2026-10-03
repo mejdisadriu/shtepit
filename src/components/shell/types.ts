@@ -22,4 +22,5 @@ export type ShellContext = {
   organizations: ShellOrganizationOption[];
   role: Role;
   initialUnreadCount?: number;
+  showShtepitListingsLink?: boolean;
 };

@@ -1,6 +1,7 @@
 "use server";
 
 import { isEmailRegistered } from "@/lib/auth/email-registration";
+import { setAccountKindByEmail, type AccountKind } from "@/lib/auth/account-kind";
 
 export type SignUpEmailCheckResult =
   | { ok: true }
@@ -22,4 +23,11 @@ export async function checkEmailAvailableForSignUp(
     };
   }
   return { ok: true };
+}
+
+export async function registerAccountKindAction(
+  email: string,
+  kind: AccountKind,
+): Promise<void> {
+  await setAccountKindByEmail(email, kind);
 }

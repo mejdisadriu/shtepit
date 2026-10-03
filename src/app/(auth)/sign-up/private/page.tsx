@@ -50,8 +50,8 @@ export default async function SignUpPrivatePage({
 
       <p className="text-[13px] text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/sign-in" className="font-medium text-brand hover:underline">
-          Sign in
+        <Link href="/sign-in?next=%2Faccount" className="font-medium text-brand hover:underline">
+          Hyr në panelin tënd
         </Link>
       </p>
     </div>

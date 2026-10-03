@@ -673,7 +673,7 @@ export async function getPublicListingSummariesByIds(
 export async function getPublicListingById(
   propertyId: string,
   dbOverride?: Database,
-): Promise<(PublicListingDetail & { organizationId: string }) | null> {
+): Promise<(PublicListingDetail & { organizationId: string; createdById: string | null }) | null> {
   const run = dbOverride
     ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
         runInMarketplacePublicRead(dbOverride as never, fn)
@@ -718,6 +718,7 @@ export async function getPublicListingById(
 
     return {
       organizationId: row.property.organizationId,
+      createdById: row.property.createdById,
       id: row.property.id,
       title: row.property.title,
       transactionType: row.property.transactionType,

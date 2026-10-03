@@ -2,7 +2,13 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/shell/app-shell";
+import {
+  filterAgencyOrganizations,
+  hasPrivateSellerAccess,
+} from "@/lib/auth/account-routing";
+import { getAccountKindForUser } from "@/lib/auth/account-kind";
 import { listUserOrganizations, requireOrg } from "@/lib/authz/guards";
+import { GUEST_LISTINGS_ORG_SLUG } from "@/lib/properties/guest-listings-config";
 import { countUnreadNotifications } from "@/lib/notifications/service";
 import { isAuthConfigured } from "@/lib/config/integrations";
 
@@ -26,8 +32,18 @@ export default async function OrganizationLayout({
   if (!isAuthConfigured()) redirect("/");
 
   const { orgSlug } = await params;
+  if (orgSlug === GUEST_LISTINGS_ORG_SLUG) {
+    redirect("/account");
+  }
+
   const context = await requireOrg(orgSlug);
-  const organizations = await listUserOrganizations(context.user.id);
+  const accountKind = await getAccountKindForUser(context.user.id);
+  if (accountKind === "private") {
+    redirect("/account");
+  }
+  const allOrganizations = await listUserOrganizations(context.user.id);
+  const organizations = filterAgencyOrganizations(allOrganizations);
+  const showShtepitListingsLink = hasPrivateSellerAccess(allOrganizations);
   const initialUnreadCount = await countUnreadNotifications(
     context.organization.id,
     context.user.id,
@@ -41,6 +57,7 @@ export default async function OrganizationLayout({
         organizations,
         role: context.role,
         initialUnreadCount,
+        showShtepitListingsLink,
       }}
     >
       {children}

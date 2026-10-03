@@ -280,7 +280,7 @@ export function HeroDrawAreaOverlay({
 
   useEffect(() => {
     if (!polygon || polygon.length < 3) {
-      setListings([]);
+      queueMicrotask(() => setListings([]));
       return;
     }
 

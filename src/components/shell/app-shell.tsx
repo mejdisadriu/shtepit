@@ -24,7 +24,8 @@ export function AppShell({
   context: ShellContext;
   children: ReactNode;
 }) {
-  const { user, organization, organizations, role, initialUnreadCount } = context;
+  const { user, organization, organizations, role, initialUnreadCount, showShtepitListingsLink } =
+    context;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const { app: t } = useAppLocale();
@@ -45,6 +46,14 @@ export function AppShell({
         </div>
         <div className="space-y-3 border-t border-border px-3 py-3">
           <AgencyVisitPublicButton />
+          {showShtepitListingsLink ? (
+            <Link
+              href="/account"
+              className="block rounded-[var(--radius-md)] border border-border bg-surface px-3 py-2 text-[12px] font-medium text-brand hover:bg-muted"
+            >
+              My listings on Shtepit
+            </Link>
+          ) : null}
           <div className="flex items-center justify-between gap-2 px-1">
             <ShtepitLanguageSwitcher />
           </div>
@@ -81,6 +90,15 @@ export function AppShell({
             <SidebarNav orgSlug={organization.slug} role={role} onNavigate={closeMobileNav} />
             <div className="space-y-3 border-t border-border px-3 py-4">
               <AgencyVisitPublicButton />
+              {showShtepitListingsLink ? (
+                <Link
+                  href="/account"
+                  onClick={closeMobileNav}
+                  className="block rounded-[var(--radius-md)] border border-border bg-surface px-3 py-2 text-[12px] font-medium text-brand hover:bg-muted"
+                >
+                  My listings on Shtepit
+                </Link>
+              ) : null}
               <ShtepitLanguageSwitcher className="w-full justify-center" />
             </div>
           </div>

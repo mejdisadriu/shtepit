@@ -13,6 +13,7 @@ const PUBLIC_EXACT = new Set([
   "/agency",
   "/favorites",
   "/list-property",
+  "/continue",
 ]);
 
 const PUBLIC_PREFIXES = [
@@ -47,6 +48,8 @@ export const RESERVED_ROOT_SEGMENTS = new Set([
   "favorites",
   "alerts",
   "list-property",
+  "account",
+  "continue",
   "review",
 ]);
 

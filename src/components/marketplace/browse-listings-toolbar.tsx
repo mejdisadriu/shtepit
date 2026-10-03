@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { ArrowDownUp, LayoutGrid, List, Map } from "lucide-react";
 
+import { KosovoCitySelect } from "@/components/geo/kosovo-city-select";
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
-import { sortedKosovoCitiesForPicker } from "@/lib/geo/kosovo-cities";
 import { PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from "@/lib/crm/domain";
 import { TRANSACTION_TYPES, TRANSACTION_LABELS } from "@/lib/properties/domain";
 import {
@@ -53,23 +53,14 @@ export function BrowseListingsToolbar({ query }: { query: MarketplaceListQuery }
           <input type="hidden" name="bathroomsMin" value={query.bathroomsMin} />
         ) : null}
 
-        <label className="sr-only" htmlFor="browse-listings-city">
-          City
-        </label>
-        <select
+        <KosovoCitySelect
           id="browse-listings-city"
           name="city"
           className={inputClass}
-          defaultValue={query.city ?? ""}
+          defaultValue={query.city}
+          anyOptionLabel={t.filters.any}
           onChange={(event) => event.currentTarget.form?.requestSubmit()}
-        >
-          <option value="">All cities</option>
-          {sortedKosovoCitiesForPicker().map((city) => (
-            <option key={city} value={city}>
-              {city}
-            </option>
-          ))}
-        </select>
+        />
 
         <label className="sr-only" htmlFor="browse-listings-transaction">
           {t.browse.filterAll}

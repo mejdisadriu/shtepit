@@ -150,7 +150,7 @@ export function PriceInsightPanelLive({
   return <PriceInsightPanelBody insight={displayedInsight} loading={pending} />;
 }
 
-function PriceInsightPanelBody({
+export function PriceInsightPanelBody({
   insight,
   loading,
 }: {

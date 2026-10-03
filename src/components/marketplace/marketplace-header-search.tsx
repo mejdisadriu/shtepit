@@ -45,7 +45,7 @@ export function MarketplaceHeaderLocationDock({ className }: { className?: strin
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    setValue(queryFromUrl);
+    queueMicrotask(() => setValue(queryFromUrl));
   }, [queryFromUrl]);
 
   const hasValue = value.trim().length > 0;

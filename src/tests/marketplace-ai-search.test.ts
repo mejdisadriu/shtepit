@@ -12,7 +12,7 @@ describe("Albanian property search parsing", () => {
     );
     expect(confident).toBe(true);
     const state = applySearchPatch({}, patch);
-    expect(state.city).toBe("Pristina");
+    expect(state.city).toBe("Prishtinë");
     expect(state.bedroomsMin).toBe(2);
     expect(state.maxPrice).toBe(600);
     expect(state.transactionType).toBe("rent");
@@ -27,7 +27,7 @@ describe("Albanian property search parsing", () => {
       tryDeterministicParse("Ma gjej një banesë me qira në Prishtinë.", {}).patch,
     );
     expect(state.transactionType).toBe("rent");
-    expect(state.city).toBe("Pristina");
+    expect(state.city).toBe("Prishtinë");
     expect(state.propertyType).toBe("apartment");
   });
 
@@ -60,7 +60,7 @@ describe("Albanian property search parsing", () => {
     );
     expect(second.requireParking).toBe(true);
     expect(second.maxPrice).toBe(600);
-    expect(second.city).toBe("Pristina");
+    expect(second.city).toBe("Prishtinë");
   });
 
   it("replaces max price on correction (jo, …)", () => {
@@ -101,8 +101,8 @@ describe("Albanian property search parsing", () => {
   });
 
   it("normalizes Prishtine spellings", () => {
-    expect(detectCityInText("n'Prishtinë me qira")).toBe("Pristina");
-    expect(detectCityInText("ne Prishtine")).toBe("Pristina");
+    expect(detectCityInText("n'Prishtinë me qira")).toBe("Prishtinë");
+    expect(detectCityInText("ne Prishtine")).toBe("Prishtinë");
   });
 
   it("asks clarification for vague cheap without budget", () => {

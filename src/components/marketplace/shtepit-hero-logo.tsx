@@ -7,18 +7,26 @@ import { cn } from "@/lib/utils";
 
 const LOGO_ALT = "Shtepit.com — më shumë se vetëm prona";
 
+const HERO_LOGO_SRC = {
+  dark: "/shtepit-logo-hero.png",
+  light: "/shtepit-logo-hero-on-light.png",
+} as const;
+
 /** Hero lockup — full brand mark from `/shtepit-logo-hero.png`. */
 export function ShtepitHeroLogo({
   className,
   asLink = false,
+  surface = "dark",
 }: {
   className?: string;
   asLink?: boolean;
+  /** `light` = dark-blue wordmark for pale backgrounds; `dark` = default hero asset. */
+  surface?: keyof typeof HERO_LOGO_SRC;
 }) {
   const mark = (
     <span className={cn("shtepit-hero-logo-image-wrap", className)}>
       <Image
-        src="/shtepit-logo-hero.png"
+        src={HERO_LOGO_SRC[surface]}
         alt={LOGO_ALT}
         width={1024}
         height={1024}

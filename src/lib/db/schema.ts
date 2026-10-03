@@ -40,6 +40,8 @@ export const users = pgTable("users", {
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   whatsappPhone: text("whatsapp_phone"),
+  phoneVerified: boolean("phone_verified").notNull().default(false),
+  nameChangedAt: timestamp("name_changed_at", { withTimezone: true }),
   whatsappConsentAt: timestamp("whatsapp_consent_at", { withTimezone: true }),
   notificationPreferences: jsonb("notification_preferences")
     .notNull()
@@ -49,6 +51,8 @@ export const users = pgTable("users", {
       deal_status_change: false,
       task_reminder: false,
     }),
+  /** Set at sign-up: drives default home (/account vs /agency). */
+  accountKind: text("account_kind").$type<"private" | "agency" | null>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

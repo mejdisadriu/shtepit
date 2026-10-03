@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { ListingContactCard } from "@/components/marketplace/listing-contact-card";
 import { MarketplaceListingAccent } from "@/components/marketplace/marketplace-accent";
+import { ListingOwnerBar } from "@/components/marketplace/listing-owner-bar";
 import { ListingDetailContinuity } from "@/components/marketplace/spatial/listing-detail-continuity";
 import { ListingDescription } from "@/components/marketplace/listing-description";
 import { ListingDetailHeader } from "@/components/marketplace/listing-detail-header";
@@ -75,6 +76,12 @@ export default async function MarketplaceListingPage({
           ← All listings
         </Link>
       </nav>
+
+      <ListingOwnerBar
+        propertyId={listing.id}
+        organizationId={listing.organizationId}
+        createdById={listing.createdById}
+      />
 
       <ListingGallerySection images={listing.images} title={listing.title} propertyId={listing.id} />
 

@@ -89,7 +89,7 @@ export function InteractiveSearchHero({
     const remainder = (parts.pop() ?? "").trimStart();
 
     setLocationChips((prev) => {
-      let next = [...prev];
+      const next = [...prev];
       let hitLimit = false;
       for (const part of parts) {
         const segment = part.trim();
