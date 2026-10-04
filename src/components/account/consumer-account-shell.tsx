@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import "@/app/(marketplace)/marketplace-theme.css";
 import "@/app/(marketplace)/shtepit-home.css";
 import "@/components/account/account-shell.css";
+import "@/components/shell/glass-inner-ui.css";
 
 const NAV = [
   { href: "/account", labelKey: "overview" as const, exact: true, icon: Home },
@@ -124,7 +125,11 @@ function ShellBody({
           </div>
         ) : null}
 
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+          <div data-account-ui className="account-inner-root">
+            {children}
+          </div>
+        </main>
       </div>
 
       <nav className="private-account-mobile-nav md:hidden" aria-label="Account mobile">

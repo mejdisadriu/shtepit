@@ -52,7 +52,7 @@ export function SettingsHub({
 
   return (
     <div className="space-y-8">
-      <header className="space-y-1 px-1">
+      <header className="agency-page-header space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t.settings.title}</h1>
         <p className="text-[15px] text-muted-foreground">{t.settings.subtitle}</p>
       </header>
@@ -60,8 +60,8 @@ export function SettingsHub({
       <SettingsGroup title={t.settings.languageSection}>
         <SettingsInset>
           <div className="flex items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-brand-subtle text-brand">
-              <Languages className="size-[18px]" aria-hidden />
+            <span className="glass-icon-tile">
+              <Languages aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-medium text-foreground">{t.settings.languageSection}</p>

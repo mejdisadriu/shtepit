@@ -5,6 +5,8 @@ import { Bell } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 type NotificationPayload = {
   items: {
     id: string;
@@ -21,9 +23,11 @@ type NotificationPayload = {
 export function NotificationCenter({
   orgSlug,
   initialUnreadCount = 0,
+  triggerClassName,
 }: {
   orgSlug: string;
   initialUnreadCount?: number;
+  triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<NotificationPayload | null>(null);
@@ -66,7 +70,10 @@ export function NotificationCenter({
       }}
     >
       <PopoverPrimitive.Trigger
-        className="relative flex size-9 items-center justify-center rounded-[var(--radius-md)] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className={cn(
+          "relative flex size-9 items-center justify-center rounded-[var(--radius-md)] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+          triggerClassName,
+        )}
         aria-label="Notifications"
       >
         <Bell className="size-4" aria-hidden />

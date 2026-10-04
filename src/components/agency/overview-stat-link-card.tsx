@@ -1,49 +1,72 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
-import { cn } from "@/lib/utils";
+import { useAppLocale } from "@/components/marketplace/marketplace-locale-provider";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export function OverviewStatLinkCard({
   href,
   label,
   value,
   valueLabel,
-  tapHint,
+  detail,
 }: {
   href?: string;
   label: string;
   value: number | string;
   valueLabel?: string;
-  tapHint?: string;
+  detail: string;
 }) {
-  const inner = (
-    <>
-      <p className="text-[11px] font-bold tracking-[0.06em] text-muted-foreground uppercase">
-        {label}
-      </p>
-      <p className="mt-1.5 text-2xl font-bold tracking-[-0.02em] text-foreground tabular-nums">
-        {valueLabel ?? value}
-      </p>
-      {tapHint && href ? (
-        <p className="mt-2 text-[12px] font-semibold text-brand">{tapHint}</p>
-      ) : null}
-    </>
-  );
-
-  const className = cn(
-    "block rounded-[var(--radius-xl)] border border-border bg-surface px-5 pt-5 pb-5 shadow-subtle transition-all",
-    href &&
-      "cursor-pointer hover:border-brand/40 hover:bg-brand-subtle/30 hover:shadow-raised active:scale-[0.99]",
-  );
-
-  if (!href) {
-    return <div className={className}>{inner}</div>;
-  }
+  const [open, setOpen] = useState(false);
+  const { app: t } = useAppLocale();
 
   return (
-    <Link href={href} className={className}>
-      {inner}
-    </Link>
+    <>
+      <button type="button" className="overview-stat-btn" onClick={() => setOpen(true)}>
+        <span className="overview-stat-btn__label">{label}</span>
+        <span className="overview-stat-btn__value">{valueLabel ?? value}</span>
+        <span className="overview-stat-btn__hint">{t.overview.clickForDetails}</span>
+      </button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="overview-stat-modal max-w-md rounded-[22px] border border-border/60 bg-surface/95 p-0 shadow-2xl backdrop-blur-xl">
+          <div className="overview-stat-modal__head border-b border-border/50 px-5 py-4">
+            <DialogTitle className="text-lg font-bold tracking-tight text-foreground">
+              {label}
+            </DialogTitle>
+            <p className="overview-stat-modal__value mt-1 tabular-nums">{valueLabel ?? value}</p>
+          </div>
+          <div className="px-5 py-4">
+            <DialogDescription asChild>
+              <p className="text-[14px] leading-relaxed text-muted-foreground">{detail}</p>
+            </DialogDescription>
+          </div>
+          <div className="flex flex-wrap gap-2 border-t border-border/50 px-5 py-4">
+            {href ? (
+              <Button asChild variant="primary" size="sm">
+                <Link href={href} onClick={() => setOpen(false)}>
+                  {href.includes("members")
+                    ? t.overview.viewMembers
+                    : href.includes("deals")
+                      ? t.overview.viewDeals
+                      : t.overview.openFullPage}
+                </Link>
+              </Button>
+            ) : null}
+            <Button type="button" variant="secondary" size="sm" onClick={() => setOpen(false)}>
+              {t.overview.close}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

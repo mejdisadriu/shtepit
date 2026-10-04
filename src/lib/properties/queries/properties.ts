@@ -40,6 +40,8 @@ export type PropertySummary = {
   bedrooms: number | null;
   sizeSqm: string | null;
   listingAgentName: string | null;
+  listingAgentId: string | null;
+  createdById: string | null;
   updatedAt: Date;
   coverUrl: string | null;
 };
@@ -137,6 +139,8 @@ export async function listProperties(
         bedrooms: properties.bedrooms,
         sizeSqm: properties.sizeSqm,
         listingAgentName: users.name,
+        listingAgentId: properties.listingAgentId,
+        createdById: properties.createdById,
         updatedAt: properties.updatedAt,
       })
       .from(properties)

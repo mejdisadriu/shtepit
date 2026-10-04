@@ -21,16 +21,17 @@ export function OverviewMetricsGrid({
   const { app: t } = useAppLocale();
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="overview-stat-grid">
       <OverviewStatLinkCard
         href={`/${orgSlug}/overview/members`}
         label={t.overview.membersLabel}
         value={memberCount}
-        tapHint={t.overview.tapForAudit}
+        detail={t.overview.membersDetail}
       />
       <OverviewStatLinkCard
         label={t.overview.pendingInvitations}
         value={pendingInvitations}
+        detail={t.overview.pendingDetail}
       />
       {showDealStats && dealStats ? (
         <>
@@ -38,17 +39,19 @@ export function OverviewMetricsGrid({
             href={`/${orgSlug}/overview/deals`}
             label={t.overview.dealsClosedMonth}
             value={dealStats.closedCount}
-            tapHint={t.overview.tapForAudit}
+            detail={t.overview.dealsDetail}
           />
           <OverviewStatLinkCard
             label={t.overview.commissionMonth}
             value={dealStats.commissionTotal}
+            detail={t.overview.commissionDetail}
           />
         </>
       ) : (
         <OverviewStatLinkCard
           label={t.overview.modulesPlanned}
           value={plannedCount}
+          detail={t.overview.modulesDetail}
         />
       )}
     </div>

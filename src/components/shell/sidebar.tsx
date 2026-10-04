@@ -20,14 +20,14 @@ export function SidebarNav({ orgSlug, role, onNavigate }: SidebarNavProps) {
   const { app: t } = useAppLocale();
 
   return (
-    <nav className="flex flex-col gap-6 px-3 py-4" aria-label="Main">
+    <nav className="agency-sidebar-nav px-0.5" aria-label="Main">
       {NAV_GROUPS.map((group) => (
-        <div key={group.key}>
-          <p className="px-2.5 pb-1.5 text-[10px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+        <div key={group.key} className={cn("agency-nav-group", `agency-nav-group--${group.key}`)}>
+          <p className="agency-nav-group-label">
             {t.nav.groups[group.key] ?? group.label}
           </p>
 
-          <ul className="space-y-0.5">
+          <ul className="agency-sidebar-nav__list">
             {group.items.map((item) => {
               if (!isNavItemVisible(item, role)) return null;
               const href = hrefFor(orgSlug, item);
@@ -40,12 +40,12 @@ export function SidebarNav({ orgSlug, role, onNavigate }: SidebarNavProps) {
                 return (
                   <li key={item.key}>
                     <span
-                      className="flex cursor-default items-center gap-2.5 rounded-[var(--radius-md)] px-2.5 py-2 text-[13px] text-muted-foreground/55"
+                      className="agency-glass-btn agency-glass-btn--disabled"
                       title={`${t.nav.items[item.key] ?? item.label} — ${t.nav.notAvailableYet}`}
                     >
-                      <Icon className="size-[18px] shrink-0" strokeWidth={1.65} aria-hidden />
-                      <span className="truncate font-semibold">{t.nav.items[item.key] ?? item.label}</span>
-                      <span className="ml-auto text-[10px] font-medium tracking-wide text-muted-foreground/50">
+                      <Icon className="size-[18px] shrink-0 opacity-80" strokeWidth={1.65} aria-hidden />
+                      <span className="truncate">{t.nav.items[item.key] ?? item.label}</span>
+                      <span className="ml-auto text-[10px] font-medium tracking-wide opacity-70">
                         {t.nav.soon}
                       </span>
                     </span>
@@ -59,13 +59,10 @@ export function SidebarNav({ orgSlug, role, onNavigate }: SidebarNavProps) {
                     href={href}
                     onClick={onNavigate}
                     aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "agency-sidebar-link flex items-center gap-2.5 rounded-[var(--radius-md)] px-2.5 py-2 text-[13px] transition-colors",
-                      isActive && "bg-brand-subtle",
-                    )}
+                    className={cn("agency-glass-btn", isActive && "is-active")}
                   >
-                    <Icon className="size-[18px] shrink-0" strokeWidth={1.65} aria-hidden />
-                    <span className="truncate font-semibold">{t.nav.items[item.key] ?? item.label}</span>
+                    <Icon className="size-[18px] shrink-0 opacity-90" strokeWidth={1.65} aria-hidden />
+                    <span className="truncate">{t.nav.items[item.key] ?? item.label}</span>
                   </Link>
                 </li>
               );

@@ -44,7 +44,7 @@ export function OrgSwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "flex w-full items-center gap-2.5 rounded-[var(--radius-md)] px-2 py-1.5 text-left transition-colors hover:bg-muted",
+          "agency-org-switcher__trigger text-left",
           isPending && "opacity-60",
           className,
         )}

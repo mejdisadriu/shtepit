@@ -27,12 +27,12 @@ export default async function AccountPropertiesPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+        <header className="agency-page-header flex-1 space-y-1 sm:py-4">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Pronat e mia</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             {result.total} listim{result.total === 1 ? "" : "e"}
           </p>
-        </div>
+        </header>
         <Link href="/account/properties/new" className="account-page-cta">
           Shto pronë
         </Link>

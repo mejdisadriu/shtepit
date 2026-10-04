@@ -16,6 +16,7 @@ import {
 import { isDemoModeEnabled } from "@/lib/crm/demo-seed";
 import { parseClientListQuery } from "@/lib/crm/list-params";
 import { leadStageCounts, listLeads } from "@/lib/crm/queries/clients";
+import { listRecentActivitiesForLeadPipeline } from "@/lib/crm/queries/timeline";
 import { requireOrg } from "@/lib/authz/guards";
 import { listMembers } from "@/lib/organizations/queries";
 
@@ -30,7 +31,7 @@ export default async function LeadsPage({
   const context = await requireOrg(orgSlug, "client:read");
   const query = parseClientListQuery(await searchParams);
 
-  const [page, pipeline, counts, members] = await Promise.all([
+  const [page, pipeline, counts, members, activitiesByStage] = await Promise.all([
     listLeads(context.organization.id, query, context.user.id),
     listLeads(
       context.organization.id,
@@ -39,6 +40,7 @@ export default async function LeadsPage({
     ),
     leadStageCounts(context.organization.id),
     listMembers(context.organization.id),
+    listRecentActivitiesForLeadPipeline(context.organization.id),
   ]);
 
   const canCreate = canCreateClient(context.role);
@@ -76,6 +78,7 @@ export default async function LeadsPage({
           orgSlug={orgSlug}
           items={pipeline.items}
           counts={counts}
+          activitiesByStage={activitiesByStage}
           canEdit={canEdit}
         />
       </section>

@@ -19,16 +19,19 @@ import {
 import { authClient } from "@/lib/auth/client";
 import type { Role } from "@/lib/authz/roles";
 import { formatAppMessage } from "@/lib/i18n/app-messages";
+import { cn } from "@/lib/utils";
 import type { ShellUser } from "./types";
 
 export function UserMenu({
   user,
   role,
   orgSlug,
+  variant = "default",
 }: {
   user: ShellUser;
   role: Role;
   orgSlug: string;
+  variant?: "default" | "agency";
 }) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
@@ -55,11 +58,19 @@ export function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="rounded-full transition-opacity hover:opacity-85 disabled:opacity-50"
+        className={cn(
+          variant === "agency"
+            ? "agency-profile-orb transition-transform hover:scale-[1.03] disabled:opacity-50"
+            : "rounded-full transition-opacity hover:opacity-85 disabled:opacity-50",
+        )}
         aria-label={t.shell.accountMenu}
         disabled={signingOut}
       >
-        <Avatar name={user.name || user.email} src={user.image} />
+        <Avatar
+          name={user.name || user.email}
+          src={user.image}
+          className={cn(variant === "agency" && "agency-profile-avatar size-11 text-[13px]")}
+        />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-64">

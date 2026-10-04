@@ -58,7 +58,7 @@ export function ListToolbar({
   }, [canCreate, newHref, router]);
 
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="glass-toolbar-strip flex-col lg:flex-row lg:items-center lg:justify-between">
       <div className="relative flex-1 max-w-md">
         <Input
           ref={searchRef}

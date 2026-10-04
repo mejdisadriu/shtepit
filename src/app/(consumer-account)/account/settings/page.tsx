@@ -24,12 +24,12 @@ export default async function AccountSettingsPage({
 
   return (
     <div className="space-y-6">
-      <div>
+      <header className="agency-page-header space-y-1">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">Cilësimet</h1>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           Profili yt si shitës privat në Shtepit.
         </p>
-      </div>
+      </header>
 
       <AccountSettingsPanel profile={profile} emailTokenMessage={emailTokenMessage} />
     </div>
