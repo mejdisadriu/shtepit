@@ -98,6 +98,7 @@ describe("public marketplace listings", () => {
         page: 1,
         pageSize: 12,
         view: "grid",
+        luxury: undefined,
       },
       harness.db as unknown as Database,
     );
@@ -116,6 +117,7 @@ describe("public marketplace listings", () => {
         page: 1,
         pageSize: 12,
         view: "grid",
+        luxury: undefined,
       },
       harness.db as unknown as Database,
     );

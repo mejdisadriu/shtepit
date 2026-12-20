@@ -53,6 +53,18 @@ export function SaveMarketplaceSearchForm({
       ) : null}
 
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+      {prefill.drawArea ? (
+        <input type="hidden" name="drawArea" value={prefill.drawArea} />
+      ) : null}
+      {prefill.centerLat != null ? (
+        <input type="hidden" name="centerLat" value={String(prefill.centerLat)} />
+      ) : null}
+      {prefill.centerLng != null ? (
+        <input type="hidden" name="centerLng" value={String(prefill.centerLng)} />
+      ) : null}
+      {prefill.radiusKm != null ? (
+        <input type="hidden" name="radiusKm" value={String(prefill.radiusKm)} />
+      ) : null}
 
       {state.status === "error" && state.message ? (
         <Alert tone="danger">{state.message}</Alert>

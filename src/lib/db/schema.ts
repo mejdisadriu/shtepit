@@ -250,6 +250,178 @@ export const marketplaceSavedSearchAlerts = pgTable(
   ],
 );
 
+export const marketplacePriceSnapshots = pgTable(
+  "marketplace_price_snapshots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    propertyId: uuid("property_id").notNull(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    price: numeric("price", { precision: 14, scale: 2 }).notNull(),
+    currency: text("currency").notNull().default("EUR"),
+    city: text("city"),
+    neighborhood: text("neighborhood"),
+    propertyType: text("property_type"),
+    transactionType: text("transaction_type").notNull(),
+    sizeSqm: numeric("size_sqm", { precision: 12, scale: 2 }),
+    capturedAt: timestamp("captured_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("marketplace_price_snapshots_geo_idx").on(
+      table.city,
+      table.transactionType,
+      table.capturedAt,
+    ),
+    index("marketplace_price_snapshots_property_idx").on(table.propertyId, table.capturedAt),
+  ],
+);
+
+export const marketplaceArticles = pgTable(
+  "marketplace_articles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    summary: text("summary"),
+    bodyMd: text("body_md").notNull(),
+    category: text("category").notNull().default("guide"),
+    tags: text("tags").array().notNull().default([]),
+    locale: text("locale").notNull().default("sq"),
+    published: boolean("published").notNull().default(false),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("marketplace_articles_published_idx").on(table.published, table.publishedAt)],
+);
+
+export const marketplacePromotionPackages = pgTable("marketplace_promotion_packages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  promotionKind: text("promotion_kind").notNull(),
+  durationDays: integer("duration_days").notNull(),
+  priceCents: integer("price_cents").notNull(),
+  currency: text("currency").notNull().default("EUR"),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const marketplaceListingPromotions = pgTable(
+  "marketplace_listing_promotions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id").notNull(),
+    packageId: uuid("package_id")
+      .notNull()
+      .references(() => marketplacePromotionPackages.id),
+    paymentStatus: text("payment_status").notNull().default("pending"),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    externalRef: text("external_ref"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("marketplace_listing_promotions_property_idx").on(
+      table.organizationId,
+      table.propertyId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const marketplaceListingReports = pgTable(
+  "marketplace_listing_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    propertyId: uuid("property_id").notNull(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    details: text("details"),
+    reporterEmail: text("reporter_email"),
+    ipHash: text("ip_hash"),
+    status: text("status").notNull().default("open"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("marketplace_listing_reports_property_idx").on(table.propertyId, table.createdAt),
+  ],
+);
+
+export const marketplaceValuationRequests = pgTable("marketplace_valuation_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email"),
+  city: text("city").notNull(),
+  neighborhood: text("neighborhood"),
+  propertyType: text("property_type").notNull(),
+  transactionType: text("transaction_type").notNull().default("sale"),
+  sizeSqm: numeric("size_sqm", { precision: 12, scale: 2 }),
+  bedrooms: integer("bedrooms"),
+  bathrooms: numeric("bathrooms", { precision: 4, scale: 1 }),
+  floor: integer("floor"),
+  yearBuilt: integer("year_built"),
+  condition: text("condition"),
+  resultJson: jsonb("result_json"),
+  sampleSize: integer("sample_size"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const propertyDevelopments = pgTable(
+  "property_developments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    developerName: text("developer_name"),
+    city: text("city").notNull(),
+    neighborhood: text("neighborhood"),
+    description: text("description"),
+    status: text("status").notNull().default("draft"),
+    completionEta: text("completion_eta"),
+    totalUnits: integer("total_units"),
+    marketplaceVisible: boolean("marketplace_visible").notNull().default(false),
+    latitude: numeric("latitude", { precision: 10, scale: 7 }),
+    longitude: numeric("longitude", { precision: 10, scale: 7 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("property_developments_org_slug_unique").on(table.organizationId, table.slug),
+    index("property_developments_public_idx").on(table.city, table.marketplaceVisible),
+  ],
+);
+
+export const propertyDevelopmentUnits = pgTable("property_development_units", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: text("organization_id")
+    .notNull()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  developmentId: uuid("development_id")
+    .notNull()
+    .references(() => propertyDevelopments.id, { onDelete: "cascade" }),
+  label: text("label").notNull(),
+  sizeSqm: numeric("size_sqm", { precision: 12, scale: 2 }),
+  bedrooms: integer("bedrooms"),
+  bathrooms: numeric("bathrooms", { precision: 4, scale: 1 }),
+  floor: integer("floor"),
+  price: numeric("price", { precision: 14, scale: 2 }),
+  currency: text("currency").notNull().default("EUR"),
+  availability: text("availability").notNull().default("available"),
+  propertyId: uuid("property_id"),
+});
+
 export const marketplaceSavedSearchAttempts = pgTable(
   "marketplace_saved_search_attempts",
   {
@@ -537,6 +709,10 @@ export const properties = pgTable(
     internalRef: text("internal_ref"),
     marketplaceVisible: boolean("marketplace_visible").notNull().default(true),
     marketplaceWhatsappPhone: text("marketplace_whatsapp_phone"),
+    listingVisibility: text("listing_visibility").notNull().default("public"),
+    isLuxury: boolean("is_luxury").notNull().default(false),
+    promotedUntil: timestamp("promoted_until", { withTimezone: true }),
+    promotionKind: text("promotion_kind"),
 
     guestContactEmail: text("guest_contact_email"),
     guestContactPhone: text("guest_contact_phone"),
@@ -1329,6 +1505,14 @@ export const schema = {
   guestListingAttempts,
   marketplaceSavedSearches,
   marketplaceSavedSearchAlerts,
+  marketplacePriceSnapshots,
+  marketplaceArticles,
+  marketplacePromotionPackages,
+  marketplaceListingPromotions,
+  marketplaceListingReports,
+  marketplaceValuationRequests,
+  propertyDevelopments,
+  propertyDevelopmentUnits,
   marketplaceSavedSearchAttempts,
   sessions,
   accounts,

@@ -91,11 +91,14 @@ describe("schema and migrations agree", () => {
           "buyer_shortlist_items",
           "deal_commission_splits",
           "document_templates",
+          "marketplace_listing_promotions",
+          "property_developments",
+          "property_development_units",
         ],
       ],
     );
 
-    expect(result.rows).toHaveLength(37);
+    expect(result.rows).toHaveLength(40);
     for (const row of result.rows) {
       expect(
         row.relrowsecurity,

@@ -14,6 +14,7 @@ export type MarketplaceAiListingCard = {
   sizeSqm?: string | null;
   furnished?: boolean;
   amenities?: string[];
+  matchReasons?: string[];
 };
 
 export type PropertySearchStateClient = {

@@ -117,6 +117,9 @@ const schema = z.object({
 
   STRIPE_SECRET_KEY: z.string().min(1).optional(),
   STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+
+  /** Optional OSRM-compatible router base URL for travel-time search. */
+  OSRM_BASE_URL: z.string().url().optional(),
 }).transform((data) => ({
   ...data,
   SMTP_PASS: data.SMTP_PASS || data.SMTP_PASSWORD,

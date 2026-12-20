@@ -6,7 +6,7 @@ function listingHasAmenity(item: PublicListingSummary, amenity: Amenity): boolea
   return item.amenities.includes(amenity);
 }
 
-function listingHasParking(item: PublicListingSummary): boolean {
+export function listingHasParking(item: PublicListingSummary): boolean {
   if (item.parking?.trim()) return true;
   return listingHasAmenity(item, "garage");
 }

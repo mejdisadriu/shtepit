@@ -1,7 +1,7 @@
 import { MarketplaceInquiryForm } from "@/components/marketplace/inquiry-form";
 import { ListingWhatsAppPill } from "@/components/marketplace/listing-whatsapp-pill";
 import { RequestViewingForm } from "@/components/marketplace/request-viewing-form";
-import { ReportListingButton } from "@/components/marketplace/report-listing-button";
+import { ListingReportForm } from "@/components/marketplace/listing-report-form";
 import { env } from "@/lib/config/env";
 import { buildListingWhatsAppHrefForListing } from "@/lib/marketplace/whatsapp-inquiry";
 import type { PublicListingDetail } from "@/lib/marketplace/queries";
@@ -77,8 +77,8 @@ export function ListingContactCard({
       </div>
 
       {showReportBelow ? (
-        <div className="mt-3 flex justify-center">
-          <ReportListingButton propertyId={listing.id} />
+        <div className="mt-3 flex flex-col items-center">
+          <ListingReportForm propertyId={listing.id} />
         </div>
       ) : null}
     </div>

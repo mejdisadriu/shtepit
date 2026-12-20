@@ -13,6 +13,10 @@ export type SavedSearchCriteria = {
   bedroomsMax: number | null;
   preferredLocations: string[];
   requirements: string | null;
+  drawArea?: string | null;
+  centerLat?: number | null;
+  centerLng?: number | null;
+  radiusKm?: number | null;
 };
 
 export const EMPTY_SAVED_SEARCH_CRITERIA: SavedSearchCriteria = {

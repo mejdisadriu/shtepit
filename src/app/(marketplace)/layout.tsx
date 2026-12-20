@@ -6,6 +6,7 @@ import {
   MarketplaceIntroProvider,
   MarketplacePageChrome,
 } from "@/components/marketplace/marketplace-intro";
+import { MarketplaceDiscoverNav } from "@/components/marketplace/marketplace-discover-nav";
 import { MarketplaceCopyright } from "@/components/marketplace/marketplace-footer";
 import { MarketplaceTranslatableFooterLine } from "@/components/marketplace/marketplace-translatable-footer";
 import { MarketplaceThemeProvider } from "@/components/marketplace/marketplace-theme-provider";
@@ -44,9 +45,12 @@ export default function MarketplaceLayout({ children }: { children: ReactNode })
             {children}
           </main>
           <footer className="spatial-site-footer relative z-[1] border-t border-border/60">
-            <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-              <MarketplaceTranslatableFooterLine />
-              <MarketplaceCopyright />
+            <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
+              <MarketplaceDiscoverNav />
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <MarketplaceTranslatableFooterLine />
+                <MarketplaceCopyright />
+              </div>
             </div>
           </footer>
         </MarketplacePageChrome>

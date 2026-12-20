@@ -11,7 +11,7 @@
 
 ## Database
 
-Migration: `src/lib/db/migrations/0020_platform_admin.sql`
+Migration: `src/lib/db/migrations/0021_platform_admin.sql` (after `0020_marketplace_expansion.sql` on `main`)
 
 Key tables: `platform_staff`, `property_moderation_events`, `platform_listing_reports`, `platform_audit_events`, `promotion_packages`, `promotion_orders`, `property_promotions`.
 

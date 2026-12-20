@@ -495,6 +495,16 @@ function buildFilters(
     );
   }
 
+  if (query.listingVisibility) {
+    parts.push(eq(properties.listingVisibility, query.listingVisibility));
+  } else {
+    parts.push(eq(properties.listingVisibility, "public"));
+  }
+
+  if (query.luxury) {
+    parts.push(eq(properties.isLuxury, true));
+  }
+
   if (query.q.trim()) {
     const locationSegments = splitSearchLocationsForQuery(query.q);
     const textMatch = (segment: string) => {
@@ -536,16 +546,17 @@ function buildFilters(
 
 function sortClause(query: MarketplaceListQuery) {
   const dir = query.dir === "asc" ? asc : desc;
+  const promotionBoost = sql`(case when ${properties.promotedUntil} is not null and ${properties.promotedUntil} > now() then 1 else 0 end) desc`;
   const pricePerSqm = sql`(${properties.price}::numeric / NULLIF(${properties.sizeSqm}::numeric, 0))`;
   switch (query.sort) {
     case "price":
-      return [dir(properties.price), desc(properties.publishedAt)];
+      return [promotionBoost, dir(properties.price), desc(properties.publishedAt)];
     case "pricePerSqm":
-      return [dir(pricePerSqm), desc(properties.publishedAt)];
+      return [promotionBoost, dir(pricePerSqm), desc(properties.publishedAt)];
     case "newest":
-      return [desc(properties.publishedAt), desc(properties.createdAt)];
+      return [promotionBoost, desc(properties.publishedAt), desc(properties.createdAt)];
     default:
-      return [desc(properties.publishedAt), desc(properties.updatedAt)];
+      return [promotionBoost, desc(properties.publishedAt), desc(properties.updatedAt)];
   }
 }
 
@@ -759,6 +770,7 @@ export async function getSimilarPublicListings(
     page: 1,
     pageSize: limit + 4,
     view: "grid",
+    luxury: undefined,
     city: source.city ? resolveKosovoCity(source.city) ?? undefined : undefined,
     propertyType: (source.propertyType as MarketplaceListQuery["propertyType"]) ?? undefined,
     transactionType:

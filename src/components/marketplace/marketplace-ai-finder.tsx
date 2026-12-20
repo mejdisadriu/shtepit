@@ -261,6 +261,13 @@ export function MarketplaceAiFinderDialog({
                                 {price}
                                 <span className="font-normal text-muted-foreground"> · {tx}</span>
                               </span>
+                              {listing.matchReasons && listing.matchReasons.length > 0 ? (
+                                <ul className="mt-1 space-y-0.5 text-[10px] leading-snug text-muted-foreground">
+                                  {listing.matchReasons.map((reason) => (
+                                    <li key={reason}>• {reason}</li>
+                                  ))}
+                                </ul>
+                              ) : null}
                             </span>
                             <ArrowUpRight className="size-4 shrink-0 opacity-60" aria-hidden />
                           </Link>
