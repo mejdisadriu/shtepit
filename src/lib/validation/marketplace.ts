@@ -30,6 +30,14 @@ export const marketplaceListQuerySchema = z.object({
   radiusKm: z.coerce.number().min(0.05).max(500).optional(),
   /** Closed freehand polygon: `lat,lng;lat,lng;…` */
   drawArea: z.string().trim().max(8000).optional(),
+  listingVisibility: z.enum(["public", "exclusive", "limited"]).optional(),
+  luxury: z
+    .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("1"), z.literal("0")])
+    .optional()
+    .transform((v) => {
+      if (v === undefined) return undefined;
+      return v === true || v === "true" || v === "1";
+    }),
 }).refine(
   (data) => {
     const hasCenter = data.centerLat !== undefined || data.centerLng !== undefined;
@@ -81,6 +89,8 @@ export function marketplaceQueryString(
   if (q.centerLng !== undefined) params.set("centerLng", String(q.centerLng));
   if (q.radiusKm !== undefined) params.set("radiusKm", String(q.radiusKm));
   if (q.drawArea?.trim()) params.set("drawArea", q.drawArea.trim());
+  if (q.listingVisibility) params.set("listingVisibility", q.listingVisibility);
+  if (q.luxury) params.set("luxury", "1");
   const s = params.toString();
   return s ? `?${s}` : "";
 }

@@ -40,6 +40,10 @@ export function prefillSavedSearchFromListQuery(
     bedroomsMax: null,
     preferredLocations: locations,
     requirements: buildRequirementsFromQuery(query, parsed),
+    drawArea: query.drawArea?.trim() || null,
+    centerLat: query.centerLat ?? null,
+    centerLng: query.centerLng ?? null,
+    radiusKm: query.radiusKm ?? null,
   };
 }
 

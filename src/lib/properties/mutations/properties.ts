@@ -16,6 +16,7 @@ import {
   maybeNotifySavedSearchAlertsOnEligibilityChange,
 } from "@/lib/marketplace/public-eligibility";
 import { regenerateMatchesForProperty } from "@/lib/matching/service";
+import { recordMarketplacePriceSnapshot } from "@/lib/marketplace/price-snapshots";
 import { logPropertyActivity } from "@/lib/properties/activity-log";
 import {
   PROPERTY_STATUS_LABELS,
@@ -224,6 +225,19 @@ export async function updateProperty(
         actorUserId: context.user.id,
         metadata: { from: existing.price, to: data.price },
       });
+      if (data.price) {
+        await recordMarketplacePriceSnapshot(tx, {
+          organizationId: context.organization.id,
+          propertyId,
+          price: data.price,
+          currency: data.currency,
+          city: data.city,
+          neighborhood: data.neighborhood,
+          propertyType: data.propertyType,
+          transactionType: data.transactionType,
+          sizeSqm: data.sizeSqm,
+        });
+      }
     }
   });
 

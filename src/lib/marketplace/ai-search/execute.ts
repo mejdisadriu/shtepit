@@ -10,6 +10,7 @@ import {
   type PublicListingSummary,
 } from "@/lib/marketplace/queries";
 import type { MarketplaceAiListingCard } from "@/lib/marketplace/ai-finder-types";
+import { buildListingMatchReasons } from "@/lib/marketplace/ai-search/match-reasons";
 import { matchesHardRequirements, scoreListing } from "@/lib/marketplace/ai-search/rank";
 import { listingPublicPath } from "@/lib/routing/site-paths";
 import { resolveKosovoCity } from "@/lib/geo/kosovo-cities";
@@ -21,7 +22,11 @@ export type RankedListing = {
   card: MarketplaceAiListingCard;
 };
 
-function toCard(item: PublicListingSummary): MarketplaceAiListingCard {
+function toCard(
+  item: PublicListingSummary,
+  state: PropertySearchState,
+  language: "sq" | "en",
+): MarketplaceAiListingCard {
   return {
     id: item.id,
     href: listingPublicPath(item.id),
@@ -36,6 +41,7 @@ function toCard(item: PublicListingSummary): MarketplaceAiListingCard {
     sizeSqm: item.sizeSqm,
     furnished: item.furnished,
     amenities: item.amenities,
+    matchReasons: buildListingMatchReasons(item, state, language),
   };
 }
 
@@ -55,6 +61,7 @@ function stateToQuery(state: PropertySearchState, overrides?: Partial<Marketplac
     page: 1,
     pageSize: 24,
     view: "grid",
+    luxury: false,
     ...overrides,
   };
 }
@@ -69,13 +76,18 @@ export type PropertySearchExecution = {
 export async function executePropertySearch(
   state: PropertySearchState,
 ): Promise<PropertySearchExecution> {
+  const language = state.replyLanguage ?? "sq";
   let relaxed = false;
   let relaxedMaxPrice: number | undefined;
 
   let result = await searchPublicListings(stateToQuery(state));
   let filtered = result.items.filter((item) => matchesHardRequirements(item, state));
   let ranked = filtered
-    .map((item) => ({ item, score: scoreListing(item, state), card: toCard(item) }))
+    .map((item) => ({
+      item,
+      score: scoreListing(item, state),
+      card: toCard(item, state, language),
+    }))
     .sort((a, b) => b.score - a.score);
 
   if (ranked.length === 0 && state.maxPrice !== undefined) {
@@ -86,7 +98,11 @@ export async function executePropertySearch(
     );
     filtered = result.items.filter((item) => matchesHardRequirements(item, { ...state, maxPrice: relaxedMaxPrice }));
     ranked = filtered
-      .map((item) => ({ item, score: scoreListing(item, state), card: toCard(item) }))
+      .map((item) => ({
+        item,
+        score: scoreListing(item, state),
+        card: toCard(item, state, language),
+      }))
       .sort((a, b) => b.score - a.score);
   }
 
@@ -103,8 +119,13 @@ export function rankListingsForState(
   items: PublicListingSummary[],
   state: PropertySearchState,
 ): RankedListing[] {
+  const language = state.replyLanguage ?? "sq";
   return items
     .filter((item) => matchesHardRequirements(item, state))
-    .map((item) => ({ item, score: scoreListing(item, state), card: toCard(item) }))
+    .map((item) => ({
+      item,
+      score: scoreListing(item, state),
+      card: toCard(item, state, language),
+    }))
     .sort((a, b) => b.score - a.score);
 }

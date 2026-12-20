@@ -7,6 +7,8 @@ import {
   Circle,
   MapContainer,
   Marker,
+  Polygon,
+  Polyline,
   Popup,
   TileLayer,
   useMap,
@@ -29,7 +31,19 @@ import type {
   PublicMapListingsResult,
 } from "@/lib/marketplace/queries";
 import { formatRadiusLabel } from "@/lib/marketplace/geo-search";
-import { MARKETPLACE_MAP_DRAW_PARAM } from "@/lib/marketplace/map-browse-nav";
+import {
+  MARKETPLACE_MAP_DRAW_PARAM,
+  MARKETPLACE_MAP_POLYGON_DRAW_PARAM,
+} from "@/lib/marketplace/map-browse-nav";
+import {
+  encodeDrawAreaParam,
+  parseDrawAreaParam,
+  type GeoPoint,
+} from "@/lib/marketplace/draw-area-polygon";
+import {
+  FreehandPolygonDrawHandler,
+  MapDrawInteractionMode,
+} from "@/components/marketplace/map-freehand-draw";
 import { formatPropertyPrice } from "@/lib/properties/domain";
 import {
   marketplaceQueryString,
@@ -290,6 +304,8 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
   const [drawing, setDrawing] = useState(false);
+  const [drawingPolygon, setDrawingPolygon] = useState(false);
+  const [polygonPreview, setPolygonPreview] = useState<GeoPoint[]>([]);
   const [previewCircle, setPreviewCircle] = useState<MapCircle | null>(null);
   const mapDrawBootstrapped = useRef(false);
 
@@ -297,9 +313,21 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
     if (mapDrawBootstrapped.current) return;
     mapDrawBootstrapped.current = true;
     const params = new URLSearchParams(window.location.search);
-    if (params.get(MARKETPLACE_MAP_DRAW_PARAM) !== "1") return;
-    queueMicrotask(() => setDrawing(true));
-    params.delete(MARKETPLACE_MAP_DRAW_PARAM);
+    const hadCircleDraw = params.get(MARKETPLACE_MAP_DRAW_PARAM) === "1";
+    const hadPolygonDraw = params.get(MARKETPLACE_MAP_POLYGON_DRAW_PARAM) === "1";
+    if (!hadCircleDraw && !hadPolygonDraw) return;
+
+    if (hadCircleDraw) {
+      queueMicrotask(() => setDrawing(true));
+      params.delete(MARKETPLACE_MAP_DRAW_PARAM);
+    }
+    if (hadPolygonDraw) {
+      queueMicrotask(() => {
+        setDrawingPolygon(true);
+        setDrawing(false);
+      });
+      params.delete(MARKETPLACE_MAP_POLYGON_DRAW_PARAM);
+    }
     const rest = params.toString();
     router.replace(`/${rest ? `?${rest}` : ""}#listings`, { scroll: false });
   }, [router]);
@@ -320,6 +348,19 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
   }, [query.centerLat, query.centerLng, query.radiusKm]);
 
   const activeCircle = previewCircle ?? circleFromQuery;
+
+  const polygonFromQuery = useMemo(() => {
+    if (!query.drawArea?.trim()) return null;
+    return parseDrawAreaParam(query.drawArea);
+  }, [query.drawArea]);
+
+  const polygonPositions = useMemo(
+    () =>
+      polygonFromQuery
+        ? polygonFromQuery.map((p) => [p.lat, p.lng] as [number, number])
+        : [],
+    [polygonFromQuery],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -361,6 +402,26 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
           centerLat: circle?.lat,
           centerLng: circle?.lng,
           radiusKm: circle?.radiusKm,
+          drawArea: undefined,
+        })}#listings`,
+        { scroll: false },
+      );
+    },
+    [query, router],
+  );
+
+  const pushPolygonQuery = useCallback(
+    (polygon: GeoPoint[] | null) => {
+      setPolygonPreview([]);
+      router.replace(
+        `/${marketplaceQueryString({
+          ...query,
+          view: "map",
+          page: 1,
+          drawArea: polygon ? encodeDrawAreaParam(polygon) : undefined,
+          centerLat: undefined,
+          centerLng: undefined,
+          radiusKm: undefined,
         })}#listings`,
         { scroll: false },
       );
@@ -370,8 +431,11 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
 
   const clearArea = () => {
     setDrawing(false);
+    setDrawingPolygon(false);
     setPreviewCircle(null);
+    setPolygonPreview([]);
     pushGeoQuery(null);
+    if (query.drawArea) pushPolygonQuery(null);
   };
 
   const onNearMe = () => {
@@ -406,18 +470,35 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
           size="sm"
           onClick={() => {
             setGeoMessage(null);
+            setDrawingPolygon(false);
             setDrawing((v) => !v);
             setPreviewCircle(null);
+            setPolygonPreview([]);
           }}
         >
           <Pencil className="size-4" aria-hidden />
           {drawing ? t.browse.mapDrawingHint : t.browse.mapDrawArea}
         </Button>
+        <Button
+          type="button"
+          variant={drawingPolygon ? "primary" : "secondary"}
+          size="sm"
+          onClick={() => {
+            setGeoMessage(null);
+            setDrawing(false);
+            setPreviewCircle(null);
+            setDrawingPolygon((v) => !v);
+            setPolygonPreview([]);
+          }}
+        >
+          <Pencil className="size-4" aria-hidden />
+          {drawingPolygon ? t.browse.mapPolygonDrawingHint : t.browse.mapPolygonDraw}
+        </Button>
         <Button type="button" variant="secondary" size="sm" onClick={onNearMe}>
           <Crosshair className="size-4" aria-hidden />
           {t.browse.mapNearMe}
         </Button>
-        {activeCircle ? (
+        {activeCircle || polygonFromQuery ? (
           <Button type="button" variant="ghost" size="sm" onClick={clearArea}>
             <Eraser className="size-4" aria-hidden />
             {t.browse.mapClearArea}
@@ -457,6 +538,7 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
         >
           <MapThemeTileLayer />
           <MapViewportSync items={items} circle={activeCircle} />
+          <MapDrawInteractionMode drawActive={drawingPolygon} />
           <CircleDrawHandler
             enabled={drawing}
             onPreview={setPreviewCircle}
@@ -465,6 +547,31 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
               pushGeoQuery(circle);
             }}
           />
+          <FreehandPolygonDrawHandler
+            active={drawingPolygon}
+            onStroke={setPolygonPreview}
+            onComplete={(polygon) => {
+              setDrawingPolygon(false);
+              pushPolygonQuery(polygon);
+            }}
+          />
+          {polygonPreview.length >= 2 ? (
+            <Polyline
+              positions={polygonPreview.map((p) => [p.lat, p.lng] as [number, number])}
+              pathOptions={{ color: "var(--brand)", weight: 3, opacity: 0.85 }}
+            />
+          ) : null}
+          {polygonPositions.length >= 3 ? (
+            <Polygon
+              positions={polygonPositions}
+              pathOptions={{
+                color: "var(--brand)",
+                fillColor: "var(--brand)",
+                fillOpacity: 0.12,
+                weight: 2,
+              }}
+            />
+          ) : null}
           {activeCircle ? (
             <Circle
               center={[activeCircle.lat, activeCircle.lng]}
@@ -495,7 +602,7 @@ export function MarketplaceMapInner({ query }: { query: MarketplaceListQuery }) 
         <p className="text-[13px] tabular-nums text-muted-foreground">
           {data.totalOnMap}{" "}
           {data.totalOnMap === 1 ? t.browse.mapPinOne : t.browse.mapPinMany}
-          {activeCircle ? ` · ${t.browse.mapFilteredByArea}` : ""}
+          {activeCircle || polygonFromQuery ? ` · ${t.browse.mapFilteredByArea}` : ""}
         </p>
       ) : null}
     </div>

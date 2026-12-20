@@ -400,6 +400,16 @@ function buildFilters(
     parts.push(gte(properties.bathrooms, String(parsed.bathroomsMin)));
   }
 
+  if (query.listingVisibility) {
+    parts.push(eq(properties.listingVisibility, query.listingVisibility));
+  } else {
+    parts.push(eq(properties.listingVisibility, "public"));
+  }
+
+  if (query.luxury) {
+    parts.push(eq(properties.isLuxury, true));
+  }
+
   if (query.q.trim()) {
     const locationSegments = splitSearchLocationsForQuery(query.q);
     const textMatch = (segment: string) => {
@@ -441,13 +451,14 @@ function buildFilters(
 
 function sortClause(query: MarketplaceListQuery) {
   const dir = query.dir === "asc" ? asc : desc;
+  const promotionBoost = sql`(case when ${properties.promotedUntil} is not null and ${properties.promotedUntil} > now() then 1 else 0 end) desc`;
   switch (query.sort) {
     case "price":
-      return [dir(properties.price), desc(properties.publishedAt)];
+      return [promotionBoost, dir(properties.price), desc(properties.publishedAt)];
     case "newest":
-      return [desc(properties.publishedAt), desc(properties.createdAt)];
+      return [promotionBoost, desc(properties.publishedAt), desc(properties.createdAt)];
     default:
-      return [desc(properties.publishedAt), desc(properties.updatedAt)];
+      return [promotionBoost, desc(properties.publishedAt), desc(properties.updatedAt)];
   }
 }
 

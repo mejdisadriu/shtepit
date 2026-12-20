@@ -51,6 +51,13 @@ function criteriaFromForm(data: SavedSearchFormInput): SavedSearchCriteria {
     bedroomsMax: data.bedroomsMax,
     preferredLocations: data.preferredLocations,
     requirements: data.requirements,
+    drawArea: data.drawArea?.trim() || null,
+    centerLat: data.centerLat ?? null,
+    centerLng: data.centerLng ?? null,
+    radiusKm:
+      data.radiusKm != null && Number.isFinite(Number(data.radiusKm))
+        ? Number(data.radiusKm)
+        : null,
   };
 }
 

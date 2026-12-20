@@ -15,8 +15,11 @@ import { ListingGallerySection } from "@/components/marketplace/listing-gallery-
 import { ListingLocationMap } from "@/components/marketplace/listing-map";
 import { ListingSectionDivider } from "@/components/marketplace/listing-section-divider";
 import { ListingReviewsSection } from "@/components/marketplace/listing-reviews-section";
+import { ListingPriceHistorySection } from "@/components/marketplace/listing-price-history";
+import { AddToCompareButton } from "@/components/marketplace/compare-listings-client";
 import { formatListingUpdatedLine } from "@/lib/marketplace/listing-detail";
 import { getPublicListingById } from "@/lib/marketplace/queries";
+import { getPublicPriceHistoryForListing } from "@/lib/marketplace/public-price-history";
 import { getDb } from "@/lib/db/client";
 import { loadPublicListingReviewsForPage } from "@/lib/reviews/queries";
 import { AMENITY_LABELS } from "@/lib/properties/domain";
@@ -50,11 +53,10 @@ export default async function MarketplaceListingPage({
   if (!listing) notFound();
 
   const db = getDb();
-  const { summary: reviewSummary, reviews: reviewPage } = await loadPublicListingReviewsForPage(
-    propertyId,
-    db,
-    { limit: 8 },
-  );
+  const [{ summary: reviewSummary, reviews: reviewPage }, priceHistory] = await Promise.all([
+    loadPublicListingReviewsForPage(propertyId, db, { limit: 8 }),
+    getPublicPriceHistoryForListing(listing.organizationId, propertyId),
+  ]);
 
   const hasMap = Boolean(listing.latitude && listing.longitude);
   const locationLabel = [
@@ -86,6 +88,9 @@ export default async function MarketplaceListingPage({
       <ListingGallerySection images={listing.images} title={listing.title} propertyId={listing.id} />
 
       <ListingDetailHeader listing={listing} hasMap={hasMap} whatsappHref={whatsappHref} />
+      <div className="mt-2">
+        <AddToCompareButton propertyId={listing.id} />
+      </div>
       <ListingDetailSpecRow listing={listing} />
 
       <div className="mt-8 lg:hidden">
@@ -120,6 +125,13 @@ export default async function MarketplaceListingPage({
                 labels={AMENITY_LABELS as Record<string, string>}
               />
             </section>
+          ) : null}
+
+          {priceHistory.length > 0 ? (
+            <>
+              <ListingSectionDivider />
+              <ListingPriceHistorySection entries={priceHistory} currency={listing.currency} />
+            </>
           ) : null}
 
           {hasMap ? (

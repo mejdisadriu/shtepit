@@ -111,6 +111,9 @@ const schema = z.object({
 
   NOTARY_REMINDER_HOURS_BEFORE: z.coerce.number().int().min(1).max(168).optional().default(24),
   VIEWING_REMINDER_HOURS_BEFORE: z.coerce.number().int().min(1).max(168).optional().default(2),
+
+  /** Optional OSRM-compatible router base URL for travel-time search. */
+  OSRM_BASE_URL: z.string().url().optional(),
 }).transform((data) => ({
   ...data,
   SMTP_PASS: data.SMTP_PASS || data.SMTP_PASSWORD,

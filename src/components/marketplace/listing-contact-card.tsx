@@ -1,9 +1,7 @@
-import { Flag } from "lucide-react";
-
 import { MarketplaceInquiryForm } from "@/components/marketplace/inquiry-form";
 import { ListingWhatsAppPill } from "@/components/marketplace/listing-whatsapp-pill";
 import { RequestViewingForm } from "@/components/marketplace/request-viewing-form";
-import { ListingComingSoonButton } from "@/components/marketplace/listing-coming-soon-control";
+import { ListingReportForm } from "@/components/marketplace/listing-report-form";
 import { env } from "@/lib/config/env";
 import { buildListingWhatsAppHrefForListing } from "@/lib/marketplace/whatsapp-inquiry";
 import type { PublicListingDetail } from "@/lib/marketplace/queries";
@@ -75,11 +73,8 @@ export function ListingContactCard({
       </div>
 
       {showReportBelow ? (
-        <div className="mt-3 flex justify-center">
-          <ListingComingSoonButton variant="link">
-            <Flag className="size-3.5" aria-hidden />
-            Report listing
-          </ListingComingSoonButton>
+        <div className="mt-3 flex flex-col items-center">
+          <ListingReportForm propertyId={listing.id} />
         </div>
       ) : null}
     </div>

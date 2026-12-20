@@ -8,6 +8,7 @@ import { marketplaceBrowseHref } from "@/lib/routing/site-paths";
 
 /** One-shot flag: open map view with circle draw mode active (stripped after mount). */
 export const MARKETPLACE_MAP_DRAW_PARAM = "mapDraw";
+export const MARKETPLACE_MAP_POLYGON_DRAW_PARAM = "mapDrawPoly";
 
 export function mergeHeroFormIntoListQuery(
   base: MarketplaceListQuery,

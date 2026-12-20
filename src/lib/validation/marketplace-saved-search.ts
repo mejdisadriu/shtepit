@@ -55,6 +55,10 @@ export const savedSearchFormSchema = z
       .or(z.literal(""))
       .transform((v) => (v === "" ? null : v ?? null)),
     website: z.string().max(0).optional().or(z.literal("")),
+    drawArea: z.string().trim().max(8000).optional().or(z.literal("")),
+    centerLat: z.coerce.number().optional(),
+    centerLng: z.coerce.number().optional(),
+    radiusKm: z.coerce.number().optional(),
   })
   .superRefine((data, ctx) => {
     const min = data.budgetMin === null ? null : Number(data.budgetMin);
