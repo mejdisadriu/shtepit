@@ -76,6 +76,7 @@ beforeAll(async () => {
       price: "150000",
       city: "Pristina",
       marketplaceVisible: true,
+      listingModerationStatus: "approved",
       listingAgentId: AGENT,
       publishedAt: new Date(),
       createdById: AGENT,

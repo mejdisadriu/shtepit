@@ -111,6 +111,12 @@ const schema = z.object({
 
   NOTARY_REMINDER_HOURS_BEFORE: z.coerce.number().int().min(1).max(168).optional().default(24),
   VIEWING_REMINDER_HOURS_BEFORE: z.coerce.number().int().min(1).max(168).optional().default(2),
+
+  /** Comma-separated emails granted super_admin until added to platform_staff. */
+  PLATFORM_ADMIN_EMAILS: z.string().optional(),
+
+  STRIPE_SECRET_KEY: z.string().min(1).optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
 }).transform((data) => ({
   ...data,
   SMTP_PASS: data.SMTP_PASS || data.SMTP_PASSWORD,

@@ -21,7 +21,7 @@ import {
   PROPERTY_STATUS_LABELS,
   type PropertyStatus,
 } from "@/lib/properties/domain";
-import { properties } from "@/lib/db/schema";
+import { properties, propertyModerationEvents } from "@/lib/db/schema";
 import { withOrgContext } from "@/lib/db/tenant";
 import { ForbiddenError, NotFoundError } from "@/lib/errors";
 import type { propertyFormSchema } from "@/lib/validation/properties";
@@ -45,6 +45,11 @@ async function getAccess(organizationId: string, propertyId: string) {
       .limit(1);
     return row ?? null;
   });
+}
+
+function moderationStatusForPublish(status: PropertyForm["status"]): string {
+  if (status === "active") return "pending_review";
+  return "draft";
 }
 
 function rowToValues(data: PropertyForm, organizationId: string, context: OrgContext) {
@@ -77,6 +82,7 @@ function rowToValues(data: PropertyForm, organizationId: string, context: OrgCon
     marketplaceVisible: data.marketplaceVisible ?? true,
     marketplaceWhatsappPhone: data.marketplaceWhatsappPhone,
     createdById: context.user.id,
+    listingModerationStatus: moderationStatusForPublish(data.status),
   };
 }
 
@@ -112,6 +118,17 @@ export async function createProperty(
       summary: `${data.title} was created`,
       actorUserId: context.user.id,
     });
+
+    if (data.status === "active") {
+      await tx.insert(propertyModerationEvents).values({
+        propertyId: row!.id,
+        organizationId: context.organization.id,
+        actorUserId: context.user.id,
+        action: "submitted",
+        fromStatus: "draft",
+        toStatus: "pending_review",
+      });
+    }
 
     return row!.id;
   });
@@ -191,8 +208,16 @@ export async function updateProperty(
             ? { archivedAt: null }
             : {}),
         ...(data.status === "active" && existing.status !== "active"
-          ? { publishedAt: new Date() }
+          ? {
+              publishedAt: new Date(),
+              listingModerationStatus: "pending_review",
+            }
           : {}),
+        ...(data.status !== "active" && data.status !== existing.status
+          ? { listingModerationStatus: "draft" }
+          : data.status === "active"
+            ? {}
+            : {}),
       })
       .where(eq(properties.id, propertyId));
 
@@ -308,6 +333,13 @@ export async function setPropertyStatus(
 
   const beforePublic = await loadPropertyPublicSnapshot(context.organization.id, propertyId);
 
+  const moderationPatch =
+    status === "active"
+      ? existing.status !== "active"
+        ? { listingModerationStatus: "pending_review" as const }
+        : {}
+      : { listingModerationStatus: "draft" as const };
+
   await withOrgContext(context.organization.id, async (tx) => {
     await tx
       .update(properties)
@@ -315,8 +347,20 @@ export async function setPropertyStatus(
         status,
         archivedAt: status === "archived" ? new Date() : null,
         publishedAt: status === "active" ? new Date() : undefined,
+        ...moderationPatch,
       })
       .where(eq(properties.id, propertyId));
+
+    if (status === "active" && existing.status !== "active") {
+      await tx.insert(propertyModerationEvents).values({
+        propertyId,
+        organizationId: context.organization.id,
+        actorUserId: context.user.id,
+        action: "submitted",
+        fromStatus: "draft",
+        toStatus: "pending_review",
+      });
+    }
 
     await logPropertyActivity(tx, {
       organizationId: context.organization.id,

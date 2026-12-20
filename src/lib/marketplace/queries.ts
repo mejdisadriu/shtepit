@@ -22,6 +22,7 @@ import {
   organizations,
   properties,
   propertyMedia,
+  propertyPromotions,
 } from "@/lib/db/schema";
 import type { Database } from "@/lib/db/client";
 import { withMarketplacePublicRead, runInMarketplacePublicRead, type AppTransaction } from "@/lib/db/tenant";
@@ -316,6 +317,39 @@ export async function getFeaturedPublicListings(
     : withMarketplacePublicRead;
 
   return run(async (tx) => {
+    const promotedIds = await tx
+      .select({ propertyId: propertyPromotions.propertyId })
+      .from(propertyPromotions)
+      .where(
+        and(
+          eq(propertyPromotions.active, true),
+          eq(propertyPromotions.tier, "homepage_featured"),
+          sql`${propertyPromotions.expiresAt} > now()`,
+        ),
+      )
+      .orderBy(desc(propertyPromotions.startsAt))
+      .limit(limit);
+
+    const idList = promotedIds.map((r) => r.propertyId);
+    if (idList.length > 0) {
+      const promotedRows = await tx
+        .select({
+          property: properties,
+          org: organizations,
+          settings: organizationMarketplaceSettings,
+        })
+        .from(properties)
+        .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
+        .innerJoin(organizations, eq(organizations.id, properties.organizationId))
+        .where(inArray(properties.id, idList));
+
+      const summaries = await loadPublicListingSummaries(tx, promotedRows);
+      const ordered = idList
+        .map((id) => summaries.find((s) => s.id === id))
+        .filter(Boolean) as PublicListingSummary[];
+      if (ordered.length >= limit) return ordered.slice(0, limit);
+    }
+
     const rows = await tx
       .select({
         property: properties,

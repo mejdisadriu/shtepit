@@ -58,6 +58,7 @@ beforeAll(async () => {
       price: "350000",
       city: "Lisbon",
       marketplaceVisible: true,
+      listingModerationStatus: "approved",
       publishedAt: new Date(),
       createdById: USER_ON,
     });

@@ -1,0 +1,114 @@
+.platform-admin-shell {
+  --platform-sidebar-w: 15.5rem;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: var(--platform-sidebar-w) 1fr;
+  background: linear-gradient(160deg, #0c1428 0%, #121c34 40%, #0a101f 100%);
+  color: #e8eefc;
+}
+
+@media (max-width: 960px) {
+  .platform-admin-shell {
+    grid-template-columns: 1fr;
+  }
+  .platform-admin-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid rgba(148, 180, 255, 0.15);
+  }
+}
+
+.platform-admin-sidebar {
+  border-right: 1px solid rgba(148, 180, 255, 0.12);
+  background: rgba(8, 14, 28, 0.92);
+  padding: 1.25rem 1rem 2rem;
+}
+
+.platform-admin-brand {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(186, 200, 235, 0.65);
+  margin-bottom: 1rem;
+}
+
+.platform-admin-nav a {
+  display: block;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  color: rgba(220, 230, 255, 0.82);
+  text-decoration: none;
+}
+
+.platform-admin-nav a:hover,
+.platform-admin-nav a[data-active="true"] {
+  background: rgba(90, 130, 220, 0.22);
+  color: #fff;
+}
+
+.platform-admin-main {
+  padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem;
+  overflow-x: auto;
+}
+
+.platform-admin-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 180, 255, 0.14);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+}
+
+.platform-admin-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.platform-admin-stat {
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.platform-admin-muted {
+  color: rgba(186, 200, 235, 0.7);
+  font-size: 0.8rem;
+}
+
+.platform-admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.platform-admin-table th,
+.platform-admin-table td {
+  text-align: left;
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid rgba(148, 180, 255, 0.1);
+}
+
+.platform-admin-badge {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  background: rgba(90, 130, 220, 0.25);
+}
+
+.platform-admin-bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: 8rem;
+  margin-top: 0.75rem;
+}
+
+.platform-admin-bar {
+  flex: 1;
+  min-width: 2rem;
+  background: linear-gradient(180deg, #6b9fff 0%, #3d6fcc 100%);
+  border-radius: 0.35rem 0.35rem 0 0;
+}

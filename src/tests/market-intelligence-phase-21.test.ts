@@ -93,6 +93,7 @@ async function seedPublicListing(
       neighborhood: opts.neighborhood ?? null,
       sizeSqm: "100",
       marketplaceVisible: opts.visible ?? true,
+      listingModerationStatus: "approved",
       listingAgentId: USER_A,
       createdById: USER_A,
     });

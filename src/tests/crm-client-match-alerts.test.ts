@@ -79,6 +79,7 @@ beforeAll(async () => {
       propertyType: "apartment",
       bedrooms: 2,
       marketplaceVisible: false,
+      listingModerationStatus: "approved",
       listingAgentId: AGENT,
       createdById: AGENT,
       publishedAt: new Date(),
@@ -137,11 +138,15 @@ describe("CRM client match WhatsApp alerts", () => {
       status: "active",
       marketplaceVisible: false,
       orgMarketplaceEnabled: true,
+      listingModerationStatus: "approved",
+      agencyStatus: "active",
     };
     const after = {
       status: "active",
       marketplaceVisible: true,
       orgMarketplaceEnabled: true,
+      listingModerationStatus: "approved",
+      agencyStatus: "active",
     };
 
     await maybeNotifySavedSearchAlertsOnEligibilityChange(
