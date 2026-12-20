@@ -20,7 +20,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from "@/lib/crm/domain";
-import { TRANSACTION_TYPES, TRANSACTION_LABELS } from "@/lib/properties/domain";
+import {
+  AMENITIES,
+  AMENITY_LABELS,
+  TRANSACTION_TYPES,
+  TRANSACTION_LABELS,
+} from "@/lib/properties/domain";
+import { MarketplaceSearchHiddenFields } from "@/components/marketplace/marketplace-search-hidden-fields";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
 import { marketplaceQueryString } from "@/lib/validation/marketplace";
 
@@ -216,6 +222,78 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
         defaultValue={query.city ?? ""}
         anyOptionLabel={t.filters.any}
       />
+      <div className="space-y-1.5">
+        <label htmlFor={`${idPrefix}-neighborhood`} className="text-[12px] font-medium text-muted-foreground">
+          Neighborhood
+        </label>
+        <input
+          id={`${idPrefix}-neighborhood`}
+          name="neighborhood"
+          type="text"
+          maxLength={80}
+          className={inputClass}
+          defaultValue={query.neighborhood ?? ""}
+          placeholder="Optional"
+        />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SpatialNumberField
+          accent="bedrooms"
+          controlId="minSizeSqm"
+          id={`${idPrefix}-minSizeSqm`}
+          name="minSizeSqm"
+          label="Min m²"
+          min={0}
+          defaultValue={query.minSizeSqm ?? ""}
+        />
+        <SpatialNumberField
+          accent="bedrooms"
+          controlId="maxSizeSqm"
+          id={`${idPrefix}-maxSizeSqm`}
+          name="maxSizeSqm"
+          label="Max m²"
+          min={0}
+          defaultValue={query.maxSizeSqm ?? ""}
+        />
+      </div>
+      <div className="space-y-1.5">
+        <span className="text-[12px] font-medium text-muted-foreground">Furnishing</span>
+        <select
+          id={`${idPrefix}-furnished`}
+          name="furnished"
+          className={inputClass}
+          defaultValue={
+            query.furnished === true ? "true" : query.furnished === false ? "false" : "any"
+          }
+        >
+          <option value="any">{t.filters.any}</option>
+          <option value="true">Furnished</option>
+          <option value="false">Unfurnished</option>
+        </select>
+      </div>
+      <fieldset className="space-y-2">
+        <legend className="text-[12px] font-medium text-muted-foreground">Amenities</legend>
+        <div className="flex flex-wrap gap-2">
+          {AMENITIES.map((amenity) => {
+            const checked = query.amenities?.includes(amenity) ?? false;
+            return (
+              <label
+                key={amenity}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1.5 text-[12px] font-medium"
+              >
+                <input
+                  type="checkbox"
+                  name="amenities"
+                  value={amenity}
+                  defaultChecked={checked}
+                  className="size-3.5 rounded border-border"
+                />
+                {AMENITY_LABELS[amenity]}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor={`${idPrefix}-sort`} className="text-[12px] font-medium text-muted-foreground">
@@ -225,6 +303,7 @@ function FilterFields({ query, idPrefix }: { query: MarketplaceListQuery; idPref
             <option value="relevance">Relevance</option>
             <option value="price">Price</option>
             <option value="newest">Newest</option>
+            <option value="pricePerSqm">Price / m²</option>
           </select>
         </div>
         <div className="space-y-1.5">
@@ -286,6 +365,45 @@ function ActiveFilterChips({ query }: { query: MarketplaceListQuery }) {
       label: query.city,
       href: `/${marketplaceQueryString(query, { city: undefined, page: 1 })}`,
     });
+  }
+  if (query.neighborhood) {
+    chips.push({
+      label: query.neighborhood,
+      href: `/${marketplaceQueryString(query, { neighborhood: undefined, page: 1 })}`,
+    });
+  }
+  if (query.minSizeSqm !== undefined) {
+    chips.push({
+      label: `Min ${query.minSizeSqm} m²`,
+      href: `/${marketplaceQueryString(query, { minSizeSqm: undefined, page: 1 })}`,
+    });
+  }
+  if (query.maxSizeSqm !== undefined) {
+    chips.push({
+      label: `Max ${query.maxSizeSqm} m²`,
+      href: `/${marketplaceQueryString(query, { maxSizeSqm: undefined, page: 1 })}`,
+    });
+  }
+  if (query.furnished === true) {
+    chips.push({
+      label: "Furnished",
+      href: `/${marketplaceQueryString(query, { furnished: undefined, page: 1 })}`,
+    });
+  }
+  if (query.furnished === false) {
+    chips.push({
+      label: "Unfurnished",
+      href: `/${marketplaceQueryString(query, { furnished: undefined, page: 1 })}`,
+    });
+  }
+  if (query.amenities?.length) {
+    for (const amenity of query.amenities) {
+      const next = query.amenities.filter((a) => a !== amenity);
+      chips.push({
+        label: AMENITY_LABELS[amenity],
+        href: `/${marketplaceQueryString(query, { amenities: next.length ? next : undefined, page: 1 })}`,
+      });
+    }
   }
 
   if (chips.length === 0) return null;
@@ -365,15 +483,11 @@ export function MarketplaceBrowseFilters({ query }: { query: MarketplaceListQuer
 
       <SearchControlMachine label="Filter instruments" className="mt-1">
         <LiquidGlassSurface material="frosted" depth={2} className="filter-instrument-rail p-3 sm:p-4">
-          <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <input type="hidden" name="q" value={query.q} />
-            {query.transactionType ? (
-              <input type="hidden" name="transactionType" value={query.transactionType} />
-            ) : null}
-            {query.propertyType ? (
-              <input type="hidden" name="propertyType" value={query.propertyType} />
-            ) : null}
-            {query.view !== "grid" ? <input type="hidden" name="view" value={query.view} /> : null}
+            <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <MarketplaceSearchHiddenFields
+              query={query}
+              omit={["minPrice", "maxPrice", "bedroomsMin", "city", "transactionType", "propertyType"]}
+            />
             <SpatialNumberField
               accent="price"
               controlId="minPrice"

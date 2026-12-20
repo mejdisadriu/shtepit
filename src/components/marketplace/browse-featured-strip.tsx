@@ -17,7 +17,7 @@ export function MarketplaceFeaturedStrip({
     <section className={cn("shtepit-featured-strip", className)} aria-label="Featured homes">
       <div className="mb-3 flex items-end justify-between gap-2">
         <h2 className="shtepit-featured-strip__title">Featured homes</h2>
-        <Link href="#search-results" className="shtepit-text-link text-[12px]">
+        <Link href="#listings" className="shtepit-text-link text-[12px]">
           View all
         </Link>
       </div>

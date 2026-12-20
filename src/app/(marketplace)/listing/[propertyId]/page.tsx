@@ -15,8 +15,10 @@ import { ListingGallerySection } from "@/components/marketplace/listing-gallery-
 import { ListingLocationMap } from "@/components/marketplace/listing-map";
 import { ListingSectionDivider } from "@/components/marketplace/listing-section-divider";
 import { ListingReviewsSection } from "@/components/marketplace/listing-reviews-section";
+import { ListingRecentlyViewedTracker } from "@/components/marketplace/listing-recently-viewed-tracker";
+import { ListingSimilarSection } from "@/components/marketplace/listing-similar-section";
 import { formatListingUpdatedLine } from "@/lib/marketplace/listing-detail";
-import { getPublicListingById } from "@/lib/marketplace/queries";
+import { getPublicListingById, getSimilarPublicListings } from "@/lib/marketplace/queries";
 import { getDb } from "@/lib/db/client";
 import { loadPublicListingReviewsForPage } from "@/lib/reviews/queries";
 import { AMENITY_LABELS } from "@/lib/properties/domain";
@@ -49,6 +51,8 @@ export default async function MarketplaceListingPage({
   const listing = await getPublicListingById(propertyId);
   if (!listing) notFound();
 
+  const similar = await getSimilarPublicListings(propertyId, 6);
+
   const db = getDb();
   const { summary: reviewSummary, reviews: reviewPage } = await loadPublicListingReviewsForPage(
     propertyId,
@@ -69,6 +73,7 @@ export default async function MarketplaceListingPage({
 
   return (
     <ListingDetailContinuity listingId={listing.id}>
+    <ListingRecentlyViewedTracker propertyId={listing.id} />
     <MarketplaceListingAccent transactionType={listing.transactionType} />
     <div className="pb-4 listing-detail-stage">
       <nav className="mb-5 text-[13px] text-muted-foreground">
@@ -144,6 +149,10 @@ export default async function MarketplaceListingPage({
             <ListingContactCard listing={listing} showReportBelow />
           </div>
         </aside>
+      </div>
+
+      <div className="mt-12">
+        <ListingSimilarSection items={similar} />
       </div>
     </div>
     </ListingDetailContinuity>
