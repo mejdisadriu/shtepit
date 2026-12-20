@@ -53,6 +53,8 @@ export const users = pgTable("users", {
     }),
   /** Set at sign-up: drives default home (/account vs /agency). */
   accountKind: text("account_kind").$type<"private" | "agency" | null>(),
+  suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+  suspensionReason: text("suspension_reason"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -64,6 +66,17 @@ export const organizations = pgTable("organizations", {
   logo: text("logo"),
   metadata: text("metadata"),
   nameChangedAt: timestamp("name_changed_at", { withTimezone: true }),
+  agencyStatus: text("agency_status").notNull().default("active"),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  agencySuspensionReason: text("agency_suspension_reason"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const platformStaff = pgTable("platform_staff", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  role: text("role").notNull().default("moderator"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -705,6 +718,11 @@ export const properties = pgTable(
     guestContactPhone: text("guest_contact_phone"),
     guestClaimedAt: timestamp("guest_claimed_at", { withTimezone: true }),
 
+    listingModerationStatus: text("listing_moderation_status").notNull().default("draft"),
+    moderationRejectedReason: text("moderation_rejected_reason"),
+    moderatedAt: timestamp("moderated_at", { withTimezone: true }),
+    moderatedById: text("moderated_by_id").references(() => users.id, { onDelete: "set null" }),
+
     publishedAt: timestamp("published_at", { withTimezone: true }),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdById: text("created_by_id").references(() => users.id, {
@@ -718,6 +736,142 @@ export const properties = pgTable(
     index("properties_org_status_idx").on(table.organizationId, table.status),
     index("properties_org_city_idx").on(table.organizationId, table.city),
     index("properties_org_updated_idx").on(table.organizationId, table.updatedAt),
+    index("properties_listing_moderation_idx").on(
+      table.listingModerationStatus,
+      table.updatedAt,
+    ),
+  ],
+);
+
+export const propertyModerationEvents = pgTable(
+  "property_moderation_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    propertyId: uuid("property_id").notNull(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    actorUserId: text("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status"),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("property_moderation_events_property_idx").on(table.propertyId, table.createdAt)],
+);
+
+export const platformListingReports = pgTable(
+  "platform_listing_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    propertyId: uuid("property_id").notNull(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    reporterUserId: text("reporter_user_id").references(() => users.id, { onDelete: "set null" }),
+    reporterEmail: text("reporter_email"),
+    category: text("category").notNull(),
+    details: text("details"),
+    status: text("status").notNull().default("open"),
+    resolutionNote: text("resolution_note"),
+    resolvedById: text("resolved_by_id").references(() => users.id, { onDelete: "set null" }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("platform_listing_reports_status_idx").on(table.status, table.createdAt)],
+);
+
+export const platformAuditEvents = pgTable(
+  "platform_audit_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actorUserId: text("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    resourceType: text("resource_type").notNull(),
+    resourceId: text("resource_id"),
+    metadata: jsonb("metadata").notNull().default({}),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("platform_audit_events_created_idx").on(table.createdAt)],
+);
+
+export const promotionPackages = pgTable("promotion_packages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  priceCents: integer("price_cents").notNull(),
+  currency: text("currency").notNull().default("EUR"),
+  durationDays: integer("duration_days").notNull(),
+  tier: text("tier").notNull(),
+  features: jsonb("features").notNull().default([]),
+  active: boolean("active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const promotionOrders = pgTable(
+  "promotion_orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    packageId: uuid("package_id")
+      .notNull()
+      .references(() => promotionPackages.id),
+    propertyId: uuid("property_id").notNull(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    purchaserUserId: text("purchaser_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("pending_payment"),
+    amountCents: integer("amount_cents").notNull(),
+    currency: text("currency").notNull().default("EUR"),
+    paymentProvider: text("payment_provider"),
+    providerCheckoutId: text("provider_checkout_id"),
+    providerPaymentIntent: text("provider_payment_intent"),
+    providerReference: text("provider_reference"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    activatedAt: timestamp("activated_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    refundStatus: text("refund_status"),
+    refundReference: text("refund_reference"),
+    metadata: jsonb("metadata").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("promotion_orders_status_idx").on(table.status, table.createdAt),
+    index("promotion_orders_property_idx").on(table.propertyId, table.createdAt),
+  ],
+);
+
+export const propertyPromotions = pgTable(
+  "property_promotions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    propertyId: uuid("property_id").notNull(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => promotionOrders.id, { onDelete: "cascade" }),
+    tier: text("tier").notNull(),
+    city: text("city"),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("property_promotions_active_idx").on(table.active, table.expiresAt),
+    index("property_promotions_property_idx").on(table.propertyId, table.active),
   ],
 );
 
@@ -1396,6 +1550,13 @@ export const schema = {
   buyerShortlistItems,
   dealCommissionSplits,
   documentTemplates,
+  platformStaff,
+  propertyModerationEvents,
+  platformListingReports,
+  platformAuditEvents,
+  promotionPackages,
+  promotionOrders,
+  propertyPromotions,
 };
 
 export type OrganizationMarketplaceSettingsRow =

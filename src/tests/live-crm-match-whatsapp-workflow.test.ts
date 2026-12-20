@@ -130,11 +130,15 @@ describe.skipIf(!live)("live CRM match WhatsApp workflow", () => {
         status: "active",
         marketplaceVisible: false,
         orgMarketplaceEnabled: true,
+        listingModerationStatus: "approved",
+        agencyStatus: "active",
       },
       {
         status: "active",
         marketplaceVisible: true,
         orgMarketplaceEnabled: true,
+        listingModerationStatus: "approved",
+        agencyStatus: "active",
       },
       db,
     );

@@ -1,5 +1,19 @@
 # Feature gap analysis — Shtepit.com vs immobiliare.it
 
+## Phase 38 — platform administration (addressed)
+
+- Platform admin dashboard with live metrics (`/admin`).
+- Listing moderation, suspension, rejection reasons, audit events.
+- User and agency administration.
+- Moderator report queue (alongside public listing reports on marketplace).
+- Stripe-backed promotion orders when configured (webhook activation only).
+
+## Phase 38 — still open
+
+- Automated moderator SLAs, refund UI, user (non-listing) fraud queue, agency promotion ROI.
+
+---
+
 Last updated: December 2025. Based on codebase inspection (`/agent/repos/shtepit`), live product behaviour, and comparison with [immobiliare.it](https://www.immobiliare.it/en/) capabilities.
 
 Classification key: **Done** · **Partial** · **Missing** · **External** (needs third-party API/credentials) · **Data** (needs more live listings or editorial content).
@@ -119,7 +133,7 @@ Ordered by business value, user impact, dependencies, complexity:
 14. **Developments** (schema + empty browse)
 15. **Auction bidding** — External/legal, not in this phase
 16. **Virtual tour providers** — External integrations later
-17. **Platform super-admin** — requires auth product decision
+17. **Platform super-admin** — **Phase 38** (`/admin`, `platform_staff`)
 
 ## immobiliare.it reference capabilities (non-exhaustive)
 

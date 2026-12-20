@@ -60,6 +60,7 @@ beforeAll(async () => {
       propertyType: "apartment",
       bedrooms: 3,
       marketplaceVisible: true,
+      listingModerationStatus: "approved",
       publishedAt: new Date(),
       createdById: USER,
     });
@@ -170,6 +171,7 @@ describe("saved search alert emails", () => {
         propertyType: "apartment",
         bedrooms: 2,
         marketplaceVisible: true,
+        listingModerationStatus: "approved",
         publishedAt: new Date(),
         createdById: USER,
       });
@@ -229,6 +231,8 @@ describe("saved search alert emails", () => {
       status: "active",
       marketplaceVisible: true,
       orgMarketplaceEnabled: true,
+      listingModerationStatus: "approved",
+      agencyStatus: "active",
     }, db);
 
     const alerts = await db
@@ -259,6 +263,8 @@ describe("saved search alert emails", () => {
       status: "active",
       marketplaceVisible: false,
       orgMarketplaceEnabled: true,
+      listingModerationStatus: "approved",
+      agencyStatus: "active",
     });
 
     const sent = await notifyMarketplaceSavedSearchesForProperty(ORG, hiddenId, db);

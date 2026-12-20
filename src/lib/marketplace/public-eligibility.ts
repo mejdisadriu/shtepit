@@ -7,6 +7,7 @@ import type { Database } from "@/lib/db/client";
 import { getDb } from "@/lib/db/client";
 import {
   organizationMarketplaceSettings,
+  organizations,
   properties,
 } from "@/lib/db/schema";
 
@@ -14,13 +15,17 @@ export type PropertyPublicSnapshot = {
   status: string;
   marketplaceVisible: boolean;
   orgMarketplaceEnabled: boolean;
+  listingModerationStatus: string;
+  agencyStatus: string;
 };
 
 export function isPropertyPubliclyEligible(snapshot: PropertyPublicSnapshot): boolean {
   return (
     snapshot.status === "active" &&
     snapshot.marketplaceVisible &&
-    snapshot.orgMarketplaceEnabled
+    snapshot.orgMarketplaceEnabled &&
+    snapshot.listingModerationStatus === "approved" &&
+    snapshot.agencyStatus === "active"
   );
 }
 
@@ -33,9 +38,12 @@ export async function loadPropertyPublicSnapshot(
     .select({
       status: properties.status,
       marketplaceVisible: properties.marketplaceVisible,
+      listingModerationStatus: properties.listingModerationStatus,
       orgEnabled: organizationMarketplaceSettings.enabled,
+      agencyStatus: organizations.agencyStatus,
     })
     .from(properties)
+    .leftJoin(organizations, eq(organizations.id, properties.organizationId))
     .leftJoin(
       organizationMarketplaceSettings,
       eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
@@ -51,6 +59,8 @@ export async function loadPropertyPublicSnapshot(
     status: row.status,
     marketplaceVisible: row.marketplaceVisible,
     orgMarketplaceEnabled: row.orgEnabled === true,
+    listingModerationStatus: row.listingModerationStatus,
+    agencyStatus: row.agencyStatus ?? "active",
   };
 }
 
