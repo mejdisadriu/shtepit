@@ -21,6 +21,10 @@ export function ListingContactCard({
   const showAgency = agency.showName && agency.name;
   const showPhone = Boolean(contactPhone?.trim());
   const whatsappHref = buildListingWhatsAppHrefForListing(listing, env().APP_URL);
+  const contactTitle = showAgency ? "Contact the agency" : "Contact the seller";
+  const contactHint = showAgency
+    ? "Send a message about this listing. The agency will reply by email or phone when they can."
+    : "Send a message about this listing. The private seller will reply by email or phone when they can.";
 
   return (
     <div className={className}>
@@ -30,10 +34,10 @@ export function ListingContactCard({
         <div className="liquid-glass__sheen" aria-hidden />
         <div>
           <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
-            Contact the agency
+            {contactTitle}
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-            Send a message about this listing. The agency will reply by email or phone when they can.
+            {contactHint}
           </p>
         </div>
 

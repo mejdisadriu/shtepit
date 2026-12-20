@@ -947,8 +947,14 @@ export async function getPublicListingForInquiry(
         organizationId: properties.organizationId,
         title: properties.title,
         listingAgentId: properties.listingAgentId,
+        guestContactEmail: properties.guestContactEmail,
+        publicContactEmail: organizationMarketplaceSettings.publicContactEmail,
       })
       .from(properties)
+      .leftJoin(
+        organizationMarketplaceSettings,
+        eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
+      )
       .where(eq(properties.id, propertyId))
       .limit(1);
     return row ?? null;

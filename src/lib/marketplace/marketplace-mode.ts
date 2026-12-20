@@ -27,7 +27,8 @@ export function pathnameUsesSellSurfaceMode(pathname: string): boolean {
     pathname === "/sign-in" ||
     pathname === "/sign-up" ||
     pathname.startsWith("/sign-up/") ||
-    pathname === "/organizations/new"
+    pathname === "/organizations/new" ||
+    pathname === "/list-property"
   );
 }
 
