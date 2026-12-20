@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDownUp, LayoutGrid, List, Map } from "lucide-react";
 
 import { KosovoCitySelect } from "@/components/geo/kosovo-city-select";
+import { MarketplaceSearchHiddenFields } from "@/components/marketplace/marketplace-search-hidden-fields";
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
 import { PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from "@/lib/crm/domain";
 import { TRANSACTION_TYPES, TRANSACTION_LABELS } from "@/lib/properties/domain";
@@ -40,18 +41,10 @@ export function BrowseListingsToolbar({ query }: { query: MarketplaceListQuery }
         action="/#listings"
         className="shtepit-browse-sort flex min-w-0 flex-1 flex-wrap items-center gap-2"
       >
-        {query.q ? <input type="hidden" name="q" value={query.q} /> : null}
-        {query.neighborhood ? (
-          <input type="hidden" name="neighborhood" value={query.neighborhood} />
-        ) : null}
-        {query.minPrice !== undefined ? <input type="hidden" name="minPrice" value={query.minPrice} /> : null}
-        {query.maxPrice !== undefined ? <input type="hidden" name="maxPrice" value={query.maxPrice} /> : null}
-        {query.bedroomsMin !== undefined ? (
-          <input type="hidden" name="bedroomsMin" value={query.bedroomsMin} />
-        ) : null}
-        {query.bathroomsMin !== undefined ? (
-          <input type="hidden" name="bathroomsMin" value={query.bathroomsMin} />
-        ) : null}
+        <MarketplaceSearchHiddenFields
+          query={query}
+          omit={["city", "transactionType", "propertyType", "sort", "dir", "view", "page"]}
+        />
 
         <KosovoCitySelect
           id="browse-listings-city"
@@ -127,6 +120,7 @@ export function BrowseListingsToolbar({ query }: { query: MarketplaceListQuery }
           <option value="relevance">{t.browse.sortRelevance}</option>
           <option value="price">{t.browse.sortPrice}</option>
           <option value="newest">{t.browse.sortNewest}</option>
+          <option value="pricePerSqm">Price / m²</option>
         </select>
 
         <label className="sr-only" htmlFor="browse-listings-dir">

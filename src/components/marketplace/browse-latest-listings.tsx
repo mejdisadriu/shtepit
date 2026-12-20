@@ -13,7 +13,7 @@ export function MarketplaceLatestListings({ items }: { items: PublicListingSumma
           <h2 className="shtepit-section__title">Recently published</h2>
           <p className="shtepit-section__lede">Fresh homes from agencies on Shtëpit Marketplace.</p>
         </div>
-        <Link href="#search-results" className="shtepit-text-link">
+        <Link href="#listings" className="shtepit-text-link">
           View all listings
         </Link>
       </div>

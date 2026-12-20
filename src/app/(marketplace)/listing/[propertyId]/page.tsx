@@ -17,8 +17,10 @@ import { ListingSectionDivider } from "@/components/marketplace/listing-section-
 import { ListingReviewsSection } from "@/components/marketplace/listing-reviews-section";
 import { ListingPriceHistorySection } from "@/components/marketplace/listing-price-history";
 import { AddToCompareButton } from "@/components/marketplace/compare-listings-client";
+import { ListingRecentlyViewedTracker } from "@/components/marketplace/listing-recently-viewed-tracker";
+import { ListingSimilarSection } from "@/components/marketplace/listing-similar-section";
 import { formatListingUpdatedLine } from "@/lib/marketplace/listing-detail";
-import { getPublicListingById } from "@/lib/marketplace/queries";
+import { getPublicListingById, getSimilarPublicListings } from "@/lib/marketplace/queries";
 import { getPublicPriceHistoryForListing } from "@/lib/marketplace/public-price-history";
 import { getDb } from "@/lib/db/client";
 import { loadPublicListingReviewsForPage } from "@/lib/reviews/queries";
@@ -52,6 +54,8 @@ export default async function MarketplaceListingPage({
   const listing = await getPublicListingById(propertyId);
   if (!listing) notFound();
 
+  const similar = await getSimilarPublicListings(propertyId, 6);
+
   const db = getDb();
   const [{ summary: reviewSummary, reviews: reviewPage }, priceHistory] = await Promise.all([
     loadPublicListingReviewsForPage(propertyId, db, { limit: 8 }),
@@ -71,6 +75,7 @@ export default async function MarketplaceListingPage({
 
   return (
     <ListingDetailContinuity listingId={listing.id}>
+    <ListingRecentlyViewedTracker propertyId={listing.id} />
     <MarketplaceListingAccent transactionType={listing.transactionType} />
     <div className="pb-4 listing-detail-stage">
       <nav className="mb-5 text-[13px] text-muted-foreground">
@@ -156,6 +161,10 @@ export default async function MarketplaceListingPage({
             <ListingContactCard listing={listing} showReportBelow />
           </div>
         </aside>
+      </div>
+
+      <div className="mt-12">
+        <ListingSimilarSection items={similar} />
       </div>
     </div>
     </ListingDetailContinuity>

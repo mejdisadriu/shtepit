@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 
 import { BrowseAllListingsSection } from "@/components/marketplace/browse-all-listings";
 import { MarketplaceBrowseHero } from "@/components/marketplace/browse-hero";
+import { MarketplaceBrowseHomeSections } from "@/components/marketplace/marketplace-browse-home-sections";
 import { MarketplaceScrollReveal } from "@/components/marketplace/marketplace-scroll-reveal";
 import { MarketplaceSaveSearchSection } from "@/components/marketplace/save-search-section";
+import { isMarketplaceBrowseHome } from "@/lib/marketplace/browse-home";
 import { prefillSavedSearchFromListQuery } from "@/lib/marketplace/saved-search-prefill";
 import {
+  getFeaturedPublicListings,
+  getLatestPublicListings,
   getPopularMarketplaceLocations,
   getPublicMarketplaceStats,
+  listPublicAgencies,
   searchPublicListings,
 } from "@/lib/marketplace/queries";
 import { marketplaceListQuerySchema, marketplaceQueryString } from "@/lib/validation/marketplace";
@@ -29,10 +34,15 @@ export default async function MarketplaceBrowsePage({
   const parsed = marketplaceListQuerySchema.safeParse(raw);
   const query = parsed.success ? parsed.data : marketplaceListQuerySchema.parse({});
 
-  const [stats, popular, result] = await Promise.all([
+  const showHomeSections = isMarketplaceBrowseHome(query);
+
+  const [stats, popular, result, latest, featured, agencies] = await Promise.all([
     getPublicMarketplaceStats(),
     getPopularMarketplaceLocations({ limit: 8, minCities: 3 }),
     searchPublicListings(query),
+    showHomeSections ? getLatestPublicListings(6) : Promise.resolve([]),
+    showHomeSections ? getFeaturedPublicListings(4) : Promise.resolve([]),
+    showHomeSections ? listPublicAgencies({ limit: 12 }) : Promise.resolve([]),
   ]);
 
   const prefill = prefillSavedSearchFromListQuery(query);
@@ -41,6 +51,15 @@ export default async function MarketplaceBrowsePage({
   return (
     <div className="shtepit-browse space-y-4 sm:space-y-5">
       <MarketplaceBrowseHero query={query} stats={stats} popular={popular} />
+
+      {showHomeSections ? (
+        <MarketplaceBrowseHomeSections
+          featured={featured}
+          latest={latest}
+          popular={popular}
+          agencies={agencies}
+        />
+      ) : null}
 
       <BrowseAllListingsSection query={query} result={result} />
 

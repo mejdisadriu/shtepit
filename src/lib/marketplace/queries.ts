@@ -25,7 +25,7 @@ import {
 } from "@/lib/db/schema";
 import type { Database } from "@/lib/db/client";
 import { withMarketplacePublicRead, runInMarketplacePublicRead, type AppTransaction } from "@/lib/db/tenant";
-import { sqlCityMatches } from "@/lib/geo/kosovo-cities";
+import { resolveKosovoCity, sqlCityMatches } from "@/lib/geo/kosovo-cities";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
 import { mergeMarketplaceFilters, parseMarketplaceQuery } from "@/lib/marketplace/text-search";
 import { splitSearchLocationsForQuery } from "@/lib/marketplace/search-locations";
@@ -125,6 +125,17 @@ export type PublicMarketplaceStats = {
 export type PopularMarketplaceLocation = {
   city: string;
   listingCount: number;
+};
+
+export type PublicAgencySummary = {
+  slug: string;
+  name: string;
+  logo: string | null;
+  listingCount: number;
+  publicContactEmail: string | null;
+  publicContactPhone: string | null;
+  showAgencyName: boolean;
+  showLogo: boolean;
 };
 
 type ListingJoinRow = {
@@ -295,6 +306,34 @@ export async function getPopularMarketplaceLocations(options?: {
   });
 }
 
+export async function getFeaturedPublicListings(
+  limit = 4,
+  dbOverride?: Database,
+): Promise<PublicListingSummary[]> {
+  const run = dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const rows = await tx
+      .select({
+        property: properties,
+        org: organizations,
+        settings: organizationMarketplaceSettings,
+      })
+      .from(properties)
+      .innerJoin(organizationMarketplaceSettings, marketplaceEnabledJoin())
+      .innerJoin(organizations, eq(organizations.id, properties.organizationId))
+      .where(isNotNull(properties.price))
+      .orderBy(desc(properties.price), desc(properties.publishedAt))
+      .limit(Math.min(limit * 4, 24));
+
+    const summaries = await loadPublicListingSummaries(tx, rows);
+    return summaries.filter((s) => s.coverImageUrl).slice(0, limit);
+  });
+}
+
 export async function getLatestPublicListings(
   limit = 6,
   dbOverride?: Database,
@@ -399,6 +438,28 @@ function buildFilters(
   if (parsed.bathroomsMin !== undefined) {
     parts.push(gte(properties.bathrooms, String(parsed.bathroomsMin)));
   }
+  if (query.minSizeSqm !== undefined) {
+    parts.push(gte(properties.sizeSqm, String(query.minSizeSqm)));
+  }
+  if (query.maxSizeSqm !== undefined) {
+    parts.push(lte(properties.sizeSqm, String(query.maxSizeSqm)));
+  }
+  if (query.furnished === true) {
+    parts.push(eq(properties.furnished, true));
+  } else if (query.furnished === false) {
+    parts.push(eq(properties.furnished, false));
+  }
+  if (query.amenities?.length) {
+    for (const amenity of query.amenities) {
+      parts.push(sql`${amenity} = ANY(${properties.amenities})`);
+    }
+  }
+  if (query.agencySlug?.trim()) {
+    const slug = query.agencySlug.trim();
+    parts.push(
+      sql`${properties.organizationId} IN (SELECT ${organizations.id} FROM ${organizations} WHERE ${organizations.slug} = ${slug})`,
+    );
+  }
 
   if (query.listingVisibility) {
     parts.push(eq(properties.listingVisibility, query.listingVisibility));
@@ -452,9 +513,12 @@ function buildFilters(
 function sortClause(query: MarketplaceListQuery) {
   const dir = query.dir === "asc" ? asc : desc;
   const promotionBoost = sql`(case when ${properties.promotedUntil} is not null and ${properties.promotedUntil} > now() then 1 else 0 end) desc`;
+  const pricePerSqm = sql`(${properties.price}::numeric / NULLIF(${properties.sizeSqm}::numeric, 0))`;
   switch (query.sort) {
     case "price":
       return [promotionBoost, dir(properties.price), desc(properties.publishedAt)];
+    case "pricePerSqm":
+      return [promotionBoost, dir(pricePerSqm), desc(properties.publishedAt)];
     case "newest":
       return [promotionBoost, desc(properties.publishedAt), desc(properties.createdAt)];
     default:
@@ -651,6 +715,102 @@ export async function searchPublicListingsForMap(
   });
 }
 
+export async function getSimilarPublicListings(
+  propertyId: string,
+  limit = 6,
+  dbOverride?: Database,
+): Promise<PublicListingSummary[]> {
+  const source = await getPublicListingById(propertyId, dbOverride);
+  if (!source) return [];
+
+  const price = source.price != null ? Number(source.price) : null;
+  const minPrice =
+    price != null && Number.isFinite(price) ? Math.round(price * 0.7) : undefined;
+  const maxPrice =
+    price != null && Number.isFinite(price) ? Math.round(price * 1.3) : undefined;
+
+  const query: MarketplaceListQuery = {
+    q: "",
+    sort: "relevance",
+    dir: "desc",
+    page: 1,
+    pageSize: limit + 4,
+    view: "grid",
+    luxury: undefined,
+    city: source.city ? resolveKosovoCity(source.city) ?? undefined : undefined,
+    propertyType: (source.propertyType as MarketplaceListQuery["propertyType"]) ?? undefined,
+    transactionType:
+      (source.transactionType as MarketplaceListQuery["transactionType"]) ?? undefined,
+    minPrice,
+    maxPrice,
+  };
+
+  const result = await searchPublicListings(query, dbOverride);
+  return result.items.filter((item) => item.id !== propertyId).slice(0, limit);
+}
+
+export async function listPublicAgencies(options?: {
+  limit?: number;
+  dbOverride?: Database;
+}): Promise<PublicAgencySummary[]> {
+  const limit = options?.limit ?? 24;
+  const run = options?.dbOverride
+    ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
+        runInMarketplacePublicRead(options.dbOverride as never, fn)
+    : withMarketplacePublicRead;
+
+  return run(async (tx) => {
+    const rows = await tx
+      .select({
+        slug: organizations.slug,
+        name: organizations.name,
+        logo: organizations.logo,
+        listingCount: count(),
+        publicContactEmail: organizationMarketplaceSettings.publicContactEmail,
+        publicContactPhone: organizationMarketplaceSettings.publicContactPhone,
+        showAgencyName: organizationMarketplaceSettings.showAgencyName,
+        showLogo: organizationMarketplaceSettings.showLogo,
+      })
+      .from(organizations)
+      .innerJoin(
+        organizationMarketplaceSettings,
+        eq(organizationMarketplaceSettings.organizationId, organizations.id),
+      )
+      .innerJoin(properties, eq(properties.organizationId, organizations.id))
+      .where(eq(organizationMarketplaceSettings.enabled, true))
+      .groupBy(
+        organizations.slug,
+        organizations.name,
+        organizations.logo,
+        organizationMarketplaceSettings.publicContactEmail,
+        organizationMarketplaceSettings.publicContactPhone,
+        organizationMarketplaceSettings.showAgencyName,
+        organizationMarketplaceSettings.showLogo,
+      )
+      .orderBy(desc(count()))
+      .limit(limit);
+
+    return rows.map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      logo: row.logo,
+      listingCount: Number(row.listingCount),
+      publicContactEmail: row.publicContactEmail,
+      publicContactPhone: row.publicContactPhone,
+      showAgencyName: row.showAgencyName,
+      showLogo: row.showLogo,
+    }));
+  });
+}
+
+export async function getPublicAgencyBySlug(
+  slug: string,
+  dbOverride?: Database,
+): Promise<PublicAgencySummary | null> {
+  const agencies = await listPublicAgencies({ limit: 200, dbOverride });
+  return agencies.find((a) => a.slug === slug) ?? null;
+}
+
 export async function getPublicListingSummariesByIds(
   propertyIds: string[],
   dbOverride?: Database,
@@ -799,8 +959,14 @@ export async function getPublicListingForInquiry(
         organizationId: properties.organizationId,
         title: properties.title,
         listingAgentId: properties.listingAgentId,
+        guestContactEmail: properties.guestContactEmail,
+        publicContactEmail: organizationMarketplaceSettings.publicContactEmail,
       })
       .from(properties)
+      .leftJoin(
+        organizationMarketplaceSettings,
+        eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
+      )
       .where(eq(properties.id, propertyId))
       .limit(1);
     return row ?? null;
