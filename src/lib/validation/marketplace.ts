@@ -1,8 +1,26 @@
 import { z } from "zod";
 
 import { PROPERTY_TYPES } from "@/lib/crm/domain";
-import { TRANSACTION_TYPES } from "@/lib/properties/domain";
+import { AMENITIES, TRANSACTION_TYPES } from "@/lib/properties/domain";
 import { KOSOVO_CITIES, resolveKosovoCity } from "@/lib/geo/kosovo-cities";
+
+function parseAmenitiesParam(val: unknown): (typeof AMENITIES)[number][] | undefined {
+  if (val === undefined || val === null || val === "") return undefined;
+  const raw = Array.isArray(val) ? val : String(val).split(",");
+  const out = raw
+    .map((s) => String(s).trim())
+    .filter((s): s is (typeof AMENITIES)[number] =>
+      (AMENITIES as readonly string[]).includes(s),
+    );
+  return out.length > 0 ? out : undefined;
+}
+
+function parseFurnishedParam(val: unknown): boolean | undefined {
+  if (val === undefined || val === null || val === "" || val === "any") return undefined;
+  if (val === true || val === "true" || val === "1" || val === "on") return true;
+  if (val === false || val === "false" || val === "0" || val === "off") return false;
+  return undefined;
+}
 
 export const marketplaceListQuerySchema = z.object({
   q: z.string().trim().max(200).optional().default(""),
@@ -20,7 +38,12 @@ export const marketplaceListQuerySchema = z.object({
   maxPrice: z.coerce.number().optional(),
   bedroomsMin: z.coerce.number().int().min(0).optional(),
   bathroomsMin: z.coerce.number().optional(),
-  sort: z.enum(["relevance", "price", "newest"]).optional().default("relevance"),
+  minSizeSqm: z.coerce.number().min(0).optional(),
+  maxSizeSqm: z.coerce.number().min(0).optional(),
+  furnished: z.preprocess(parseFurnishedParam, z.boolean().optional()),
+  amenities: z.preprocess(parseAmenitiesParam, z.array(z.enum(AMENITIES)).optional()),
+  agencySlug: z.string().trim().max(80).optional(),
+  sort: z.enum(["relevance", "price", "newest", "pricePerSqm"]).optional().default("relevance"),
   dir: z.enum(["asc", "desc"]).optional().default("desc"),
   page: z.coerce.number().int().min(1).optional().default(1),
   pageSize: z.coerce.number().int().min(1).max(48).optional().default(12),
@@ -52,6 +75,12 @@ export const marketplaceListQuerySchema = z.object({
     return !(hasDraw && hasRadius);
   },
   { message: "Use either drawArea or center/radius geo search, not both." },
+).refine(
+  (data) => {
+    if (data.minSizeSqm === undefined || data.maxSizeSqm === undefined) return true;
+    return data.minSizeSqm <= data.maxSizeSqm;
+  },
+  { message: "Minimum size cannot exceed maximum size." },
 );
 
 export const MARKETPLACE_RESULTS_VIEW_STORAGE_KEY = "nexa-marketplace-results-view";
@@ -73,6 +102,12 @@ export function marketplaceQueryString(
   if (q.maxPrice !== undefined) params.set("maxPrice", String(q.maxPrice));
   if (q.bedroomsMin !== undefined) params.set("bedroomsMin", String(q.bedroomsMin));
   if (q.bathroomsMin !== undefined) params.set("bathroomsMin", String(q.bathroomsMin));
+  if (q.minSizeSqm !== undefined) params.set("minSizeSqm", String(q.minSizeSqm));
+  if (q.maxSizeSqm !== undefined) params.set("maxSizeSqm", String(q.maxSizeSqm));
+  if (q.furnished === true) params.set("furnished", "true");
+  if (q.furnished === false) params.set("furnished", "false");
+  if (q.amenities?.length) params.set("amenities", q.amenities.join(","));
+  if (q.agencySlug) params.set("agencySlug", q.agencySlug);
   if (q.sort !== "relevance") params.set("sort", q.sort);
   if (q.dir !== "desc") params.set("dir", q.dir);
   if (q.page !== 1) params.set("page", String(q.page));
