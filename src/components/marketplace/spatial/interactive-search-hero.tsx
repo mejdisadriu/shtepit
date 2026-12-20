@@ -8,6 +8,7 @@ import { HeroPropertyTypePicker } from "@/components/marketplace/spatial/hero-pr
 import { useMarketplaceBrowseMode } from "@/components/marketplace/marketplace-accent";
 import { MarketplaceModeNav } from "@/components/marketplace/spatial/marketplace-mode-nav";
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
+import { sortedKosovoCitiesForPicker } from "@/lib/geo/kosovo-cities";
 import type { PopularMarketplaceLocation } from "@/lib/marketplace/queries";
 import {
   MAX_MARKETPLACE_SEARCH_LOCATIONS,
@@ -88,7 +89,7 @@ export function InteractiveSearchHero({
     const remainder = (parts.pop() ?? "").trimStart();
 
     setLocationChips((prev) => {
-      let next = [...prev];
+      const next = [...prev];
       let hitLimit = false;
       for (const part of parts) {
         const segment = part.trim();
@@ -138,7 +139,7 @@ export function InteractiveSearchHero({
 
     const delay = locationDraft.trim().length >= 2 ? 420 : 180;
     const timer = window.setTimeout(() => {
-      const href = `/marketplace${marketplaceQueryString({ ...query, q: nextQ, page: 1 })}#listings`;
+      const href = `/${marketplaceQueryString({ ...query, q: nextQ, page: 1 })}#listings`;
       router.replace(href, { scroll: false });
     }, delay);
 
@@ -181,18 +182,7 @@ export function InteractiveSearchHero({
   };
 
   const places = useMemo(() => {
-    const raw = [
-      ...popularAreas.map((p) => p.city),
-      "Prishtina",
-      "Prizren",
-      "Peja",
-      "Ferizaj",
-      "Gjakova",
-      "Mitrovica",
-      "Gjilan",
-      "Podujeva",
-      "Ulpiana",
-    ];
+    const raw = [...popularAreas.map((p) => p.city), ...sortedKosovoCitiesForPicker()];
     const seen = new Set<string>();
     return raw.filter((place) => {
       const key = place.trim().toLowerCase();
@@ -232,7 +222,7 @@ export function InteractiveSearchHero({
     <div className="shtepit-hero-stack shtepit-hero-stack--portal">
       <form
         method="get"
-        action="/marketplace#listings"
+        action="/#listings"
         className="shtepit-hero-form shtepit-hero-form--portal"
         onSubmit={onSubmit}
       >

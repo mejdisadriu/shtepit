@@ -58,7 +58,7 @@ export async function notifyCrmClientMatchAlertsForProperty(
 
   if (!propertyRow) return 0;
 
-  const listingUrl = `${appBaseUrl()}/marketplace/${propertyId}`;
+  const listingUrl = `${appBaseUrl()}/listing/${propertyId}`;
   const priceLabel =
     formatPropertyPrice(propertyRow.price, propertyRow.currency) ?? "Price on request";
 

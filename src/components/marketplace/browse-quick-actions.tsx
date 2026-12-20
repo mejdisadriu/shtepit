@@ -25,7 +25,7 @@ const ACTIONS: {
     icon: Building2,
     title: "List your property",
     body: "Reach people actively looking.",
-    href: "/organizations/new",
+    href: "/list-property",
   },
   {
     key: "match",

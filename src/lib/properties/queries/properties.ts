@@ -16,9 +16,16 @@ import {
 import { propertyDocuments, propertyMedia, properties, storageObjects, users } from "@/lib/db/schema";
 import { alias } from "drizzle-orm/pg-core";
 import { withOrgContext } from "@/lib/db/tenant";
+import { sqlCityMatches } from "@/lib/geo/kosovo-cities";
 import type { PropertyStatus, TransactionType } from "@/lib/properties/domain";
 import type { PropertyListQuery } from "@/lib/validation/properties";
 import { publicUrlForObject } from "@/lib/media/service";
+import { GUEST_LISTINGS_ORG_ID } from "@/lib/properties/guest-listings-config";
+
+export type ListPropertiesOptions = {
+  /** When querying the private-seller pool org, restrict rows to this user. */
+  scopedToUserId?: string;
+};
 
 export type PropertySummary = {
   id: string;
@@ -33,6 +40,8 @@ export type PropertySummary = {
   bedrooms: number | null;
   sizeSqm: string | null;
   listingAgentName: string | null;
+  listingAgentId: string | null;
+  createdById: string | null;
   updatedAt: Date;
   coverUrl: string | null;
 };
@@ -64,7 +73,7 @@ function buildWhere(query: PropertyListQuery): SQL | undefined {
   if (query.status) parts.push(eq(properties.status, query.status));
   if (query.transactionType) parts.push(eq(properties.transactionType, query.transactionType));
   if (query.propertyType) parts.push(eq(properties.propertyType, query.propertyType));
-  if (query.city) parts.push(ilike(properties.city, `%${query.city}%`));
+  if (query.city) parts.push(sqlCityMatches(properties.city, query.city));
   if (query.minPrice !== undefined) parts.push(gte(properties.price, String(query.minPrice)));
   if (query.maxPrice !== undefined) parts.push(lte(properties.price, String(query.maxPrice)));
 
@@ -86,8 +95,29 @@ function buildWhere(query: PropertyListQuery): SQL | undefined {
 export async function listProperties(
   organizationId: string,
   query: PropertyListQuery,
+  options?: ListPropertiesOptions,
 ): Promise<PaginatedProperties> {
-  const where = buildWhere(query);
+  const isGuestPool = organizationId === GUEST_LISTINGS_ORG_ID;
+  if (isGuestPool && !options?.scopedToUserId) {
+    return {
+      items: [],
+      total: 0,
+      page: query.page,
+      pageSize: query.pageSize,
+      totalPages: 1,
+    };
+  }
+
+  const scopeFilter =
+    isGuestPool && options?.scopedToUserId
+      ? eq(properties.createdById, options.scopedToUserId)
+      : undefined;
+
+  const filterWhere = buildWhere(query);
+  const where =
+    scopeFilter && filterWhere
+      ? and(filterWhere, scopeFilter)
+      : scopeFilter ?? filterWhere;
   const orderCol = sortColumn(query.sort);
   const orderFn = query.dir === "asc" ? asc : desc;
   const offset = (query.page - 1) * query.pageSize;
@@ -109,6 +139,8 @@ export async function listProperties(
         bedrooms: properties.bedrooms,
         sizeSqm: properties.sizeSqm,
         listingAgentName: users.name,
+        listingAgentId: properties.listingAgentId,
+        createdById: properties.createdById,
         updatedAt: properties.updatedAt,
       })
       .from(properties)
@@ -163,7 +195,11 @@ export async function listProperties(
   });
 }
 
-export async function getPropertyById(organizationId: string, propertyId: string) {
+export async function getPropertyById(
+  organizationId: string,
+  propertyId: string,
+  options?: ListPropertiesOptions,
+) {
   const creator = alias(users, "property_creator");
   return withOrgContext(organizationId, async (tx) => {
     const [row] = await tx
@@ -179,6 +215,13 @@ export async function getPropertyById(organizationId: string, propertyId: string
       .limit(1);
 
     if (!row) return null;
+
+    if (organizationId === GUEST_LISTINGS_ORG_ID) {
+      if (!options?.scopedToUserId || row.property.createdById !== options.scopedToUserId) {
+        return null;
+      }
+    }
+
     return { ...row.property, listingAgentName: row.listingAgentName, createdByName: row.createdByName };
   });
 }

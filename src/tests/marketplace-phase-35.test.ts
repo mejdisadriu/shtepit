@@ -11,7 +11,7 @@ describe("hero draw on map (Phase 35)", () => {
   it("builds map draw href with view=map and mapDraw flag", () => {
     const q = marketplaceListQuerySchema.parse({
       transactionType: "rent",
-      city: "Pristina",
+      city: "Prishtinë",
     });
     const href = marketplaceMapDrawBrowseHref(q);
     expect(href).toContain("view=map");

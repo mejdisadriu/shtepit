@@ -32,7 +32,7 @@ export function MarketplaceResultsToolbar({
 
   function persistView(next: "grid" | "list") {
     sessionStorage.setItem(MARKETPLACE_RESULTS_VIEW_STORAGE_KEY, next);
-    router.push(`/marketplace${marketplaceQueryString(query, { view: next, page: 1 })}`);
+    router.push(`/${marketplaceQueryString(query, { view: next, page: 1 })}`);
   }
 
   return (
@@ -48,7 +48,7 @@ export function MarketplaceResultsToolbar({
       </p>
 
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-        <form method="get" action="/marketplace" className="flex flex-wrap items-center gap-2">
+        <form method="get" action="/" className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="q" value={query.q} />
           {query.transactionType ? (
             <input type="hidden" name="transactionType" value={query.transactionType} />

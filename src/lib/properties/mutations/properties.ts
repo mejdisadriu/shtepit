@@ -38,6 +38,7 @@ async function getAccess(organizationId: string, propertyId: string) {
         price: properties.price,
         listingAgentId: properties.listingAgentId,
         createdById: properties.createdById,
+        transactionType: properties.transactionType,
       })
       .from(properties)
       .where(eq(properties.id, propertyId))
@@ -91,11 +92,16 @@ export async function createProperty(
   }
 
   const id = await withOrgContext(context.organization.id, async (tx) => {
+    const listingAgentId =
+      data.listingAgentId === null
+        ? null
+        : (data.listingAgentId ?? context.user.id);
+
     const [row] = await tx
       .insert(properties)
       .values({
         ...rowToValues(data, context.organization.id, context),
-        listingAgentId: data.listingAgentId ?? context.user.id,
+        listingAgentId,
       })
       .returning({ id: properties.id });
 
@@ -110,15 +116,19 @@ export async function createProperty(
     return row!.id;
   });
 
-  await regenerateMatchesForProperty(context.organization.id, id);
+  try {
+    await regenerateMatchesForProperty(context.organization.id, id);
 
-  const after = await loadPropertyPublicSnapshot(context.organization.id, id);
-  await maybeNotifySavedSearchAlertsOnEligibilityChange(
-    context.organization.id,
-    id,
-    null,
-    after,
-  );
+    const after = await loadPropertyPublicSnapshot(context.organization.id, id);
+    await maybeNotifySavedSearchAlertsOnEligibilityChange(
+      context.organization.id,
+      id,
+      null,
+      after,
+    );
+  } catch (error) {
+    console.error("[nexa/properties] post-create hooks failed", error);
+  }
 
   return { id };
 }
@@ -315,6 +325,64 @@ export async function setPropertyStatus(
       summary: `Status → ${PROPERTY_STATUS_LABELS[status]}`,
       actorUserId: context.user.id,
       metadata: { from: existing.status, to: status },
+    });
+  });
+
+  await regenerateMatchesForProperty(context.organization.id, propertyId);
+
+  const afterPublic = await loadPropertyPublicSnapshot(context.organization.id, propertyId);
+  await maybeNotifySavedSearchAlertsOnEligibilityChange(
+    context.organization.id,
+    propertyId,
+    beforePublic,
+    afterPublic,
+  );
+}
+
+export async function closePropertyListing(
+  context: OrgContext,
+  propertyId: string,
+  partyName: string,
+): Promise<void> {
+  const trimmed = partyName.trim();
+  if (!trimmed) {
+    throw new ForbiddenError("Enter who bought or rented this listing.");
+  }
+
+  const existing = await getAccess(context.organization.id, propertyId);
+  if (!existing) throw new NotFoundError("Property not found.");
+  if (!canUpdateProperty(context.role, context.user.id, existing)) {
+    throw new ForbiddenError("You cannot change this property's status.");
+  }
+
+  const status: PropertyStatus =
+    existing.transactionType === "rent" ? "rented" : "sold";
+  if (existing.status === status) return;
+
+  const partyDetail =
+    existing.transactionType === "rent"
+      ? `Qiramarrësi: ${trimmed}`
+      : `Blerësi: ${trimmed}`;
+
+  const beforePublic = await loadPropertyPublicSnapshot(context.organization.id, propertyId);
+
+  await withOrgContext(context.organization.id, async (tx) => {
+    await tx
+      .update(properties)
+      .set({
+        status,
+        archivedAt: null,
+      })
+      .where(eq(properties.id, propertyId));
+
+    await logPropertyActivity(tx, {
+      organizationId: context.organization.id,
+      propertyId,
+      type: "status_changed",
+      summary: `${PROPERTY_STATUS_LABELS[status]} · ${trimmed}`,
+      detail: partyDetail,
+      actorUserId: context.user.id,
+      metadata: { from: existing.status, to: status, partyName: trimmed },
     });
   });
 

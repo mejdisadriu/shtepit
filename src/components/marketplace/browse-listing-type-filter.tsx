@@ -29,7 +29,7 @@ export function BrowseListingTypeFilter({ query }: { query: MarketplaceListQuery
         const key = transactionType ?? "all";
         const isActive =
           transactionType === undefined ? active === null : active === transactionType;
-        const href = `/marketplace${marketplaceQueryString(query, {
+        const href = `/${marketplaceQueryString(query, {
           transactionType,
           page: 1,
         })}`;

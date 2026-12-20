@@ -6,6 +6,8 @@ import { toast } from "sonner";
 
 import { updatePropertyAction } from "@/app/(app)/[orgSlug]/properties/actions";
 import { initialPropertyActionState } from "@/app/(app)/[orgSlug]/properties/action-state";
+import { KosovoCitySelect } from "@/components/geo/kosovo-city-select";
+import { resolveKosovoCity } from "@/lib/geo/kosovo-cities";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Label } from "@/components/ui/field";
@@ -164,8 +166,15 @@ export function EditPropertyForm({
                 <Input id={id} name="addressLine1" defaultValue={property.addressLine1 ?? ""} />
               )}
             </Field>
-            <Field label="City">
-              {({ id }) => <Input id={id} name="city" defaultValue={property.city ?? ""} />}
+            <Field label="City" error={state.fieldErrors?.city} required>
+              {({ id }) => (
+                <KosovoCitySelect
+                  id={id}
+                  name="city"
+                  required
+                  defaultValue={resolveKosovoCity(property.city ?? "") ?? property.city}
+                />
+              )}
             </Field>
             <Field label="Neighborhood">
               {({ id }) => (

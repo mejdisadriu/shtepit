@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 import { PropertyListToolbar } from "@/components/properties/property-list-toolbar";
-import { PropertyTable } from "@/components/properties/property-table";
+import { PropertyListingGrid } from "@/components/properties/property-listing-grid";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/misc";
-import { canCreateProperty } from "@/lib/properties/authorization";
+import { canCreateProperty, canUpdateProperty } from "@/lib/properties/authorization";
 import { parsePropertyListQuery, propertyQueryString } from "@/lib/properties/list-params";
 import { listProperties } from "@/lib/properties/queries/properties";
 import { requireOrg } from "@/lib/authz/guards";
@@ -70,16 +70,18 @@ export default async function PropertiesPage({
       <PageHeader
         title="Properties"
         description="Listings your agency represents — with media, documents, and a full change history."
-        actions={
-          canCreate ? (
-            <Button asChild variant="primary" size="sm">
-              <Link href={`/${orgSlug}/properties/new`}>New property</Link>
-            </Button>
-          ) : null
-        }
       />
       <PropertyListToolbar orgSlug={orgSlug} query={query} canCreate={canCreate} />
-      <PropertyTable orgSlug={orgSlug} items={page.items} />
+      <PropertyListingGrid
+        orgSlug={orgSlug}
+        items={page.items.map((item) => ({
+          ...item,
+          canManage: canUpdateProperty(context.role, context.user.id, {
+            listingAgentId: item.listingAgentId,
+            createdById: item.createdById,
+          }),
+        }))}
+      />
       <PropertyPagination
         orgSlug={orgSlug}
         query={query}

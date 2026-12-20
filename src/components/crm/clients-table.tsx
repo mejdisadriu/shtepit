@@ -76,7 +76,7 @@ export function ClientsTable({
 
   if (items.length === 0) {
     return (
-      <p className="rounded-[var(--radius-lg)] border border-dashed border-border px-6 py-12 text-center text-[13px] text-muted-foreground">
+      <p className="glass-settings-inset border-dashed px-6 py-12 text-center text-[13px] text-muted-foreground">
         No records match your filters. Try clearing search or create a new client.
       </p>
     );
@@ -151,7 +151,7 @@ export function ClientsTable({
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-card">
+      <div className="ui-table-shell">
         <Table>
           <Thead>
             <Tr>

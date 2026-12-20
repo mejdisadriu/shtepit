@@ -15,6 +15,7 @@ import {
   isEmailVerificationRequired,
   signInFailureMessage,
 } from "@/lib/auth/sign-in-error-message";
+import { getPostLoginRedirectAction } from "./actions";
 import { signInSchema, toFieldErrors } from "@/lib/validation/auth";
 
 export function SignInForm({
@@ -70,7 +71,8 @@ export function SignInForm({
       return;
     }
 
-    router.push(next && next.startsWith("/") ? next : "/");
+    const destination = await getPostLoginRedirectAction(next);
+    router.push(destination);
     router.refresh();
   }
 
@@ -80,7 +82,7 @@ export function SignInForm({
     setResendNote(null);
     const { error } = await authClient.sendVerificationEmail({
       email: verificationEmail,
-      callbackURL: next && next.startsWith("/") ? next : "/",
+      callbackURL: "/continue",
     });
     setResending(false);
     if (error) {
@@ -101,7 +103,11 @@ export function SignInForm({
       {googleOAuth ? (
         <>
           <GoogleSignInButton
-            callbackURL={next && next.startsWith("/") ? next : "/"}
+            callbackURL={
+              next && next.startsWith("/") && next !== "/" && next !== "/agency"
+                ? `/continue?next=${encodeURIComponent(next)}`
+                : "/continue"
+            }
             label="Sign in with Google"
           />
           <AuthEmailDivider />

@@ -40,6 +40,8 @@ export const users = pgTable("users", {
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   whatsappPhone: text("whatsapp_phone"),
+  phoneVerified: boolean("phone_verified").notNull().default(false),
+  nameChangedAt: timestamp("name_changed_at", { withTimezone: true }),
   whatsappConsentAt: timestamp("whatsapp_consent_at", { withTimezone: true }),
   notificationPreferences: jsonb("notification_preferences")
     .notNull()
@@ -49,6 +51,8 @@ export const users = pgTable("users", {
       deal_status_change: false,
       task_reminder: false,
     }),
+  /** Set at sign-up: drives default home (/account vs /agency). */
+  accountKind: text("account_kind").$type<"private" | "agency" | null>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -178,6 +182,16 @@ export const marketplaceInquiryAttempts = pgTable(
   ],
 );
 
+export const guestListingAttempts = pgTable(
+  "guest_listing_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ipHash: text("ip_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("guest_listing_attempts_ip_created_idx").on(table.ipHash, table.createdAt)],
+);
+
 export const marketplaceSavedSearches = pgTable(
   "marketplace_saved_searches",
   {
@@ -233,67 +247,6 @@ export const marketplaceSavedSearchAttempts = pgTable(
   },
   (table) => [
     index("marketplace_saved_search_attempts_rate_idx").on(
-      table.ipHash,
-      table.emailHash,
-      table.createdAt,
-    ),
-  ],
-);
-
-/** Pending/published private-seller listings submitted without an account. */
-export const guestPropertyListings = pgTable(
-  "guest_property_listings",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    status: text("status").notNull().default("pending"),
-    contactName: text("contact_name").notNull(),
-    contactEmail: text("contact_email").notNull(),
-    contactPhone: text("contact_phone"),
-    whatsappPhone: text("whatsapp_phone"),
-    title: text("title").notNull(),
-    transactionType: text("transaction_type").notNull().default("sale"),
-    price: numeric("price", { precision: 14, scale: 2 }),
-    currency: text("currency").notNull().default("EUR"),
-    addressLine1: text("address_line1"),
-    city: text("city"),
-    neighborhood: text("neighborhood"),
-    country: text("country").notNull().default(""),
-    propertyType: text("property_type"),
-    bedrooms: integer("bedrooms"),
-    bathrooms: numeric("bathrooms", { precision: 4, scale: 1 }),
-    sizeSqm: numeric("size_sqm", { precision: 12, scale: 2 }),
-    floor: integer("floor"),
-    furnished: boolean("furnished").notNull().default(false),
-    amenities: text("amenities").array().notNull().default([]),
-    description: text("description"),
-    confirmTokenHash: text("confirm_token_hash"),
-    confirmExpiresAt: timestamp("confirm_expires_at", { withTimezone: true }),
-    manageTokenHash: text("manage_token_hash"),
-    organizationId: text("organization_id").references(() => organizations.id, {
-      onDelete: "set null",
-    }),
-    propertyId: uuid("property_id"),
-    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
-    revokedAt: timestamp("revoked_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (table) => [
-    index("guest_property_listings_email_idx").on(table.contactEmail),
-    index("guest_property_listings_status_idx").on(table.status),
-  ],
-);
-
-export const guestPropertyListingAttempts = pgTable(
-  "guest_property_listing_attempts",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    ipHash: text("ip_hash").notNull(),
-    emailHash: text("email_hash").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (table) => [
-    index("guest_property_listing_attempts_rate_idx").on(
       table.ipHash,
       table.emailHash,
       table.createdAt,
@@ -571,6 +524,10 @@ export const properties = pgTable(
     internalRef: text("internal_ref"),
     marketplaceVisible: boolean("marketplace_visible").notNull().default(true),
     marketplaceWhatsappPhone: text("marketplace_whatsapp_phone"),
+
+    guestContactEmail: text("guest_contact_email"),
+    guestContactPhone: text("guest_contact_phone"),
+    guestClaimedAt: timestamp("guest_claimed_at", { withTimezone: true }),
 
     publishedAt: timestamp("published_at", { withTimezone: true }),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
@@ -1215,11 +1172,10 @@ export const schema = {
   organizationMarketplaceSettings,
   notifications,
   marketplaceInquiryAttempts,
+  guestListingAttempts,
   marketplaceSavedSearches,
   marketplaceSavedSearchAlerts,
   marketplaceSavedSearchAttempts,
-  guestPropertyListings,
-  guestPropertyListingAttempts,
   sessions,
   accounts,
   verifications,

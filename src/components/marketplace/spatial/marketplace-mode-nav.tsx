@@ -39,7 +39,7 @@ export function MarketplaceModeNav({
   const listingTransaction = useMarketplaceListingTransactionType();
   const browseMode = useMarketplaceBrowseMode();
   const listQuery =
-    pathname === "/marketplace" ? parseListQueryFromParams(searchParams) : undefined;
+    pathname === "/" ? parseListQueryFromParams(searchParams) : undefined;
 
   const items: {
     key: BrowseKey;

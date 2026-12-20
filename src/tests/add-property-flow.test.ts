@@ -6,6 +6,6 @@ describe("add property flow", () => {
   it("sends private sellers to the public list form without login", () => {
     const push = vi.fn();
     navigateToAddProperty({ push });
-    expect(push).toHaveBeenCalledWith("/marketplace/list");
+    expect(push).toHaveBeenCalledWith("/list-property");
   });
 });

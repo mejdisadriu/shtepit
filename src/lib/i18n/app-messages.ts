@@ -10,6 +10,8 @@ const en = {
     openNav: "Open navigation",
     closeNav: "Close navigation",
     searchJump: "Search or jump to…",
+    askAiLabel: "Ask AI",
+    askAiPlaceholder: "e.g. what got the most traction today?",
     navTitle: "Navigation",
     back: "Back",
     visitPublic: "Visit shtepit.com",
@@ -118,13 +120,26 @@ const en = {
   },
   overview: {
     hoverHint: "Hover for details",
+    clickForDetails: "Click for details",
     tapForAudit: "Tap for full audit",
     membersLabel: "Members",
+    membersDetail:
+      "Everyone who belongs to this agency workspace — admins, agents, and assistants. Manage roles and invites under Settings → Members.",
     membersEmpty: "No members yet.",
+    pendingDetail:
+      "Invites sent by email that have not been accepted yet. They do not count as active members until the recipient joins.",
+    dealsDetail:
+      "Deals marked closed during the current calendar month. Open the deals board for stage history and commission breakdown.",
     dealsEmpty: "No deals closed this month yet.",
+    commissionDetail:
+      "Total commission recorded on deals closed this month (your agency currency). Updates when deals are closed in the pipeline.",
+    modulesDetail:
+      "Navigation items marked “Soon” in the product roadmap — visible in the sidebar but not shipped yet.",
     auditHeading: "Audit trail",
     viewMembers: "Open members & invites",
     viewDeals: "Open deals",
+    openFullPage: "Open full page",
+    close: "Close",
     joinedMeta: "Joined {date}",
     closedMeta: "Closed by {name} · {date}",
     pendingInvitations: "Pending invitations",
@@ -146,6 +161,8 @@ const sq: typeof en = {
     openNav: "Hap menunë",
     closeNav: "Mbyll menunë",
     searchJump: "Kërko ose shko te…",
+    askAiLabel: "Ask AI",
+    askAiPlaceholder: "p.sh. çfarë punoi sot më së shumti?",
     navTitle: "Navigimi",
     back: "Mbrapa",
     visitPublic: "Hap shtepit.com",
@@ -255,13 +272,26 @@ const sq: typeof en = {
   },
   overview: {
     hoverHint: "Afro mausin për detaje",
+    clickForDetails: "Kliko për detaje",
     tapForAudit: "Kliko për audit të plotë",
     membersLabel: "Anëtarët",
+    membersDetail:
+      "Të gjithë që i përkasin kësaj agjencie — admin, agjentë dhe asistentë. Rolet dhe ftesat i menaxhon te Cilësimet → Anëtarët.",
     membersEmpty: "Ende nuk ka anëtarë.",
+    pendingDetail:
+      "Ftesat me email që ende nuk janë pranuar. Nuk llogariten si anëtarë aktivë derisa të regjistrohen.",
+    dealsDetail:
+      "Marrëveshjet e mbyllura gjatë muajit kalendarik aktual. Hap pipeline-in për historinë e fazave dhe komisionin.",
     dealsEmpty: "Asnjë marrëveshje e mbyllur këtë muaj.",
+    commissionDetail:
+      "Komisioni total i regjistruar për marrëveshjet e mbyllura këtë muaj (monedha e agjencisë). Përditësohet kur mbyllni deal në pipeline.",
+    modulesDetail:
+      "Modulet e shënuara “Së shpejti” në sidebar — të dukshme por ende jo gati.",
     auditHeading: "Regjistri i auditimit",
     viewMembers: "Hap anëtarët & ftesat",
     viewDeals: "Hap marrëveshjet",
+    openFullPage: "Hap faqen e plotë",
+    close: "Mbyll",
     joinedMeta: "U bashkua {date}",
     closedMeta: "Mbylli {name} · {date}",
     pendingInvitations: "Ftesa në pritje",

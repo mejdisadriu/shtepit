@@ -26,14 +26,14 @@ export function pathnameUsesSellSurfaceMode(pathname: string): boolean {
   return (
     pathname === "/sign-in" ||
     pathname === "/sign-up" ||
+    pathname.startsWith("/sign-up/") ||
     pathname === "/organizations/new" ||
-    pathname === "/marketplace/list" ||
-    pathname.startsWith("/marketplace/list/")
+    pathname === "/list-property"
   );
 }
 
 export function isMarketplacePropertyDetailPath(pathname: string): boolean {
-  return /^\/marketplace\/[^/]+$/.test(pathname) && pathname !== "/marketplace";
+  return /^\/listing\/[^/]+$/.test(pathname);
 }
 
 export function accentModeToSurfaceMode(mode: MarketplaceAccentMode): MarketplaceSurfaceMode {
@@ -110,7 +110,7 @@ export function marketplaceHrefForBrowseMode(
   baseQuery?: MarketplaceListQuery,
 ): string {
   const query = baseQuery ?? marketplaceListQuerySchema.parse({});
-  return `/marketplace${marketplaceQueryString(query, {
+  return `/${marketplaceQueryString(query, {
     transactionType: undefined,
     page: 1,
   })}`;

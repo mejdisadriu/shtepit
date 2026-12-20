@@ -1,8 +1,8 @@
 import { isPropertyType } from "@/lib/crm/domain";
 import type { PropertySearchStateClient } from "@/lib/marketplace/ai-finder-types";
+import { marketplaceBrowseHref } from "@/lib/routing/site-paths";
 import {
   marketplaceListQuerySchema,
-  marketplaceQueryString,
   type MarketplaceListQuery,
 } from "@/lib/validation/marketplace";
 
@@ -24,5 +24,5 @@ export function marketplaceListHrefFromAiState(
     bedroomsMin: state?.bedroomsMin,
   });
 
-  return `/marketplace${marketplaceQueryString(query)}#listings`;
+  return marketplaceBrowseHref(query);
 }

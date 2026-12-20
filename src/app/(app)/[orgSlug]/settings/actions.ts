@@ -132,7 +132,7 @@ export async function saveMarketplaceSettings(
     }
 
     await upsertMarketplaceSettings(context.organization.id, parsed.data);
-    revalidatePath("/marketplace");
+    revalidatePath("/");
     revalidatePath(`/${slug}/settings`);
 
     return {

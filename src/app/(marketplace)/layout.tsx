@@ -9,7 +9,7 @@ import {
 import { MarketplaceCopyright } from "@/components/marketplace/marketplace-footer";
 import { MarketplaceTranslatableFooterLine } from "@/components/marketplace/marketplace-translatable-footer";
 import { MarketplaceThemeProvider } from "@/components/marketplace/marketplace-theme-provider";
-import { MarketplaceSiteHeader } from "@/components/marketplace/spatial/marketplace-site-header";
+import { MarketplaceSiteHeaderShell } from "@/components/marketplace/spatial/marketplace-site-header-shell";
 import "./marketplace-theme.css";
 import "./spatial.css";
 import "./cursor-light.css";
@@ -38,7 +38,7 @@ export default function MarketplaceLayout({ children }: { children: ReactNode })
         <div className="spatial-page-bg" aria-hidden />
         <MarketplacePageChrome>
           <Suspense fallback={<HeaderFallback />}>
-            <MarketplaceSiteHeader />
+            <MarketplaceSiteHeaderShell />
           </Suspense>
           <main className="relative z-[1] mx-auto w-full min-w-0 max-w-[90rem] overflow-x-clip px-3 py-6 sm:px-6 sm:py-10 lg:px-8">
             {children}

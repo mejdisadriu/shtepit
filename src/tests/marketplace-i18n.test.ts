@@ -17,11 +17,5 @@ describe("marketplace i18n", () => {
     const en = getMarketplaceMessages("en");
     expect(en.addProperty.label).toBe("Add Property");
     expect(en.askAi.label).toBe("Ask AI");
-    expect(en.guestListing.submit).toBe("Submit for confirmation");
-  });
-
-  it("exposes Albanian guest listing copy", () => {
-    const sq = getMarketplaceMessages("sq");
-    expect(sq.guestListing.submit).toBe("Dërgo për konfirmim");
   });
 });

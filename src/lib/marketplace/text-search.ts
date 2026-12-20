@@ -3,6 +3,7 @@
  * Seam for Phase 5b semantic search (replace parseMarketplaceQuery implementation).
  */
 import { type PropertyType } from "@/lib/crm/domain";
+import { detectCityInText } from "@/lib/geo/kosovo-cities";
 import type { TransactionType } from "@/lib/properties/domain";
 
 export type ParsedMarketplaceQuery = {
@@ -105,6 +106,9 @@ export function parseMarketplaceQuery(raw: string): ParsedMarketplaceQuery {
   const baths = parseBathrooms(text);
   if (baths !== undefined) out.bathroomsMin = baths;
   Object.assign(out, parseLocation(text));
+
+  const detected = detectCityInText(text);
+  if (detected) out.city = detected;
 
   return out;
 }

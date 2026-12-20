@@ -32,7 +32,7 @@ export function FloatingActions() {
   const pathname = usePathname();
   const { aiConfigured, aiOpen, openAiFinder, setAiOpen } = useFloatingActions();
 
-  const isMarketplace = pathname.startsWith("/marketplace");
+  const isMarketplace = pathname.startsWith("/");
 
   return (
     <>

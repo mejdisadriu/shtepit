@@ -79,7 +79,7 @@ export function PropertyCard3D({
 
   const whatsappHref = buildListingWhatsAppHrefForListing(item, getMarketplaceAppOrigin());
 
-  const href = `/marketplace/${item.id}`;
+  const href = `/listing/${item.id}`;
   const viewName = `listing-${item.id}`;
 
   const openListing = useCallback(

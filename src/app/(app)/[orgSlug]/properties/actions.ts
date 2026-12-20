@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireOrg } from "@/lib/authz/guards";
 import {
   archiveProperty,
+  closePropertyListing,
   createProperty,
   deleteProperty,
   setPropertyStatus,
@@ -39,7 +40,7 @@ function actionErrorMessage(error: unknown, fallback: string): PropertyActionSta
 function revalidateProperty(slug: string, propertyId?: string) {
   revalidatePath(`/${slug}/properties`);
   revalidatePath(`/${slug}/matching`);
-  revalidatePath("/marketplace");
+  revalidatePath("/");
   if (propertyId) revalidatePath(`/${slug}/properties/${propertyId}`);
 }
 
@@ -170,6 +171,26 @@ export async function setPropertyStatusAction(formData: FormData): Promise<Prope
   } catch (error) {
     if (isAppError(error)) return { status: "error", message: error.userMessage };
     throw error;
+  }
+}
+
+export async function closePropertyListingAction(
+  formData: FormData,
+): Promise<PropertyActionState> {
+  const slug = String(formData.get("orgSlug") ?? "");
+  const partyName = String(formData.get("partyName") ?? "").trim();
+  try {
+    const context = await requireOrg(slug, "property:read");
+    const parsed = propertyIdSchema.safeParse({ propertyId: formData.get("propertyId") });
+    if (!parsed.success) return { status: "error", message: "Invalid property." };
+    if (partyName.length < 2) {
+      return { status: "error", message: "Shkruani emrin e blerësit ose qiramarrësit." };
+    }
+    await closePropertyListing(context, parsed.data.propertyId, partyName);
+    revalidateProperty(slug, parsed.data.propertyId);
+    return { status: "success", message: "Statusi u përditësua." };
+  } catch (error) {
+    return actionErrorMessage(error, "Nuk u përditësua statusi.");
   }
 }
 

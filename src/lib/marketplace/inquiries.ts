@@ -170,8 +170,9 @@ export async function submitMarketplaceInquiry(
       };
     }
 
-    // Private listings (no agency members): notify the public contact email.
-    const contactEmail = listing.publicContactEmail?.trim();
+    // Private listings (no agency members): notify the listing contact email.
+    const contactEmail =
+      listing.guestContactEmail?.trim() || listing.publicContactEmail?.trim();
     if (contactEmail) {
       if (integrationStatus("email").configured) {
         await sendMail({

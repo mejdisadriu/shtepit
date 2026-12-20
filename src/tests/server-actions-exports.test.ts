@@ -10,7 +10,10 @@ const SERVER_ACTION_FILES = [
   "src/app/(app)/[orgSlug]/crm/actions.ts",
   "src/app/(app)/[orgSlug]/properties/actions.ts",
   "src/app/(app)/[orgSlug]/settings/actions.ts",
-  "src/app/(marketplace)/marketplace/actions.ts",
+  "src/app/(marketplace)/actions.ts",
+  "src/app/(auth)/sign-in/actions.ts",
+  "src/app/(consumer-account)/account/actions.ts",
+  "src/app/(consumer-account)/account/settings/actions.ts",
 ];
 
 describe('"use server" action modules', () => {

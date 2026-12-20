@@ -11,20 +11,14 @@ import {
   persistMarketplaceAiSessionId,
 } from "@/lib/marketplace/ai-search/session-id";
 import type { MarketplaceAiFinderResult } from "@/lib/marketplace/ai-finder-types";
+import { sortedKosovoCitiesForPicker } from "@/lib/geo/kosovo-cities";
+import { marketplaceBrowseHref } from "@/lib/routing/site-paths";
+import { marketplaceListQuerySchema } from "@/lib/validation/marketplace";
 import { cn } from "@/lib/utils";
 
-const PRESERVE_PARAMS = ["transactionType", "view", "sort", "propertyType"] as const;
+const PRESERVE_PARAMS = ["transactionType", "view", "sort", "propertyType", "city"] as const;
 
-const HEADER_CITY_SUGGESTIONS = [
-  "Prishtina",
-  "Prizren",
-  "Peja",
-  "Ferizaj",
-  "Gjakova",
-  "Mitrovica",
-  "Ulpiana",
-  "Dardania",
-];
+const HEADER_CITY_SUGGESTIONS = sortedKosovoCitiesForPicker().slice(0, 12);
 
 function PreserveMarketplaceParams() {
   const searchParams = useSearchParams();
@@ -51,7 +45,7 @@ export function MarketplaceHeaderLocationDock({ className }: { className?: strin
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    setValue(queryFromUrl);
+    queueMicrotask(() => setValue(queryFromUrl));
   }, [queryFromUrl]);
 
   const hasValue = value.trim().length > 0;
@@ -59,7 +53,7 @@ export function MarketplaceHeaderLocationDock({ className }: { className?: strin
   return (
     <form
       method="get"
-      action="/marketplace#listings"
+      action="/#listings"
       className={cn(
         "shtepit-header-location-dock",
         (focused || open) && "is-focused",
@@ -162,7 +156,7 @@ export function MarketplaceHeaderLocationSearch({ className }: { className?: str
   return (
     <form
       method="get"
-      action="/marketplace#listings"
+      action="/#listings"
       className={cn(
         "shtepit-header-location-search shtepit-header-location-search--prominent",
         className,
@@ -232,7 +226,11 @@ export function MarketplaceHeaderAskAiSearch({
       }
 
       if (data.status === "not_configured") {
-        router.push(`/marketplace?q=${encodeURIComponent(trimmed)}#listings`);
+        router.push(
+          marketplaceBrowseHref(
+            marketplaceListQuerySchema.parse({ q: trimmed, page: 1 }),
+          ),
+        );
         return;
       }
 
@@ -243,7 +241,11 @@ export function MarketplaceHeaderAskAiSearch({
 
       router.push(marketplaceListHrefFromAiState(data.searchState, trimmed));
     } catch {
-      router.push(`/marketplace?q=${encodeURIComponent(trimmed)}#listings`);
+      router.push(
+        marketplaceBrowseHref(
+          marketplaceListQuerySchema.parse({ q: trimmed, page: 1 }),
+        ),
+      );
     } finally {
       setAiBusy(false);
     }

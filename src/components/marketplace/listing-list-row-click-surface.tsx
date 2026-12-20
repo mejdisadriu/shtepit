@@ -19,7 +19,7 @@ export function ListingListRowClickSurface({
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
     if (event.defaultPrevented) return;
     if (shouldIgnoreListingSurfaceClick(event.target)) return;
-    router.push(`/marketplace/${propertyId}`);
+    router.push(`/listing/${propertyId}`);
   };
 
   return (

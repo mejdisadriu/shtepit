@@ -39,7 +39,7 @@ export function RequestViewingForm({ propertyId }: { propertyId: string }) {
           const body = (await res.json()) as { error?: string };
           if (!res.ok) {
             if (res.status === 401) {
-              router.push(`/sign-in?next=/marketplace/${propertyId}`);
+              router.push(`/sign-in?next=/listing/${propertyId}`);
               return;
             }
             setError(body.error ?? "Could not send request.");

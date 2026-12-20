@@ -22,14 +22,14 @@ export function PropertyTable({
 }) {
   if (items.length === 0) {
     return (
-      <p className="rounded-[var(--radius-lg)] border border-dashed border-border px-6 py-12 text-center text-[13px] text-muted-foreground">
+      <p className="glass-settings-inset border-dashed px-6 py-12 text-center text-[13px] text-muted-foreground">
         No properties match your filters. Create a listing to get started.
       </p>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-card">
+    <div className="ui-table-shell">
       <Table>
         <Thead>
           <Tr>
@@ -46,12 +46,12 @@ export function PropertyTable({
             <Tr key={item.id}>
               <Td>
                 {item.coverUrl ? (
-                  <div className="relative size-12 overflow-hidden rounded-md bg-muted">
+                  <div className="relative size-14 overflow-hidden rounded-[14px] bg-muted shadow-sm ring-1 ring-[var(--glass-inner-border,hsl(var(--border)/0.5))]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={item.coverUrl} alt="" className="size-full object-cover" />
                   </div>
                 ) : (
-                  <div className="size-12 rounded-md bg-muted" />
+                  <div className="size-14 rounded-[14px] bg-muted" />
                 )}
               </Td>
               <Td>

@@ -46,7 +46,7 @@ export function MarketplaceSettingsForm({
           <span className="font-medium text-foreground">Publish on public marketplace</span>
           <span className="mt-0.5 block text-muted-foreground">
             When enabled, active listings marked visible appear at{" "}
-            <span className="font-mono text-[12px]">/marketplace</span>. Existing organizations
+            <span className="font-mono text-[12px]">shtepit.com</span>. Existing organizations
             stay opted out until you turn this on.
           </span>
         </span>

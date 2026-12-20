@@ -5,6 +5,11 @@
  */
 import postgres from "postgres";
 
+import {
+  GUEST_LISTINGS_ORG_ID,
+  GUEST_LISTINGS_ORG_SLUG,
+} from "../src/lib/properties/guest-listings-config.ts";
+
 const emailArg = process.argv[2]?.trim().toLowerCase();
 
 if (!emailArg) {
@@ -42,7 +47,26 @@ try {
     DELETE FROM verifications WHERE lower(identifier) = ${emailArg}
   `;
 
-  console.log(`Verified ${updated[0]!.email} — you can sign in now.`);
+  const userId = updated[0]!.id as string;
+  const agencyCount = await client<{ count: string }[]>`
+    SELECT count(*)::text AS count
+    FROM memberships m
+    JOIN organizations o ON o.id = m.organization_id
+    WHERE m.user_id = ${userId}
+      AND o.slug <> ${GUEST_LISTINGS_ORG_SLUG}
+      AND o.id <> ${GUEST_LISTINGS_ORG_ID}
+  `;
+  const hasAgency = Number(agencyCount[0]?.count ?? 0) > 0;
+  if (!hasAgency) {
+    await client`
+      UPDATE users SET account_kind = 'private', updated_at = now()
+      WHERE id = ${userId}
+    `;
+  }
+
+  console.log(
+    `Verified ${updated[0]!.email} — you can sign in now${hasAgency ? "" : " (account_kind=private)"}.`,
+  );
 } finally {
   await client.end();
 }

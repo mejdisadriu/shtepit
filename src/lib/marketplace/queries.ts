@@ -25,6 +25,7 @@ import {
 } from "@/lib/db/schema";
 import type { Database } from "@/lib/db/client";
 import { withMarketplacePublicRead, runInMarketplacePublicRead, type AppTransaction } from "@/lib/db/tenant";
+import { sqlCityMatches } from "@/lib/geo/kosovo-cities";
 import type { MarketplaceListQuery } from "@/lib/validation/marketplace";
 import { mergeMarketplaceFilters, parseMarketplaceQuery } from "@/lib/marketplace/text-search";
 import { splitSearchLocationsForQuery } from "@/lib/marketplace/search-locations";
@@ -381,12 +382,7 @@ function buildFilters(
     parts.push(eq(properties.propertyType, parsed.propertyType));
   }
   if (parsed.city) {
-    parts.push(
-      or(
-        ilike(properties.city, `%${parsed.city}%`),
-        ilike(properties.neighborhood, `%${parsed.city}%`),
-      )!,
-    );
+    parts.push(sqlCityMatches(properties.city, parsed.city));
   }
   if (parsed.neighborhood && parsed.neighborhood !== parsed.city) {
     parts.push(ilike(properties.neighborhood, `%${parsed.neighborhood}%`));
@@ -677,7 +673,7 @@ export async function getPublicListingSummariesByIds(
 export async function getPublicListingById(
   propertyId: string,
   dbOverride?: Database,
-): Promise<(PublicListingDetail & { organizationId: string }) | null> {
+): Promise<(PublicListingDetail & { organizationId: string; createdById: string | null }) | null> {
   const run = dbOverride
     ? <T,>(fn: (tx: AppTransaction) => Promise<T>) =>
         runInMarketplacePublicRead(dbOverride as never, fn)
@@ -722,6 +718,7 @@ export async function getPublicListingById(
 
     return {
       organizationId: row.property.organizationId,
+      createdById: row.property.createdById,
       id: row.property.id,
       title: row.property.title,
       transactionType: row.property.transactionType,
@@ -744,8 +741,8 @@ export async function getPublicListingById(
       country: row.property.country,
       latitude: row.property.latitude,
       longitude: row.property.longitude,
-      contactEmail: row.settings.publicContactEmail,
-      contactPhone: row.settings.publicContactPhone,
+      contactEmail: row.property.guestContactEmail ?? row.settings.publicContactEmail,
+      contactPhone: row.property.guestContactPhone ?? row.settings.publicContactPhone,
       whatsappPhone: row.property.marketplaceWhatsappPhone,
       agency: {
         name: row.settings.showAgencyName ? row.org.name : null,
@@ -791,10 +788,11 @@ export async function getPublicListingForInquiry(
         organizationId: properties.organizationId,
         title: properties.title,
         listingAgentId: properties.listingAgentId,
+        guestContactEmail: properties.guestContactEmail,
         publicContactEmail: organizationMarketplaceSettings.publicContactEmail,
       })
       .from(properties)
-      .innerJoin(
+      .leftJoin(
         organizationMarketplaceSettings,
         eq(organizationMarketplaceSettings.organizationId, properties.organizationId),
       )

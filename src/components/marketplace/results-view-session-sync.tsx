@@ -25,7 +25,7 @@ export function MarketplaceResultsViewSessionSync({ query }: { query: Marketplac
     if (saved !== "list" && saved !== "map") return;
 
     router.replace(
-      `/marketplace${marketplaceQueryString({ ...query, view: saved as "list" | "map" })}`,
+      `/${marketplaceQueryString({ ...query, view: saved as "list" | "map" })}`,
       {
       scroll: false,
     });

@@ -1,7 +1,7 @@
 import { setSellIntentInSession } from "@/lib/marketplace/marketplace-mode";
 
-/** Public private-seller listing form — no login required. Agencies still use CRM. */
+/** No-login listing on the public site. */
 export function navigateToAddProperty(router: { push: (href: string) => void }): void {
   setSellIntentInSession();
-  router.push("/marketplace/list");
+  router.push("/list-property");
 }

@@ -3,7 +3,10 @@
 import { useRouter } from "next/navigation";
 import { ArrowDownUp, LayoutGrid, List, Map } from "lucide-react";
 
+import { KosovoCitySelect } from "@/components/geo/kosovo-city-select";
 import { useMarketplaceLocale } from "@/components/marketplace/marketplace-locale-provider";
+import { PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from "@/lib/crm/domain";
+import { TRANSACTION_TYPES, TRANSACTION_LABELS } from "@/lib/properties/domain";
 import {
   MARKETPLACE_RESULTS_VIEW_STORAGE_KEY,
   marketplaceQueryString,
@@ -27,22 +30,17 @@ export function BrowseListingsToolbar({ query }: { query: MarketplaceListQuery }
 
   function setView(next: "grid" | "list" | "map") {
     sessionStorage.setItem(MARKETPLACE_RESULTS_VIEW_STORAGE_KEY, next);
-    router.push(`/marketplace${marketplaceQueryString(query, { view: next, page: 1 })}#listings`);
+    router.push(`/${marketplaceQueryString(query, { view: next, page: 1 })}#listings`);
   }
 
   return (
     <div className="shtepit-browse-toolbar flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
       <form
         method="get"
-        action="/marketplace#listings"
+        action="/#listings"
         className="shtepit-browse-sort flex min-w-0 flex-1 flex-wrap items-center gap-2"
       >
         {query.q ? <input type="hidden" name="q" value={query.q} /> : null}
-        {query.transactionType ? (
-          <input type="hidden" name="transactionType" value={query.transactionType} />
-        ) : null}
-        {query.propertyType ? <input type="hidden" name="propertyType" value={query.propertyType} /> : null}
-        {query.city ? <input type="hidden" name="city" value={query.city} /> : null}
         {query.neighborhood ? (
           <input type="hidden" name="neighborhood" value={query.neighborhood} />
         ) : null}
@@ -54,6 +52,52 @@ export function BrowseListingsToolbar({ query }: { query: MarketplaceListQuery }
         {query.bathroomsMin !== undefined ? (
           <input type="hidden" name="bathroomsMin" value={query.bathroomsMin} />
         ) : null}
+
+        <KosovoCitySelect
+          id="browse-listings-city"
+          name="city"
+          className={inputClass}
+          defaultValue={query.city}
+          anyOptionLabel={t.filters.any}
+          onChange={(event) => event.currentTarget.form?.requestSubmit()}
+        />
+
+        <label className="sr-only" htmlFor="browse-listings-transaction">
+          {t.browse.filterAll}
+        </label>
+        <select
+          id="browse-listings-transaction"
+          name="transactionType"
+          className={inputClass}
+          defaultValue={query.transactionType ?? ""}
+          onChange={(event) => event.currentTarget.form?.requestSubmit()}
+        >
+          <option value="">{t.browse.filterAll}</option>
+          {TRANSACTION_TYPES.map((tx) => (
+            <option key={tx} value={tx}>
+              {TRANSACTION_LABELS[tx]}
+            </option>
+          ))}
+        </select>
+
+        <label className="sr-only" htmlFor="browse-listings-property-type">
+          Property type
+        </label>
+        <select
+          id="browse-listings-property-type"
+          name="propertyType"
+          className={inputClass}
+          defaultValue={query.propertyType ?? ""}
+          onChange={(event) => event.currentTarget.form?.requestSubmit()}
+        >
+          <option value="">All types</option>
+          {PROPERTY_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {PROPERTY_TYPE_LABELS[type]}
+            </option>
+          ))}
+        </select>
+
         {query.centerLat !== undefined ? (
           <input type="hidden" name="centerLat" value={query.centerLat} />
         ) : null}

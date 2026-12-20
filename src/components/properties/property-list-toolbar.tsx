@@ -8,9 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/misc";
 import { propertyQueryString } from "@/lib/properties/list-params";
+import { sortedKosovoCitiesForPicker } from "@/lib/geo/kosovo-cities";
 import {
   PROPERTY_STATUSES,
   PROPERTY_STATUS_LABELS,
+  PROPERTY_TYPES,
+  PROPERTY_TYPE_LABELS,
   TRANSACTION_TYPES,
   TRANSACTION_LABELS,
 } from "@/lib/properties/domain";
@@ -59,7 +62,7 @@ export function PropertyListToolbar({
     "h-9 rounded-[var(--radius-md)] border border-border bg-background px-2.5 text-[13px]";
 
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="glass-toolbar-strip flex-col lg:flex-row lg:items-center lg:justify-between">
       <div className="relative max-w-md flex-1">
         <Input
           ref={searchRef}
@@ -107,18 +110,71 @@ export function PropertyListToolbar({
         </select>
         <select
           className={selectClass}
+          defaultValue={query.propertyType ?? ""}
+          onChange={(e) =>
+            push({
+              propertyType: e.target.value
+                ? (e.target.value as PropertyListQuery["propertyType"])
+                : undefined,
+            })
+          }
+        >
+          <option value="">All types</option>
+          {PROPERTY_TYPES.map((t) => (
+            <option key={t} value={t}>
+              {PROPERTY_TYPE_LABELS[t]}
+            </option>
+          ))}
+        </select>
+        <select
+          className={selectClass}
+          defaultValue={query.city ?? ""}
+          onChange={(e) =>
+            push({
+              city: e.target.value ? (e.target.value as PropertyListQuery["city"]) : undefined,
+            })
+          }
+        >
+          <option value="">All cities</option>
+          {sortedKosovoCitiesForPicker().map((city) => (
+            <option key={city} value={city}>
+              {city}
+            </option>
+          ))}
+        </select>
+        <select
+          className={selectClass}
           defaultValue={query.sort}
           onChange={(e) => push({ sort: e.target.value as PropertyListQuery["sort"] })}
+          aria-label="Sort by"
         >
-          <option value="updated_at">Updated</option>
+          <option value="updated_at">Date updated</option>
+          <option value="created_at">Date created</option>
           <option value="price">Price</option>
-          <option value="title">Title</option>
-          <option value="created_at">Created</option>
+          <option value="title">Title A–Z</option>
         </select>
+        <select
+          className={selectClass}
+          defaultValue={query.dir}
+          onChange={(e) => push({ dir: e.target.value as PropertyListQuery["dir"] })}
+          aria-label="Sort order"
+        >
+          <option value="desc">Newest / highest first</option>
+          <option value="asc">Oldest / lowest first</option>
+        </select>
+        <button
+          type="button"
+          className={`${selectClass} font-semibold ${query.status === "active" ? "border-brand/50 bg-brand/10 text-brand" : ""}`}
+          onClick={() =>
+            push({ status: query.status === "active" ? undefined : "active" })
+          }
+        >
+          Active only
+        </button>
         {canCreate ? (
-          <Button asChild variant="primary" size="sm">
+          <Button asChild variant="primary" size="sm" className="shrink-0">
             <Link href={`/${orgSlug}/properties/new`}>
-              New property <Kbd className="ml-2">N</Kbd>
+              New property <Kbd className="ml-2 hidden sm:inline">N</Kbd>
             </Link>
           </Button>
         ) : null}

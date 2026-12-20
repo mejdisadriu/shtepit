@@ -15,15 +15,19 @@ import {
   isExistingAccountSignUpError,
   signUpFailureMessage,
 } from "@/lib/auth/sign-up-error-message";
-import { checkEmailAvailableForSignUp } from "@/app/(auth)/sign-up/actions";
+import { checkEmailAvailableForSignUp, registerAccountKindAction } from "@/app/(auth)/sign-up/actions";
 import { signUpSchema, toFieldErrors } from "@/lib/validation/auth";
 
 export function SignUpForm({
   emailDeliveryConfigured,
   googleOAuth,
+  signupIntent = "private",
+  defaultEmail = "",
 }: {
   emailDeliveryConfigured: boolean;
   googleOAuth?: boolean;
+  signupIntent?: "private" | "agency";
+  defaultEmail?: string;
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -96,6 +100,7 @@ export function SignUpForm({
       name: parsed.data.name,
       email: parsed.data.email,
       password: parsed.data.password,
+      callbackURL: signupIntent === "agency" ? "/organizations/new" : "/account",
     });
     setSubmitting(false);
 
@@ -106,6 +111,11 @@ export function SignUpForm({
       setFormError(signUpFailureMessage(error));
       return;
     }
+
+    await registerAccountKindAction(
+      parsed.data.email,
+      signupIntent === "agency" ? "agency" : "private",
+    );
 
     setSentTo(parsed.data.email);
   }
@@ -137,9 +147,11 @@ export function SignUpForm({
             </p>
             <p className="text-[13px] leading-relaxed text-muted-foreground">
               We sent a confirmation link to{" "}
-              <span className="font-medium text-foreground">{sentTo}</span>. Open it on
-              this device, then sign in. If you already tried before, this is a fresh
-              link — you do not need a second account.
+              <span className="font-medium text-foreground">{sentTo}</span>. Open it on this
+              device, then{" "}
+              {signupIntent === "agency"
+                ? "continue to set up your agency workspace."
+                : "sign in to save favorites and alerts."}
             </p>
           </div>
         </div>
@@ -157,7 +169,7 @@ export function SignUpForm({
             Resend confirmation email
           </Button>
           <Link
-            href="/sign-in"
+            href={signupIntent === "agency" ? "/sign-in?next=%2Fagency" : "/sign-in"}
             className="block text-center text-[13px] font-medium text-brand hover:underline"
           >
             Already confirmed? Sign in
@@ -194,7 +206,10 @@ export function SignUpForm({
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
       {googleOAuth ? (
         <>
-          <GoogleSignInButton label="Sign up with Google" callbackURL="/" />
+          <GoogleSignInButton
+            label="Sign up with Google"
+            callbackURL={signupIntent === "agency" ? "/organizations/new" : "/account"}
+          />
           <AuthEmailDivider />
         </>
       ) : null}
@@ -252,6 +267,7 @@ export function SignUpForm({
             aria-invalid={Boolean(fieldErrors.email)}
             placeholder="you@example.com"
             required
+            defaultValue={defaultEmail}
           />
         )}
       </Field>

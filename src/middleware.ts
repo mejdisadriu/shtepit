@@ -22,6 +22,15 @@ export function middleware(request: NextRequest) {
     }
   }
 
+  if (pathname === "/account" || pathname.startsWith("/account/")) {
+    const cookieHeader = request.headers.get("cookie");
+    if (!hasAuthSessionCookie(cookieHeader)) {
+      const signIn = new URL("/sign-in", request.url);
+      signIn.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+      return NextResponse.redirect(signIn);
+    }
+  }
+
   return NextResponse.next();
 }
 

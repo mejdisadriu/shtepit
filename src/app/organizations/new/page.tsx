@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { NotConfigured } from "@/components/feedback/not-configured";
+import { filterAgencyOrganizations } from "@/lib/auth/account-routing";
+import { getAccountKindForUser } from "@/lib/auth/account-kind";
+import { ensurePrivateSellerRouting } from "@/lib/auth/private-seller-routing";
 import { getSession } from "@/lib/auth/session";
+import { listUserOrganizations } from "@/lib/authz/guards";
 import { unmetAuthRequirements } from "@/lib/config/integrations";
 import { CreateOrganizationForm } from "./create-form";
 
@@ -24,6 +28,13 @@ export default async function NewOrganizationPage() {
 
   const session = await getSession();
   if (!session) redirect("/sign-in?next=%2Forganizations%2Fnew");
+
+  await ensurePrivateSellerRouting(session.user.id);
+  const kind = await getAccountKindForUser(session.user.id);
+  if (kind !== "agency") redirect("/account");
+
+  const orgs = await listUserOrganizations(session.user.id);
+  if (filterAgencyOrganizations(orgs).length > 0) redirect("/agency");
 
   return (
     <main className="mx-auto w-full max-w-lg px-6 py-16">

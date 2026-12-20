@@ -48,7 +48,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between",
+        "agency-page-header flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between",
         className,
       )}
     >
@@ -73,7 +73,7 @@ export function PageHeader({
 
 export function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="ui-table-shell w-full overflow-x-auto">
       <table className={cn("w-full border-collapse text-sm", className)} {...props} />
     </div>
   );

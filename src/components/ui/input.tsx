@@ -11,7 +11,7 @@ export function Input({
     <input
       type={type}
       className={cn(
-        "h-9.5 w-full rounded-[var(--radius-md)] border border-border bg-input px-3 text-sm text-foreground shadow-subtle transition-colors",
+        "ui-input h-9.5 w-full rounded-[var(--radius-md)] border border-border bg-input px-3 text-sm text-foreground shadow-subtle transition-colors",
         "placeholder:text-muted-foreground/70",
         "hover:border-border-strong",
         "disabled:cursor-not-allowed disabled:opacity-60",
@@ -30,7 +30,7 @@ export function Textarea({
   return (
     <textarea
       className={cn(
-        "min-h-24 w-full rounded-[var(--radius-md)] border border-border bg-input px-3 py-2 text-sm text-foreground shadow-subtle transition-colors",
+        "ui-textarea min-h-24 w-full rounded-[var(--radius-md)] border border-border bg-input px-3 py-2 text-sm text-foreground shadow-subtle transition-colors",
         "placeholder:text-muted-foreground/70",
         "hover:border-border-strong",
         "disabled:cursor-not-allowed disabled:opacity-60",

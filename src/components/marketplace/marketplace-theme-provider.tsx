@@ -29,10 +29,10 @@ const MarketplaceThemeContext = createContext<MarketplaceThemeContextValue | nul
 const LOCAL_THEME_EVENT = "nexa-marketplace-theme";
 
 function readStoredPreference(): MarketplaceThemePreference {
-  if (typeof window === "undefined") return "system";
+  if (typeof window === "undefined") return "light";
   const raw = window.localStorage.getItem(MARKETPLACE_THEME_STORAGE_KEY);
   if (raw === "light" || raw === "dark" || raw === "system") return raw;
-  return "system";
+  return "light";
 }
 
 function subscribePreference(onStoreChange: () => void) {
@@ -69,7 +69,7 @@ export function MarketplaceThemeProvider({ children }: { children: ReactNode }) 
   const preference = useSyncExternalStore(
     subscribePreference,
     readStoredPreference,
-    () => "system" as MarketplaceThemePreference,
+    () => "light" as MarketplaceThemePreference,
   );
   const systemDark = useSyncExternalStore(
     subscribeSystemDark,

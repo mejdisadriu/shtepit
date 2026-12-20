@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/auth/session";
+import { getAccountKindForUser } from "@/lib/auth/account-kind";
+import { filterAgencyOrganizations } from "@/lib/auth/account-routing";
 import { listUserOrganizations } from "@/lib/authz/guards";
 import { isAuthConfigured } from "@/lib/config/integrations";
 
@@ -14,7 +16,13 @@ export default async function AgencyEntryPage() {
   if (!session) redirect("/sign-in?next=%2Fagency");
 
   const organizations = await listUserOrganizations(session.user.id);
-  if (organizations.length === 0) redirect("/organizations/new");
+  const agencies = filterAgencyOrganizations(organizations);
+  const kind = await getAccountKindForUser(session.user.id);
 
-  redirect(`/${organizations[0]!.slug}`);
+  if (kind === "private") {
+    redirect("/account");
+  }
+  if (agencies.length === 0) redirect(kind === "agency" ? "/organizations/new" : "/account");
+
+  redirect(`/${agencies[0]!.slug}`);
 }

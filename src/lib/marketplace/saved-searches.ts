@@ -105,7 +105,7 @@ export async function createPendingSavedSearch(
   const manageToken = generateToken();
   const confirmExpiresAt = new Date(Date.now() + SAVED_SEARCH_CONFIRM_TTL_MS);
   const criteria = criteriaFromForm(input);
-  const confirmUrl = `${appBaseUrl()}/marketplace/alerts/confirm?token=${encodeURIComponent(confirmToken)}`;
+  const confirmUrl = `${appBaseUrl()}/alerts/confirm?token=${encodeURIComponent(confirmToken)}`;
 
   await db.insert(marketplaceSavedSearches).values({
     email: input.email.toLowerCase(),
@@ -212,7 +212,7 @@ export async function unsubscribeSavedSearchByToken(
 }
 
 export function buildUnsubscribeUrl(manageToken: string): string {
-  return `${appBaseUrl()}/marketplace/alerts/unsubscribe?token=${encodeURIComponent(manageToken)}`;
+  return `${appBaseUrl()}/alerts/unsubscribe?token=${encodeURIComponent(manageToken)}`;
 }
 
 export function createSignedUnsubscribeToken(savedSearchId: string): string {

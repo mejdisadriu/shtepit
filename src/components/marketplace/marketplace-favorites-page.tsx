@@ -25,7 +25,7 @@ export function MarketplaceFavoritesPage() {
       setLoading(true);
       try {
         const res = await fetch(
-          `/api/marketplace/favorites/batch?ids=${encodeURIComponent(favoriteIds.join(","))}`,
+          `/api/favorites/batch?ids=${encodeURIComponent(favoriteIds.join(","))}`,
         );
         if (!res.ok) throw new Error("fetch failed");
         const data = (await res.json()) as { items: PublicListingSummary[] };
@@ -63,7 +63,7 @@ export function MarketplaceFavoritesPage() {
       ) : favoriteIds.length === 0 ? (
         <div className="shtepit-surface-panel rounded-[var(--radius-xl)] p-8 text-center">
           <p className="text-[15px] text-muted-foreground">{t.favorites.empty}</p>
-          <Link href="/marketplace" className="shtepit-btn shtepit-btn--primary mt-5 inline-flex">
+          <Link href="/" className="shtepit-btn shtepit-btn--primary mt-5 inline-flex">
             {t.favorites.browseCta}
           </Link>
         </div>

@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 
-import { saveMarketplaceSearchAction } from "@/app/(marketplace)/marketplace/actions";
-import { initialSavedSearchActionState } from "@/app/(marketplace)/marketplace/action-state";
+import { saveMarketplaceSearchAction } from "@/app/(marketplace)/actions";
+import { initialSavedSearchActionState } from "@/app/(marketplace)/action-state";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { Field, Label } from "@/components/ui/field";

@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { OverviewMetricsGrid } from "@/components/agency/overview-metrics-grid";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -150,21 +149,17 @@ export default async function OverviewPage({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="secondary" size="sm">
-            <Link href={`/${orgSlug}/settings/members`}>
-              <Users aria-hidden />
-              Members
-            </Link>
-          </Button>
-          <Button asChild variant="secondary" size="sm">
-            <Link href={`/${orgSlug}/settings/team`}>Team & assignments</Link>
-          </Button>
-          <Button asChild variant="secondary" size="sm">
-            <Link href={`/${orgSlug}/settings/audit`}>
-              <ScrollText aria-hidden />
-              Audit log
-            </Link>
-          </Button>
+          <Link href={`/${orgSlug}/settings/members`} className="glass-action-chip">
+            <Users aria-hidden />
+            Members
+          </Link>
+          <Link href={`/${orgSlug}/settings/team`} className="glass-action-chip">
+            Team & assignments
+          </Link>
+          <Link href={`/${orgSlug}/settings/audit`} className="glass-action-chip">
+            <ScrollText aria-hidden />
+            Audit log
+          </Link>
         </CardContent>
       </Card>
     </div>
