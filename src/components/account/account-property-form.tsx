@@ -23,25 +23,13 @@ import {
   TRANSACTION_LABELS,
   TRANSACTION_TYPES,
 } from "@/lib/properties/domain";
+import type { AccountPropertyFormValues } from "@/lib/validation/account-property";
 
 const selectClass =
   "h-10 w-full rounded-[var(--radius-md)] border border-border bg-background px-3 text-sm font-medium text-foreground";
 
-export type AccountPropertyFormDefaults = {
+export type AccountPropertyFormDefaults = Partial<AccountPropertyFormValues> & {
   propertyId?: string;
-  title?: string;
-  transactionType?: string;
-  propertyType?: string;
-  price?: string;
-  currency?: string;
-  city?: string;
-  neighborhood?: string;
-  bedrooms?: string;
-  bathrooms?: string;
-  sizeSqm?: string;
-  description?: string;
-  contactEmail?: string;
-  contactPhone?: string;
 };
 
 export function AccountPropertyForm({
@@ -62,10 +50,30 @@ export function AccountPropertyForm({
   const [state, action, pending] = useActionState(actionFn, initialAccountPropertyActionState);
   const formId = mode === "create" ? "account-create-property-form" : "account-edit-property-form";
 
-  const fieldValues: AccountPropertyFormDefaults =
+  const emptyValues: AccountPropertyFormValues = {
+    title: "",
+    transactionType: "sale",
+    propertyType: "",
+    city: "",
+    price: "",
+    currency: "EUR",
+    neighborhood: "",
+    addressLine1: "",
+    bedrooms: "",
+    bathrooms: "",
+    sizeSqm: "",
+    floor: "",
+    yearBuilt: "",
+    furnished: false,
+    amenities: [],
+    description: "",
+    contactEmail: "",
+    contactPhone: "",
+  };
+  const fieldValues: AccountPropertyFormValues =
     state.status === "error" && state.values
-      ? { ...defaults, ...state.values }
-      : defaults;
+      ? { ...emptyValues, ...defaults, ...state.values }
+      : { ...emptyValues, ...defaults };
   const formRestoreKey =
     state.status === "error" && state.values
       ? `restore-${fieldValues.title}-${fieldValues.city}-${fieldValues.propertyType}`

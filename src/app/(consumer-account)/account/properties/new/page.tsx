@@ -1,4 +1,4 @@
-import { AccountPropertyForm } from "@/components/account/account-property-form";
+import { AccountPropertyWizard } from "@/components/account/account-property-wizard";
 import { isObjectStorageConfigured } from "@/lib/config/integrations";
 import { requirePrivateSeller } from "@/lib/private-seller/guards";
 
@@ -9,13 +9,12 @@ export default async function AccountNewPropertyPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">Add property</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">Publish a property</h1>
         <p className="mt-1 text-[13px] text-muted-foreground">
-          Publish directly to Shtepit.com from your account.
+          Step-by-step wizard — save a draft anytime, publish when ready.
         </p>
       </div>
-      <AccountPropertyForm
-        mode="create"
+      <AccountPropertyWizard
         storageReady={storageReady}
         defaults={{
           contactEmail: ctx.user.email,

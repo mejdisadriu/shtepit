@@ -125,6 +125,15 @@ export async function listPrivateSellerInquiries(
   });
 }
 
+export async function countPrivateSellerDraftListings(ctx: PrivateSellerContext): Promise<number> {
+  const result = await listProperties(
+    ctx.organizationId,
+    { page: 1, pageSize: 1, q: "", status: "draft", sort: "updated_at", dir: "desc" },
+    { scopedToUserId: ctx.user.id },
+  );
+  return result.total;
+}
+
 export async function countPrivateSellerListings(ctx: PrivateSellerContext): Promise<number> {
   const result = await listProperties(
     ctx.organizationId,

@@ -6,6 +6,7 @@ import {
   Home,
   LayoutGrid,
   MessageCircle,
+  Bell,
   Settings,
   Plus,
   LogOut,
@@ -35,6 +36,7 @@ const NAV = [
   { href: "/account", labelKey: "overview" as const, exact: true, icon: Home },
   { href: "/account/properties", labelKey: "properties" as const, icon: LayoutGrid },
   { href: "/account/inquiries", labelKey: "inquiries" as const, icon: MessageCircle },
+  { href: "/account/saved-searches", labelKey: "savedSearches" as const, icon: Bell },
   { href: "/account/settings", labelKey: "settings" as const, icon: Settings },
 ] as const;
 

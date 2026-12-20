@@ -197,6 +197,7 @@ export const marketplaceSavedSearches = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     email: text("email").notNull(),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
     criteria: jsonb("criteria").notNull(),
     status: text("status").notNull().default("pending"),
     confirmTokenHash: text("confirm_token_hash"),
@@ -210,6 +211,7 @@ export const marketplaceSavedSearches = pgTable(
   (table) => [
     index("marketplace_saved_searches_email_idx").on(table.email),
     index("marketplace_saved_searches_active_idx").on(table.status),
+    index("marketplace_saved_searches_user_id_idx").on(table.userId),
   ],
 );
 

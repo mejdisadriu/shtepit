@@ -3,15 +3,19 @@ import Link from "next/link";
 import { AccountPropertyList } from "@/components/account/account-property-list";
 import { Button } from "@/components/ui/button";
 import { requirePrivateSeller } from "@/lib/private-seller/guards";
+import { listAccountSavedSearches } from "@/lib/marketplace/account-saved-searches";
 import {
+  countPrivateSellerDraftListings,
   countPrivateSellerListings,
   listPrivateSellerProperties,
 } from "@/lib/private-seller/queries";
 
 export default async function AccountOverviewPage() {
   const ctx = await requirePrivateSeller();
-  const [total, recent] = await Promise.all([
+  const [total, drafts, savedSearchCount, recent] = await Promise.all([
     countPrivateSellerListings(ctx),
+    countPrivateSellerDraftListings(ctx),
+    listAccountSavedSearches(ctx.user.id).then((rows) => rows.length),
     listPrivateSellerProperties(
       ctx,
       { page: 1, pageSize: 3, sort: "updated_at", dir: "desc", q: "" },
@@ -33,18 +37,29 @@ export default async function AccountOverviewPage() {
         </Button>
       </div>
 
-      <dl className="grid gap-4 sm:grid-cols-3">
+      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-[var(--radius-lg)] border border-border/80 bg-surface/60 px-4 py-3">
           <dt className="text-[12px] font-medium text-muted-foreground">Listings</dt>
           <dd className="mt-1 text-2xl font-semibold tabular-nums">{total}</dd>
         </div>
-        <div className="rounded-[var(--radius-lg)] border border-border/80 bg-surface/60 px-4 py-3 sm:col-span-2">
+        <div className="rounded-[var(--radius-lg)] border border-border/80 bg-surface/60 px-4 py-3">
+          <dt className="text-[12px] font-medium text-muted-foreground">Drafts</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums">{drafts}</dd>
+        </div>
+        <div className="rounded-[var(--radius-lg)] border border-border/80 bg-surface/60 px-4 py-3">
+          <dt className="text-[12px] font-medium text-muted-foreground">Saved searches</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums">{savedSearchCount}</dd>
+          <Link href="/account/saved-searches" className="text-[12px] font-medium text-brand hover:underline">
+            Manage alerts
+          </Link>
+        </div>
+        <div className="rounded-[var(--radius-lg)] border border-border/80 bg-surface/60 px-4 py-3">
           <dt className="text-[12px] font-medium text-muted-foreground">Email</dt>
-          <dd className="mt-1 text-[15px] font-medium">
+          <dd className="mt-1 text-[14px] font-medium leading-snug">
             {ctx.user.email}
             {!ctx.user.emailVerified ? (
-              <span className="ml-2 text-[12px] font-normal text-amber-700 dark:text-amber-300">
-                · not verified
+              <span className="mt-1 block text-[12px] font-normal text-amber-700 dark:text-amber-300">
+                Not verified
               </span>
             ) : null}
           </dd>

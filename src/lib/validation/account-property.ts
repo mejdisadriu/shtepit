@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { KOSOVO_CITIES } from "@/lib/geo/kosovo-cities";
-import { PROPERTY_TYPES, TRANSACTION_TYPES } from "@/lib/properties/domain";
+import { AMENITIES, PROPERTY_TYPES, TRANSACTION_TYPES } from "@/lib/properties/domain";
 import { toFieldErrors } from "@/lib/validation/properties";
 
 const trimmed = (min: number, max: number) =>
@@ -70,6 +70,17 @@ export const accountPropertyFormSchema = z.object({
   bedrooms: intField,
   bathrooms: numericField,
   sizeSqm: numericField,
+  floor: intField,
+  yearBuilt: intField,
+  addressLine1: optionalTrimmed(240),
+  furnished: z
+    .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("on"), z.literal("")])
+    .optional()
+    .transform((v) => v === true || v === "true" || v === "on"),
+  amenities: z
+    .array(z.enum(AMENITIES))
+    .optional()
+    .default([]),
   description: optionalTrimmed(12000),
   contactEmail: looseOptionalEmail,
   contactPhone: looseOptionalPhone,
@@ -89,9 +100,14 @@ export type AccountPropertyFormValues = {
   price: string;
   currency: string;
   neighborhood: string;
+  addressLine1: string;
   bedrooms: string;
   bathrooms: string;
   sizeSqm: string;
+  floor: string;
+  yearBuilt: string;
+  furnished: boolean;
+  amenities: string[];
   description: string;
   contactEmail: string;
   contactPhone: string;
@@ -99,11 +115,20 @@ export type AccountPropertyFormValues = {
 
 export function accountFormFieldsFromFormData(formData: FormData): Record<string, unknown> {
   const out: Record<string, unknown> = {};
+  const amenities: string[] = [];
   for (const [key, value] of formData.entries()) {
     if (value instanceof File) continue;
     if (key === "propertyId") continue;
+    if (key === "amenities" || key === "amenities[]") {
+      if (typeof value === "string" && value) amenities.push(value);
+      continue;
+    }
     out[key] = value;
   }
+  if (amenities.length > 0) out.amenities = amenities;
+  const intent = formData.get("wizardIntent");
+  if (intent === "draft" || intent === "publish") out.wizardIntent = intent;
+  if (formData.get("propertyId")) out.propertyId = String(formData.get("propertyId"));
   return out;
 }
 
@@ -121,9 +146,16 @@ export function accountFormValuesFromFormData(formData: FormData): AccountProper
     price: str("price"),
     currency: str("currency") || "EUR",
     neighborhood: str("neighborhood"),
+    addressLine1: str("addressLine1"),
     bedrooms: str("bedrooms"),
     bathrooms: str("bathrooms"),
     sizeSqm: str("sizeSqm"),
+    floor: str("floor"),
+    yearBuilt: str("yearBuilt"),
+    furnished: raw.furnished === true || raw.furnished === "true" || raw.furnished === "on",
+    amenities: Array.isArray(raw.amenities)
+      ? raw.amenities.map(String)
+      : [],
     description: str("description"),
     contactEmail: str("contactEmail"),
     contactPhone: str("contactPhone"),
