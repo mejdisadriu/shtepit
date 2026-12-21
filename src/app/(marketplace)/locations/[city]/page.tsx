@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { getCityMarketSnapshot } from "@/lib/market-intelligence/public-market";
 import { resolveKosovoCity } from "@/lib/geo/kosovo-cities";
+import { marketplaceSchemaPageGuard } from "@/lib/marketplace/schema-page-guard";
 import { marketplaceQueryString } from "@/lib/validation/marketplace";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,9 @@ export async function generateMetadata({
 }
 
 export default async function LocationPage({ params }: { params: Promise<{ city: string }> }) {
+  const blocked = await marketplaceSchemaPageGuard();
+  if (blocked) return blocked;
+
   const { city: raw } = await params;
   const city = resolveKosovoCity(decodeURIComponent(raw));
   if (!city) notFound();

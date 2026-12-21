@@ -5,12 +5,7 @@ import {
   dbDiagnosticSecretsMatch,
   readDbDiagnosticSecretFromRequest,
 } from "@/lib/diagnostics/db-diagnostic-auth";
-import {
-  columnPresenceRowsToChecks,
-  evaluateSchemaReadiness,
-  MARKETPLACE_REQUIRED_COLUMNS,
-  migrationRowsToNames,
-} from "@/lib/diagnostics/schema-readiness";
+import { loadMarketplaceSchemaReadiness } from "@/lib/diagnostics/load-marketplace-schema-readiness";
 import { env } from "@/lib/config/env";
 import { getDb, isDatabaseConfigured } from "@/lib/db/client";
 import { databaseConnectionFingerprint } from "@/lib/db/connection-fingerprint";
@@ -34,16 +29,6 @@ type CountRow = {
 type StorageProviderCountRow = {
   provider: string;
   object_count: string | number | bigint;
-};
-
-type MigrationNameRow = {
-  name: string;
-};
-
-type ColumnPresenceRow = {
-  table_name: string;
-  column_name: string;
-  exists: boolean;
 };
 
 function parseCount(value: string | number | bigint): number {
@@ -112,40 +97,12 @@ export async function GET(request: Request): Promise<Response> {
       ORDER BY provider
     `)) as StorageProviderCountRow[];
 
-    let migrationRows: MigrationNameRow[] = [];
-    let columnPresenceRows: ColumnPresenceRow[] = [];
-    try {
-      migrationRows = (await db.execute(sql`
-        SELECT name FROM public._nexa_migrations ORDER BY name
-      `)) as MigrationNameRow[];
-    } catch {
-      migrationRows = [];
-    }
-
-    const columnLiterals = MARKETPLACE_REQUIRED_COLUMNS.map(
-      (c) => sql`(${c.table}, ${c.column})`,
-    );
-    try {
-      columnPresenceRows = (await db.execute(sql`
-        WITH required(table_name, column_name) AS (
-          VALUES ${sql.join(columnLiterals, sql`, `)}
-        )
-        SELECT
-          r.table_name,
-          r.column_name,
-          EXISTS (
-            SELECT 1
-            FROM information_schema.columns c
-            WHERE c.table_schema = 'public'
-              AND c.table_name = r.table_name
-              AND c.column_name = r.column_name
-          ) AS exists
-        FROM required r
-        ORDER BY r.table_name, r.column_name
-      `)) as ColumnPresenceRow[];
-    } catch {
-      columnPresenceRows = [];
-    }
+    const schemaReadiness = (await loadMarketplaceSchemaReadiness()) ?? {
+      appliedMigrations: [],
+      pendingMigrations: [],
+      columnChecks: [],
+      marketplaceReady: false,
+    };
 
     const identity = identityRows[0];
     const counts = countRows[0];
@@ -157,11 +114,6 @@ export async function GET(request: Request): Promise<Response> {
     for (const row of providerCountRows) {
       storageObjectsCountByProvider[row.provider] = parseCount(row.object_count);
     }
-
-    const schemaReadiness = evaluateSchemaReadiness({
-      appliedMigrations: migrationRowsToNames(migrationRows),
-      columnChecks: columnPresenceRowsToChecks(columnPresenceRows),
-    });
 
     return noStoreJson(
       {

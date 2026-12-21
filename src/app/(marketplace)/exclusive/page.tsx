@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { searchPublicListings } from "@/lib/marketplace/queries";
+import { marketplaceSchemaPageGuard } from "@/lib/marketplace/schema-page-guard";
 import { PropertyCard3D } from "@/components/marketplace/spatial/property-card-3d";
 
 export const metadata: Metadata = {
@@ -11,6 +12,9 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ExclusivePage() {
+  const blocked = await marketplaceSchemaPageGuard();
+  if (blocked) return blocked;
+
   const result = await searchPublicListings({
     q: "",
     listingVisibility: "exclusive",

@@ -26,6 +26,7 @@ import { getDb } from "@/lib/db/client";
 import { loadPublicListingReviewsForPage } from "@/lib/reviews/queries";
 import { AMENITY_LABELS } from "@/lib/properties/domain";
 import { env } from "@/lib/config/env";
+import { marketplaceSchemaPageGuard } from "@/lib/marketplace/schema-page-guard";
 import { buildListingWhatsAppHrefForListing } from "@/lib/marketplace/whatsapp-inquiry";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ propertyId: string }>;
 }): Promise<Metadata> {
+  const blocked = await marketplaceSchemaPageGuard();
+  if (blocked) return { title: "Listing unavailable" };
+
   const { propertyId } = await params;
   const listing = await getPublicListingById(propertyId);
   if (!listing) return { title: "Listing not found" };
@@ -50,6 +54,9 @@ export default async function MarketplaceListingPage({
 }: {
   params: Promise<{ propertyId: string }>;
 }) {
+  const blocked = await marketplaceSchemaPageGuard();
+  if (blocked) return blocked;
+
   const { propertyId } = await params;
   const listing = await getPublicListingById(propertyId);
   if (!listing) notFound();
