@@ -13,6 +13,8 @@
 
 Migration: `src/lib/db/migrations/0021_platform_admin.sql` (after `0020_marketplace_expansion.sql` on `main`)
 
+**Deploy:** After shipping Phase 38 (or `0020`/`0021` migrations) to production, run `pnpm db:migrate` with the production `DATABASE_URL` (direct connection, not pooler). Until these migrations apply, the homepage and listing pages return 500 because Drizzle selects columns that do not exist yet. When `DB_DIAGNOSTIC_SECRET` is set, `GET /api/internal/db-diagnostic` includes `schemaReadiness.marketplaceReady` and `pendingMigrations`.
+
 Key tables: `platform_staff`, `property_moderation_events`, `platform_listing_reports`, `platform_audit_events`, `promotion_packages`, `promotion_orders`, `property_promotions`.
 
 Marketplace public RLS now requires `listing_moderation_status = 'approved'` and `organizations.agency_status = 'active'`.

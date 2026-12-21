@@ -12,6 +12,11 @@ describe("public routing", () => {
     expect(isPublicPath("/favorites")).toBe(true);
     expect(isPublicPath("/list-property")).toBe(true);
     expect(isPublicPath("/share/token")).toBe(true);
+    expect(isPublicPath("/agencies")).toBe(true);
+    expect(isPublicPath("/agencies/kosova-real-estate")).toBe(true);
+    expect(isPublicPath("/exclusive")).toBe(true);
+    expect(isPublicPath("/guides/first-time-buyer")).toBe(true);
+    expect(isPublicPath("/locations/prishtina")).toBe(true);
   });
 
   it("treats org workspace paths as protected", () => {
@@ -23,6 +28,9 @@ describe("public routing", () => {
   it("does not protect marketplace paths as agency", () => {
     expect(isProtectedAgencyPath("/")).toBe(false);
     expect(isPublicPath("/")).toBe(true);
+    expect(isProtectedAgencyPath("/exclusive")).toBe(false);
+    expect(isProtectedAgencyPath("/agencies")).toBe(false);
+    expect(isProtectedAgencyPath("/market")).toBe(false);
   });
 
   it("allows email verification without a session", () => {

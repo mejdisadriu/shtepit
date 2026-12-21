@@ -114,15 +114,17 @@ describe("GET /api/internal/db-diagnostic", () => {
         { provider: "neon", object_count: 8 },
       ])
       .mockResolvedValueOnce([
-        {
-          has_listing_visibility: true,
-          has_property_promotions: true,
-          has_platform_staff: true,
-        },
-      ])
-      .mockResolvedValueOnce([
         { name: "0020_marketplace_expansion.sql" },
         { name: "0021_platform_admin.sql" },
+      ])
+      .mockResolvedValueOnce([
+        { table_name: "organizations", column_name: "agency_status", exists: true },
+        {
+          table_name: "properties",
+          column_name: "listing_moderation_status",
+          exists: true,
+        },
+        { table_name: "properties", column_name: "listing_visibility", exists: true },
       ]);
 
     getDbMock.mockReturnValue({ execute });
@@ -153,11 +155,22 @@ describe("GET /api/internal/db-diagnostic", () => {
         local: 4,
         neon: 8,
       },
-      schema: {
-        hasListingVisibility: true,
-        hasPropertyPromotions: true,
-        hasPlatformStaff: true,
-        recordedMigrations: ["0020_marketplace_expansion.sql", "0021_platform_admin.sql"],
+      schemaReadiness: {
+        appliedMigrations: [
+          "0020_marketplace_expansion.sql",
+          "0021_platform_admin.sql",
+        ],
+        pendingMigrations: [],
+        columnChecks: [
+          { table: "properties", column: "listing_visibility", present: true },
+          {
+            table: "properties",
+            column: "listing_moderation_status",
+            present: true,
+          },
+          { table: "organizations", column: "agency_status", present: true },
+        ],
+        marketplaceReady: true,
       },
     });
     expect(execute).toHaveBeenCalledTimes(5);
