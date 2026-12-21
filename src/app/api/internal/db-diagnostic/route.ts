@@ -14,6 +14,7 @@ import {
 import { env } from "@/lib/config/env";
 import { getDb, isDatabaseConfigured } from "@/lib/db/client";
 import { databaseConnectionFingerprint } from "@/lib/db/connection-fingerprint";
+import { databaseConnectionTarget } from "@/lib/db/connection-target";
 
 export const dynamic = "force-dynamic";
 
@@ -85,6 +86,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const connectionFingerprint = databaseConnectionFingerprint(connectionUrl);
+  const connectionTarget = databaseConnectionTarget(connectionUrl);
   const db = getDb();
 
   try {
@@ -167,6 +169,7 @@ export async function GET(request: Request): Promise<Response> {
         currentSchema: identity.schema_name,
         searchPath: identity.search_path,
         connectionFingerprint,
+        connectionTarget,
         usersCount: parseCount(counts.users_count),
         sessionsCount: parseCount(counts.sessions_count),
         storageObjectsCount: parseCount(counts.storage_objects_count),

@@ -142,6 +142,11 @@ describe("GET /api/internal/db-diagnostic", () => {
       currentSchema: "public",
       searchPath: '"$user", public',
       connectionFingerprint: databaseConnectionFingerprint(dbUrl),
+      connectionTarget: {
+        host: "localhost",
+        database: "nexa_diag",
+        pooled: false,
+      },
       usersCount: 3,
       sessionsCount: 7,
       storageObjectsCount: 12,
