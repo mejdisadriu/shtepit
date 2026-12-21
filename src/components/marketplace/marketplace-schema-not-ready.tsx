@@ -46,17 +46,17 @@ export function MarketplaceSchemaNotReady({ report }: { report: SchemaReadinessR
           </ul>
           {pending.length === 0 ? (
             <p className="mt-2 text-[12px] text-muted-foreground">
-              Expected files: {REQUIRED_MARKETPLACE_MIGRATIONS.join(", ")}
+              Skedarët e pritur: {REQUIRED_MARKETPLACE_MIGRATIONS.join(", ")}
             </p>
           ) : null}
         </div>
       ) : null}
 
       <p className="mt-6 text-sm text-muted-foreground">
-        Operators: run{" "}
+        Për zgjidhje të plotë, ekzekuto{" "}
         <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px]">pnpm db:migrate</code>{" "}
-        against production <code className="font-mono text-[12px]">DATABASE_URL</code> (Neon direct
-        URL, not the pooler). See{" "}
+        me <code className="font-mono text-[12px]">DATABASE_URL</code> të prod (Neon — URL direkt,
+        jo pooler). Detaje:{" "}
         <code className="font-mono text-[12px]">docs/marketplace/phase-38.md</code>.
       </p>
 
@@ -65,15 +65,15 @@ export function MarketplaceSchemaNotReady({ report }: { report: SchemaReadinessR
           href="/agencies"
           className="inline-flex rounded-lg border border-border bg-surface px-4 py-2 text-[13px] font-semibold hover:border-brand"
         >
-          Browse agencies
+          Shfletoni agjencitë
         </Link>
         <Link
           href="/sign-in"
           className="inline-flex rounded-lg border border-border bg-surface px-4 py-2 text-[13px] font-semibold hover:border-brand"
         >
-          Sign in
+          Hyr
         </Link>
       </div>
-    </main>
+    </div>
   );
 }
