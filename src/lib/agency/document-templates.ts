@@ -7,7 +7,6 @@ import type { OrgContext } from "@/lib/authz/guards";
 import { withOrgContext } from "@/lib/db/tenant";
 import { can } from "@/lib/authz/permissions";
 import { ForbiddenError } from "@/lib/errors";
-import { renderDocumentTemplate } from "@/lib/agency/document-render";
 
 export type DocumentTemplateView = {
   id: string;

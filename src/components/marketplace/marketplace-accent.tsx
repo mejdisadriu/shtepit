@@ -128,15 +128,14 @@ export function useMarketplaceBrowseMode(): MarketplaceBrowseMode {
     };
   }, []);
 
-  return useMemo(
-    () =>
-      resolveMarketplaceBrowseMode({
-        urlTransactionType,
-        listingTransactionType,
-        pathname,
-      }),
-    [urlTransactionType, listingTransactionType, pathname, sessionTick],
-  );
+  return useMemo(() => {
+    void sessionTick;
+    return resolveMarketplaceBrowseMode({
+      urlTransactionType,
+      listingTransactionType,
+      pathname,
+    });
+  }, [urlTransactionType, listingTransactionType, pathname, sessionTick]);
 }
 
 /** Listing transaction type when viewing a property detail page (for nav highlight). */

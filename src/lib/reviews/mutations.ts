@@ -7,14 +7,13 @@ import type { OrgContext } from "@/lib/authz/guards";
 import { AppError, ForbiddenError, NotFoundError } from "@/lib/errors";
 import {
   experienceReviews,
-  reviewInvitations,
   reviewModerationEvents,
   reviewReports,
   reviewResponses,
 } from "@/lib/db/schema";
 import { getDb } from "@/lib/db/client";
 import { withOrgContext } from "@/lib/db/tenant";
-import type { ReviewSubjectType, ReviewVerificationStatus } from "@/lib/reviews/domain";
+import type { ReviewVerificationStatus } from "@/lib/reviews/domain";
 import { loadReviewInvitationByTokenHash } from "@/lib/reviews/queries";
 import {
   hashReviewToken,

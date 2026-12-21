@@ -3,7 +3,7 @@
  *
  *   pnpm verify:crm-match-whatsapp-workflow
  */
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { describe, expect, it, vi } from "vitest";

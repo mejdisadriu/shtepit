@@ -1,33 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
-const STORAGE_KEY = "shtepit-compare-ids";
-const MAX = 4;
+import {
+  MARKETPLACE_COMPARE_CHANGED_EVENT,
+  MARKETPLACE_COMPARE_MAX_ITEMS,
+  MARKETPLACE_COMPARE_STORAGE_KEY,
+  readCompareListingIds,
+  writeCompareListingIds,
+} from "@/lib/marketplace/compare";
+
+function subscribeCompareIds(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === MARKETPLACE_COMPARE_STORAGE_KEY) onStoreChange();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(MARKETPLACE_COMPARE_CHANGED_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(MARKETPLACE_COMPARE_CHANGED_EVENT, onStoreChange);
+  };
+}
 
 export function useCompareListings() {
-  const [ids, setIds] = useState<string[]>([]);
+  const ids = useSyncExternalStore(subscribeCompareIds, readCompareListingIds, () => []);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setIds(JSON.parse(raw) as string[]);
-    } catch {
-      setIds([]);
-    }
+  const persist = useCallback((next: string[]) => {
+    writeCompareListingIds(next);
   }, []);
-
-  const persist = (next: string[]) => {
-    setIds(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  };
 
   return {
     ids,
     add: (id: string) => {
       if (ids.includes(id)) return;
-      persist([...ids, id].slice(-MAX));
+      persist([...ids, id].slice(-MARKETPLACE_COMPARE_MAX_ITEMS));
     },
     remove: (id: string) => persist(ids.filter((x) => x !== id)),
     clear: () => persist([]),

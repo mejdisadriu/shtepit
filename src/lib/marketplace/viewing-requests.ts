@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import type { SessionUser } from "@/lib/auth/session";
 import { logClientActivity } from "@/lib/crm/activity-log";
 import { AppError } from "@/lib/errors";
-import { clients, properties, viewings } from "@/lib/db/schema";
+import { clients, viewings } from "@/lib/db/schema";
 import { getDb } from "@/lib/db/client";
 import { runInOrgContext } from "@/lib/db/tenant";
 import { getPublicListingForInquiry } from "@/lib/marketplace/queries";

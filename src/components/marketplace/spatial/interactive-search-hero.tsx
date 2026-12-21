@@ -265,6 +265,7 @@ export function InteractiveSearchHero({
                       <input
                         ref={locationInputRef}
                         id="marketplace-hero-q"
+                        role="combobox"
                         value={locationDraft}
                         placeholder={
                           atLocationLimit
@@ -345,6 +346,7 @@ export function InteractiveSearchHero({
                               <button
                                 type="button"
                                 role="option"
+                                aria-selected={false}
                                 className="shtepit-hero-portal__places-option"
                                 onClick={() => pickSuggestedPlace(place)}
                               >

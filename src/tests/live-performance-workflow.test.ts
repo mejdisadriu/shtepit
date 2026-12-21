@@ -15,7 +15,7 @@ import {
   getAgentPerformanceMetrics,
   getTeamPerformance,
 } from "@/lib/performance/queries";
-import { clients, deals, memberships, organizations, properties, schema, users } from "@/lib/db/schema";
+import { deals, memberships, organizations, schema, users } from "@/lib/db/schema";
 import { parseRole } from "@/lib/authz/roles";
 
 const ORG_SLUG = process.env.VERIFY_PERF_ORG ?? "kosova-estate";
