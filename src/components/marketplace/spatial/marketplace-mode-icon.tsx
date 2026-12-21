@@ -1,4 +1,4 @@
-import { Gavel, Hammer, Home, KeyRound, type LucideProps } from "lucide-react";
+import { Gavel, Home, KeyRound, type LucideProps } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 

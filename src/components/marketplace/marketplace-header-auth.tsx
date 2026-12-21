@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
 
@@ -15,6 +16,7 @@ export function MarketplaceHeaderAuth({
   session: MarketplaceSessionContext | null;
 }) {
   const { t } = useMarketplaceLocale();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -37,7 +39,8 @@ export function MarketplaceHeaderAuth({
 
   async function signOut() {
     await authClient.signOut();
-    window.location.href = "/";
+    router.push("/");
+    router.refresh();
   }
 
   return (

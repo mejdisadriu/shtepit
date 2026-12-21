@@ -3,7 +3,6 @@ import { MarketplaceListingCard } from "@/components/marketplace/listing-card";
 
 export function MarketplaceResultsCatalog({
   items,
-  areaLabel: _areaLabel,
 }: {
   items: PublicListingSummary[];
   areaLabel: string | null;

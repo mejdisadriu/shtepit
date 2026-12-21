@@ -14,7 +14,7 @@ function rootDir(): string {
 }
 
 function absolutePath(key: string): string {
-  const root = path.resolve(rootDir());
+  const root = path.resolve(/* turbopackIgnore: true */ rootDir());
   const resolved = path.resolve(root, key);
   if (!resolved.startsWith(root + path.sep) && resolved !== root) {
     throw new Error("Invalid storage key");
@@ -42,7 +42,7 @@ export const localStorageDriver: StorageDriver = {
     if (ref.provider !== "local") {
       throw new NotConfiguredError("Object storage", ["STORAGE_DRIVER"]);
     }
-    return readFile(absolutePath(ref.key));
+    return readFile(/* turbopackIgnore: true */ absolutePath(ref.key));
   },
 
   async delete(ref: StoredObjectRef) {

@@ -37,12 +37,6 @@ import { accessControl, roles } from "./access";
 
 const DAY = 60 * 60 * 24;
 
-function verificationUrl(token: string, callbackPath = "/") {
-  const base = resolvePublicAppUrl().replace(/\/$/, "");
-  const callbackURL = encodeURIComponent(callbackPath);
-  return `${base}/verify-email?token=${token}&callbackURL=${callbackURL}`;
-}
-
 async function deliverVerificationEmail(email: string, url: string) {
   const link = normalizeVerificationLink(url);
   console.info("[nexa/auth] verification email: sendMail start", { to: email });

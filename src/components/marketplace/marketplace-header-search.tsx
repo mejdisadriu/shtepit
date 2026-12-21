@@ -85,6 +85,7 @@ export function MarketplaceHeaderLocationDock({ className }: { className?: strin
           id="shtepit-header-location-q"
           type="text"
           name="q"
+          role="combobox"
           value={value}
           onChange={(event) => setValue(event.target.value)}
           className={cn(

@@ -1,7 +1,6 @@
 import { describe, expect, it, beforeEach, vi } from "vitest";
 
 import {
-  MARKETPLACE_FAVORITES_STORAGE_KEY,
   readFavoriteListingIds,
   toggleFavoriteListingId,
   writeFavoriteListingIds,

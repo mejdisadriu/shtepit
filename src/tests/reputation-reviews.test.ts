@@ -41,7 +41,6 @@ import {
   organizationMarketplaceSettings,
   organizations,
   properties,
-  reviewInvitations,
   reviewResponses,
   users,
   viewings,
@@ -50,9 +49,8 @@ import {
 } from "@/lib/db/schema";
 import { createTestDatabase, type TestDatabase } from "./helpers/test-db";
 import { completeViewing } from "@/lib/viewings/mutations";
-import { ensureReviewInvitationForViewing } from "@/lib/reviews/invitations";
 import { submitVerifiedExperienceReview, respondToExperienceReview } from "@/lib/reviews/mutations";
-import { generateReviewToken, hashReviewToken } from "@/lib/reviews/tokens";
+import { generateReviewToken } from "@/lib/reviews/tokens";
 import { getPropertyReputationSummary } from "@/lib/reviews/queries";
 import { AppError } from "@/lib/errors";
 

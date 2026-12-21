@@ -1,7 +1,6 @@
 /**
  * Phase 8 performance reporting tests.
  */
-import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const testDbRef: { db: import("./helpers/test-db").TestDatabase["db"] | null } = { db: null };

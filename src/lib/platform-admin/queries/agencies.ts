@@ -3,7 +3,7 @@ import "server-only";
 import { and, desc, eq, ilike, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db/client";
-import { organizationMarketplaceSettings, organizations, properties } from "@/lib/db/schema";
+import { organizationMarketplaceSettings, organizations } from "@/lib/db/schema";
 import type { AgencyStatus } from "@/lib/platform-admin/domain";
 
 export type AdminAgencyQuery = {

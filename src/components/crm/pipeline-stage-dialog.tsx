@@ -14,7 +14,6 @@ import {
   STAGE_DESCRIPTIONS,
   STAGE_LABELS,
   type ActivityType,
-  type Stage,
 } from "@/lib/crm/domain";
 import type { LeadStageActivityItem } from "@/lib/crm/queries/timeline";
 import { cn, formatDateTime } from "@/lib/utils";
