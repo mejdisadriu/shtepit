@@ -63,6 +63,12 @@ const schema = z.object({
   /** PostgreSQL connection string. Required in production. */
   DATABASE_URL: z.string().min(1).optional(),
 
+  /**
+   * Enables GET /api/internal/db-diagnostic (Bearer or X-Db-Diagnostic-Secret).
+   * Omit in normal operation; remove after production troubleshooting.
+   */
+  DB_DIAGNOSTIC_SECRET: z.string().min(16).optional(),
+
   /** Signing secret for sessions. Required in production. */
   AUTH_SECRET: z.string().min(32).optional(),
   AUTH_URL: z.url().optional(),
