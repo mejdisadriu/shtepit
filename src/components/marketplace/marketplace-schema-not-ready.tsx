@@ -8,21 +8,21 @@ export function MarketplaceSchemaNotReady({ report }: { report: SchemaReadinessR
   const missingColumns = report.columnChecks.filter((c) => !c.present);
 
   return (
-    <main className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center px-6 py-16">
+    <div className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center px-3 py-16 sm:px-6">
       <p className="text-[11px] font-bold tracking-[0.2em] text-brand">Shtëpit</p>
       <h1 className="mt-3 text-xl font-semibold tracking-[-0.015em]">
-        Marketplace is updating
+        Platforma po përditësohet
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        The live database schema is behind this deployment. Listing and home pages cannot load
-        until pending migrations are applied. Other tools (agencies directory, sign-in) may still
-        work.
+        Baza e të dhënave në prod nuk është ende në të njëjtën version me kodin e ri. Faqja
+        kryesore dhe listimet nuk ngarkohen derisa të aplikohen migrimet e mëposhtme. Agjencitë dhe
+        hyrja vazhdojnë të funksionojnë.
       </p>
 
       {pending.length > 0 ? (
         <div className="mt-6 rounded-xl border border-border bg-muted/30 px-4 py-3">
           <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-            Pending migrations
+            Migrime në pritje
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5 font-mono text-[12px] text-foreground">
             {pending.map((name) => (
@@ -35,7 +35,7 @@ export function MarketplaceSchemaNotReady({ report }: { report: SchemaReadinessR
       {missingColumns.length > 0 ? (
         <div className="mt-4 rounded-xl border border-border bg-muted/30 px-4 py-3">
           <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-            Missing columns
+            Kolona që mungojnë
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5 font-mono text-[12px] text-foreground">
             {missingColumns.map((c) => (
@@ -46,17 +46,17 @@ export function MarketplaceSchemaNotReady({ report }: { report: SchemaReadinessR
           </ul>
           {pending.length === 0 ? (
             <p className="mt-2 text-[12px] text-muted-foreground">
-              Expected files: {REQUIRED_MARKETPLACE_MIGRATIONS.join(", ")}
+              Skedarët e pritur: {REQUIRED_MARKETPLACE_MIGRATIONS.join(", ")}
             </p>
           ) : null}
         </div>
       ) : null}
 
       <p className="mt-6 text-sm text-muted-foreground">
-        Operators: run{" "}
+        Për zgjidhje të plotë, ekzekuto{" "}
         <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px]">pnpm db:migrate</code>{" "}
-        against production <code className="font-mono text-[12px]">DATABASE_URL</code> (Neon direct
-        URL, not the pooler). See{" "}
+        me <code className="font-mono text-[12px]">DATABASE_URL</code> të prod (Neon — URL direkt,
+        jo pooler). Detaje:{" "}
         <code className="font-mono text-[12px]">docs/marketplace/phase-38.md</code>.
       </p>
 
@@ -65,15 +65,15 @@ export function MarketplaceSchemaNotReady({ report }: { report: SchemaReadinessR
           href="/agencies"
           className="inline-flex rounded-lg border border-border bg-surface px-4 py-2 text-[13px] font-semibold hover:border-brand"
         >
-          Browse agencies
+          Shfletoni agjencitë
         </Link>
         <Link
           href="/sign-in"
           className="inline-flex rounded-lg border border-border bg-surface px-4 py-2 text-[13px] font-semibold hover:border-brand"
         >
-          Sign in
+          Hyr
         </Link>
       </div>
-    </main>
+    </div>
   );
 }
