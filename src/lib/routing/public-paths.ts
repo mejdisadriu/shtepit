@@ -14,6 +14,15 @@ const PUBLIC_EXACT = new Set([
   "/favorites",
   "/list-property",
   "/continue",
+  "/agencies",
+  "/compare",
+  "/developments",
+  "/exclusive",
+  "/guides",
+  "/market",
+  "/near",
+  "/tools",
+  "/valuation",
 ]);
 
 const PUBLIC_PREFIXES = [
@@ -23,6 +32,9 @@ const PUBLIC_PREFIXES = [
   "/invitations/",
   "/alerts/",
   "/review/",
+  "/agencies/",
+  "/guides/",
+  "/locations/",
   "/api/auth",
   "/api/marketplace",
   "/api/health",
@@ -51,6 +63,17 @@ export const RESERVED_ROOT_SEGMENTS = new Set([
   "account",
   "continue",
   "review",
+  "admin",
+  "agencies",
+  "compare",
+  "developments",
+  "exclusive",
+  "guides",
+  "locations",
+  "market",
+  "near",
+  "tools",
+  "valuation",
 ]);
 
 export function isPublicPath(pathname: string): boolean {

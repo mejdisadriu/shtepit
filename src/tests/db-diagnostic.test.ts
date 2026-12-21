@@ -112,6 +112,19 @@ describe("GET /api/internal/db-diagnostic", () => {
       .mockResolvedValueOnce([
         { provider: "local", object_count: 4 },
         { provider: "neon", object_count: 8 },
+      ])
+      .mockResolvedValueOnce([
+        { name: "0020_marketplace_expansion.sql" },
+        { name: "0021_platform_admin.sql" },
+      ])
+      .mockResolvedValueOnce([
+        { table_name: "organizations", column_name: "agency_status", exists: true },
+        {
+          table_name: "properties",
+          column_name: "listing_moderation_status",
+          exists: true,
+        },
+        { table_name: "properties", column_name: "listing_visibility", exists: true },
       ]);
 
     getDbMock.mockReturnValue({ execute });
@@ -137,8 +150,25 @@ describe("GET /api/internal/db-diagnostic", () => {
         local: 4,
         neon: 8,
       },
+      schemaReadiness: {
+        appliedMigrations: [
+          "0020_marketplace_expansion.sql",
+          "0021_platform_admin.sql",
+        ],
+        pendingMigrations: [],
+        columnChecks: [
+          { table: "properties", column: "listing_visibility", present: true },
+          {
+            table: "properties",
+            column: "listing_moderation_status",
+            present: true,
+          },
+          { table: "organizations", column: "agency_status", present: true },
+        ],
+        marketplaceReady: true,
+      },
     });
-    expect(execute).toHaveBeenCalledTimes(3);
+    expect(execute).toHaveBeenCalledTimes(5);
     expect(JSON.stringify(body)).not.toContain("diag:diag");
     expect(JSON.stringify(body)).not.toContain(dbUrl);
   });
