@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 
+import { loadMarketplaceSchemaReadiness } from "@/lib/diagnostics/load-marketplace-schema-readiness";
 import { getDb, isDatabaseConfigured } from "@/lib/db/client";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,11 @@ export async function GET(): Promise<Response> {
 
   try {
     await getDb().execute(sql`SELECT 1`);
-    return Response.json({ status: "ok" });
+    const schema = await loadMarketplaceSchemaReadiness();
+    return Response.json({
+      status: "ok",
+      marketplaceSchemaReady: schema?.marketplaceReady ?? null,
+    });
   } catch {
     return Response.json({ status: "degraded" }, { status: 503 });
   }

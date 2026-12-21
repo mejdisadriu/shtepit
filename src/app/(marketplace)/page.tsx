@@ -15,6 +15,7 @@ import {
   listPublicAgencies,
   searchPublicListings,
 } from "@/lib/marketplace/queries";
+import { marketplaceSchemaPageGuard } from "@/lib/marketplace/schema-page-guard";
 import { marketplaceListQuerySchema, marketplaceQueryString } from "@/lib/validation/marketplace";
 
 export const metadata: Metadata = {
@@ -30,6 +31,9 @@ export default async function MarketplaceBrowsePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const blocked = await marketplaceSchemaPageGuard();
+  if (blocked) return blocked;
+
   const raw = await searchParams;
   const parsed = marketplaceListQuerySchema.safeParse(raw);
   const query = parsed.success ? parsed.data : marketplaceListQuerySchema.parse({});
