@@ -8,6 +8,7 @@ import {
 import { env } from "@/lib/config/env";
 import { getDb, isDatabaseConfigured } from "@/lib/db/client";
 import { databaseConnectionFingerprint } from "@/lib/db/connection-fingerprint";
+import { databaseConnectionTarget } from "@/lib/db/connection-target";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,16 @@ type CountRow = {
 type StorageProviderCountRow = {
   provider: string;
   object_count: string | number | bigint;
+};
+
+type SchemaProbeRow = {
+  has_listing_visibility: boolean;
+  has_property_promotions: boolean;
+  has_platform_staff: boolean;
+};
+
+type MigrationRow = {
+  name: string;
 };
 
 function parseCount(value: string | number | bigint): number {
@@ -69,6 +80,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const connectionFingerprint = databaseConnectionFingerprint(connectionUrl);
+  const connectionTarget = databaseConnectionTarget(connectionUrl);
   const db = getDb();
 
   try {
@@ -94,9 +106,43 @@ export async function GET(request: Request): Promise<Response> {
       ORDER BY provider
     `)) as StorageProviderCountRow[];
 
+    const schemaProbeRows = (await db.execute(sql`
+      SELECT
+        EXISTS (
+          SELECT 1
+          FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name = 'properties'
+            AND column_name = 'listing_visibility'
+        ) AS has_listing_visibility,
+        EXISTS (
+          SELECT 1
+          FROM information_schema.tables
+          WHERE table_schema = 'public'
+            AND table_name = 'property_promotions'
+        ) AS has_property_promotions,
+        EXISTS (
+          SELECT 1
+          FROM information_schema.tables
+          WHERE table_schema = 'public'
+            AND table_name = 'platform_staff'
+        ) AS has_platform_staff
+    `)) as SchemaProbeRow[];
+
+    const migrationRows = (await db.execute(sql`
+      SELECT name
+      FROM public._nexa_migrations
+      WHERE name IN (
+        '0020_marketplace_expansion.sql',
+        '0021_platform_admin.sql'
+      )
+      ORDER BY name
+    `)) as MigrationRow[];
+
     const identity = identityRows[0];
     const counts = countRows[0];
-    if (!identity || !counts) {
+    const schemaProbe = schemaProbeRows[0];
+    if (!identity || !counts || !schemaProbe) {
       return noStoreJson({ error: "diagnostic_query_failed" }, 500);
     }
 
@@ -111,11 +157,18 @@ export async function GET(request: Request): Promise<Response> {
         currentSchema: identity.schema_name,
         searchPath: identity.search_path,
         connectionFingerprint,
+        connectionTarget,
         usersCount: parseCount(counts.users_count),
         sessionsCount: parseCount(counts.sessions_count),
         storageObjectsCount: parseCount(counts.storage_objects_count),
         propertyMediaCount: parseCount(counts.property_media_count),
         storageObjectsCountByProvider,
+        schema: {
+          hasListingVisibility: schemaProbe.has_listing_visibility,
+          hasPropertyPromotions: schemaProbe.has_property_promotions,
+          hasPlatformStaff: schemaProbe.has_platform_staff,
+          recordedMigrations: migrationRows.map((row) => row.name),
+        },
       },
       200,
     );

@@ -112,6 +112,17 @@ describe("GET /api/internal/db-diagnostic", () => {
       .mockResolvedValueOnce([
         { provider: "local", object_count: 4 },
         { provider: "neon", object_count: 8 },
+      ])
+      .mockResolvedValueOnce([
+        {
+          has_listing_visibility: true,
+          has_property_promotions: true,
+          has_platform_staff: true,
+        },
+      ])
+      .mockResolvedValueOnce([
+        { name: "0020_marketplace_expansion.sql" },
+        { name: "0021_platform_admin.sql" },
       ]);
 
     getDbMock.mockReturnValue({ execute });
@@ -129,6 +140,11 @@ describe("GET /api/internal/db-diagnostic", () => {
       currentSchema: "public",
       searchPath: '"$user", public',
       connectionFingerprint: databaseConnectionFingerprint(dbUrl),
+      connectionTarget: {
+        host: "localhost",
+        database: "nexa_diag",
+        pooled: false,
+      },
       usersCount: 3,
       sessionsCount: 7,
       storageObjectsCount: 12,
@@ -137,8 +153,14 @@ describe("GET /api/internal/db-diagnostic", () => {
         local: 4,
         neon: 8,
       },
+      schema: {
+        hasListingVisibility: true,
+        hasPropertyPromotions: true,
+        hasPlatformStaff: true,
+        recordedMigrations: ["0020_marketplace_expansion.sql", "0021_platform_admin.sql"],
+      },
     });
-    expect(execute).toHaveBeenCalledTimes(3);
+    expect(execute).toHaveBeenCalledTimes(5);
     expect(JSON.stringify(body)).not.toContain("diag:diag");
     expect(JSON.stringify(body)).not.toContain(dbUrl);
   });
