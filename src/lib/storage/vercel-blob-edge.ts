@@ -1,48 +1,27 @@
 import { NotFoundError } from "@/lib/errors";
 
-const DEFAULT_BLOB_API_BASE = "https://vercel.com/api/blob";
+/**
+ * Read-write token shape (Vercel / @vercel/blob): `vercel_blob_rw_<storeId>_<secret>`.
+ * The store id is the fourth underscore-separated field; the secret may contain more `_`.
+ * Matches @vercel/blob `parseStoreIdFromReadWriteToken` + `normalizeStoreId`.
+ */
+export function normalizeVercelBlobStoreId(storeId: string): string {
+  return storeId.startsWith("store_") ? storeId.slice("store_".length) : storeId;
+}
 
-/** Vercel read-write tokens embed the store id as the fourth underscore segment. */
+/** Fourth underscore-delimited field of `vercel_blob_rw_<storeId>_…`. */
 export function parseStoreIdFromReadWriteToken(token: string): string {
   const segment = token.split("_")[3] ?? "";
   if (!segment) {
     throw new Error("Invalid BLOB_READ_WRITE_TOKEN: missing store id segment");
   }
-  return segment.startsWith("store_") ? segment.slice("store_".length) : segment;
+  return normalizeVercelBlobStoreId(segment);
 }
 
 export function constructPrivateBlobObjectUrl(storeId: string, pathname: string): string {
-  const normalized = storeId.startsWith("store_") ? storeId.slice("store_".length) : storeId;
+  const normalized = normalizeVercelBlobStoreId(storeId);
   const path = pathname.replace(/^\/+/, "");
   return `https://${normalized}.private.blob.vercel-storage.com/${path}`;
-}
-
-/**
- * Normalizes VERCEL_BLOB_API_URL / NEXT_PUBLIC_VERCEL_BLOB_API_URL for control-plane calls.
- * Prevents `https://vercel.com/` + `/api/blob?...` double-slash URLs when only the site origin is set.
- */
-export function resolveVercelBlobApiBase(source: NodeJS.ProcessEnv = process.env): string {
-  const override =
-    source.VERCEL_BLOB_API_URL?.trim() || source.NEXT_PUBLIC_VERCEL_BLOB_API_URL?.trim();
-  if (!override) {
-    return DEFAULT_BLOB_API_BASE;
-  }
-
-  const withoutTrailing = override.replace(/\/+$/, "");
-  if (withoutTrailing.endsWith("/api/blob")) {
-    return withoutTrailing;
-  }
-
-  try {
-    const parsed = new URL(withoutTrailing);
-    if (parsed.pathname === "/" || parsed.pathname === "") {
-      return `${withoutTrailing}/api/blob`;
-    }
-  } catch {
-    return DEFAULT_BLOB_API_BASE;
-  }
-
-  return withoutTrailing;
 }
 
 type EdgeFetch = typeof globalThis.fetch;
@@ -59,15 +38,27 @@ export async function readPrivateVercelBlobWithFetch(
   const storeId = parseStoreIdFromReadWriteToken(token);
   const url = constructPrivateBlobObjectUrl(storeId, pathname);
 
-  const response = await fetchImpl(url, {
-    method: "GET",
-    headers: {
-      authorization: `Bearer ${token}`,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetchImpl(url, {
+      method: "GET",
+      headers: {
+        authorization: `Bearer ${token}`,
+      },
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`Vercel Blob network error: ${detail}`, { cause: error });
+  }
 
   if (response.status === 404) {
     throw new NotFoundError("File not found.");
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(
+      `Vercel Blob unauthorized: ${response.status} ${response.statusText}`,
+    );
   }
 
   if (!response.ok) {
