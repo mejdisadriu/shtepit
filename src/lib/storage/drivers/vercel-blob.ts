@@ -4,6 +4,8 @@ import { del, get, put } from "@vercel/blob";
 
 import { env } from "@/lib/config/env";
 import { AppError, NotConfiguredError, NotFoundError } from "@/lib/errors";
+import { isCloudflareWorkersRuntime } from "@/lib/runtime/workers";
+import { readPrivateVercelBlobWithFetch } from "@/lib/storage/vercel-blob-edge";
 
 import type { PutObjectInput, StorageDriver, StoredObjectRef } from "../types";
 
@@ -73,7 +75,13 @@ export const vercelBlobStorageDriver: StorageDriver = {
     }
 
     try {
-      const result = await get(ref.key, commandOptions());
+      const options = commandOptions();
+
+      if (isCloudflareWorkersRuntime()) {
+        return await readPrivateVercelBlobWithFetch(ref.key, options.token);
+      }
+
+      const result = await get(ref.key, options);
       if (!result?.stream) {
         throw new NotFoundError("File not found.");
       }
