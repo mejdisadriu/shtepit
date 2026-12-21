@@ -101,7 +101,18 @@ describe("GET /api/internal/db-diagnostic", () => {
           search_path: '"$user", public',
         },
       ])
-      .mockResolvedValueOnce([{ users_count: 3, sessions_count: 7 }]);
+      .mockResolvedValueOnce([
+        {
+          users_count: 3,
+          sessions_count: 7,
+          storage_objects_count: 12,
+          property_media_count: 9,
+        },
+      ])
+      .mockResolvedValueOnce([
+        { provider: "local", object_count: 4 },
+        { provider: "neon", object_count: 8 },
+      ]);
 
     getDbMock.mockReturnValue({ execute });
 
@@ -120,10 +131,49 @@ describe("GET /api/internal/db-diagnostic", () => {
       connectionFingerprint: databaseConnectionFingerprint(dbUrl),
       usersCount: 3,
       sessionsCount: 7,
+      storageObjectsCount: 12,
+      propertyMediaCount: 9,
+      storageObjectsCountByProvider: {
+        local: 4,
+        neon: 8,
+      },
     });
-    expect(execute).toHaveBeenCalledTimes(2);
+    expect(execute).toHaveBeenCalledTimes(3);
     expect(JSON.stringify(body)).not.toContain("diag:diag");
     expect(JSON.stringify(body)).not.toContain(dbUrl);
+  });
+
+  it("returns 500 when a diagnostic query fails without leaking credentials", async () => {
+    const dbUrl = "postgresql://diag:diag@localhost:5432/nexa_diag";
+    process.env.DATABASE_URL = dbUrl;
+    process.env.DB_DIAGNOSTIC_SECRET = TEST_SECRET;
+    resetEnvCache();
+
+    const execute = vi
+      .fn()
+      .mockResolvedValueOnce([
+        {
+          database_name: "nexa_diag",
+          schema_name: "public",
+          search_path: '"$user", public',
+        },
+      ])
+      .mockRejectedValueOnce(new Error("relation does not exist"));
+
+    getDbMock.mockReturnValue({ execute });
+
+    const res = await GET(
+      new Request("http://localhost/api/internal/db-diagnostic", {
+        headers: { authorization: `Bearer ${TEST_SECRET}` },
+      }),
+    );
+    expect(res.status).toBe(500);
+    const body = (await res.json()) as { error: string };
+    expect(body).toEqual({ error: "diagnostic_query_failed" });
+    const text = JSON.stringify(body);
+    expect(text).not.toContain("diag:diag");
+    expect(text).not.toContain(dbUrl);
+    expect(text).not.toContain(TEST_SECRET);
   });
 
   it("does not expose connection string in error responses", async () => {

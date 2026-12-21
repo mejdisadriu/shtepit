@@ -20,6 +20,13 @@ type IdentityRow = {
 type CountRow = {
   users_count: string | number | bigint;
   sessions_count: string | number | bigint;
+  storage_objects_count: string | number | bigint;
+  property_media_count: string | number | bigint;
+};
+
+type StorageProviderCountRow = {
+  provider: string;
+  object_count: string | number | bigint;
 };
 
 function parseCount(value: string | number | bigint): number {
@@ -75,13 +82,27 @@ export async function GET(request: Request): Promise<Response> {
     const countRows = (await db.execute(sql`
       SELECT
         (SELECT count(*) FROM public.users) AS users_count,
-        (SELECT count(*) FROM public.sessions) AS sessions_count
+        (SELECT count(*) FROM public.sessions) AS sessions_count,
+        (SELECT count(*) FROM public.storage_objects) AS storage_objects_count,
+        (SELECT count(*) FROM public.property_media) AS property_media_count
     `)) as CountRow[];
+
+    const providerCountRows = (await db.execute(sql`
+      SELECT provider, count(*) AS object_count
+      FROM public.storage_objects
+      GROUP BY provider
+      ORDER BY provider
+    `)) as StorageProviderCountRow[];
 
     const identity = identityRows[0];
     const counts = countRows[0];
     if (!identity || !counts) {
       return noStoreJson({ error: "diagnostic_query_failed" }, 500);
+    }
+
+    const storageObjectsCountByProvider: Record<string, number> = {};
+    for (const row of providerCountRows) {
+      storageObjectsCountByProvider[row.provider] = parseCount(row.object_count);
     }
 
     return noStoreJson(
@@ -92,6 +113,9 @@ export async function GET(request: Request): Promise<Response> {
         connectionFingerprint,
         usersCount: parseCount(counts.users_count),
         sessionsCount: parseCount(counts.sessions_count),
+        storageObjectsCount: parseCount(counts.storage_objects_count),
+        propertyMediaCount: parseCount(counts.property_media_count),
+        storageObjectsCountByProvider,
       },
       200,
     );
